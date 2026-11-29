@@ -197,6 +197,11 @@ test('Smart Scan stays discoverable for disabled branches, days off, completed s
     }
     const html = renderToStaticMarkup(Card({ today: '2026-11-26', status: 'idle', day: { active: true }, smartQrEnabled: false }));
     assert.match(html, /Swipe attendance/);
+    const enabled = renderToStaticMarkup(Card({ today: '2026-11-26', status: 'idle', day: { active: true }, smartQrEnabled: true }));
+    assert.match(enabled, /Manual attendance/);
+    assert.match(enabled, /Swipe attendance/);
+    assert.match(enabled, /aria-label="Open Smart Scan"/);
+    assert.doesNotMatch(enabled, /<details/);
 });
 
 const progress = loader()(resolve('lib/attendance/smart-scan/progress.ts'));

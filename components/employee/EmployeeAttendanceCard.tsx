@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Loader2, MapPin, ScanLine } from 'lucide-react';
 import SwipeToConfirm from '@/components/SwipeToConfirm';
@@ -43,12 +43,6 @@ function ElapsedTime({ startedAt }: { startedAt: string }) {
 }
 
 export default function EmployeeAttendanceCard(props: Props) {
-    const manual = useRef<HTMLDetailsElement>(null);
-    useEffect(() => {
-        const openManual = () => { if (window.location.hash === '#manual-attendance' && manual.current) manual.current.open = true; };
-        openManual(); window.addEventListener('hashchange', openManual);
-        return () => window.removeEventListener('hashchange', openManual);
-    }, [props.smartQrEnabled]);
     const { today, day, nextShift, scheduleLoading, scheduleError, status, record, storeName, busy, busyLabel, error, onClockIn, onClockOut, onRetry } = props;
     const working = status === 'active';
     const completed = status === 'completed';
@@ -58,7 +52,7 @@ export default function EmployeeAttendanceCard(props: Props) {
     const label = working ? 'On shift' : completed ? 'Completed' : checking ? 'Checking…' : unavailable ? 'Unavailable' : day?.isLeave ? 'On leave' : !day?.active ? 'Day off' : 'Not clocked in';
     const previousDay = working && record && getAttendanceDate(new Date(record.check_in)) !== today;
     const problem = error || (!working && !completed ? scheduleError : null);
-    const manualControl = <><SwipeToConfirm key={working ? 'clock-out' : 'clock-in'} label={working ? 'Swipe to clock out' : 'Swipe to clock in'} variant={working ? 'end' : 'start'} busy={busy} busyLabel={busyLabel || 'Saving attendance…'} onConfirm={working ? onClockOut : onClockIn} /><p className="employee-attendance-hint">{working ? 'Location is not required to clock out.' : 'Your location is checked after you swipe.'}</p></>;
+    const scanLink = <Link href="/employee/smart-scan" className="employee-smart-scan-icon" aria-label="Open Smart Scan" title="Smart Scan"><ScanLine size={23} aria-hidden="true" /></Link>;
 
     return (
         <section id="today-attendance" className="employee-today-card" data-status={working ? 'active' : completed ? 'completed' : 'idle'} aria-labelledby="today-attendance-title" tabIndex={-1}>
@@ -93,15 +87,18 @@ export default function EmployeeAttendanceCard(props: Props) {
                     </>
                 )}
             </div>
-            <div className="employee-smart-scan-entry">
-                <Link href="/employee/smart-scan" className="employee-smart-scan-link"><ScanLine size={20} aria-hidden="true" />Smart Scan</Link>
-                {!props.smartQrEnabled && <p className="employee-attendance-hint">QR attendance is not enabled for your branch. Ask your administrator to enable it in Attendance stations.</p>}
-            </div>
             {(working || canClockIn) && (
-                <div className="employee-attendance-action">
-                    {props.smartQrEnabled ? <details ref={manual} id="manual-attendance" className="employee-manual-attendance"><summary>Use manual attendance</summary>{manualControl}</details> : manualControl}
+                <div id="manual-attendance" className="employee-attendance-action">
+                    <p className="employee-manual-label">Manual attendance</p>
+                    <div className="employee-attendance-controls with-smart-scan">
+                        <SwipeToConfirm key={working ? 'clock-out' : 'clock-in'} label={working ? 'Swipe to clock out' : 'Swipe to clock in'} variant={working ? 'end' : 'start'} busy={busy} busyLabel={busyLabel || 'Saving attendance…'} onConfirm={working ? onClockOut : onClockIn} />
+                        {scanLink}
+                    </div>
+                    <p className="employee-attendance-hint">{working ? 'Location is not required to clock out.' : 'Your location is checked after you swipe.'}</p>
                 </div>
             )}
+            {!(working || canClockIn) && <div className="employee-smart-scan-secondary">{scanLink}</div>}
+            {!props.smartQrEnabled && <p className="employee-attendance-hint">Smart Scan is off for your branch. Ask your administrator to enable it.</p>}
             {completed && (props.reEntryUnavailable ? <p className="employee-attendance-hint">{props.reEntryUnavailable}</p> : (
                 <button type="button" className="employee-reentry-link" disabled={props.reEntryPending || props.reEntryBusy || props.reEntryLoading} onClick={() => void props.onReEntry()}>
                     {props.reEntryPending ? 'Re-entry request sent · awaiting approval' : props.reEntryLoading ? 'Checking re-entry requests…' : props.reEntryBusy ? 'Sending request…' : 'Clocked out by accident? Request re-entry'}

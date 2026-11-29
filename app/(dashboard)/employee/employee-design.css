@@ -260,7 +260,9 @@
 .employee-shell [class~='border-gray-100'] { border-color: var(--store-border); }
 .employee-shell [class~='bg-neutral-50'] { background-color: var(--store-raised); }
 
-/* Branch-enabled Smart Scan, with the existing manual control retained. */
-.employee-smart-scan-entry { margin-top: 16px; }
-.employee-smart-scan-link { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border-radius: 14px; background: var(--store-accent); color: var(--store-on-solid); font-size: 14px; font-weight: 500; }
-.employee-manual-attendance > summary { cursor: pointer; min-height: 44px; padding: 12px 0; color: var(--store-muted); text-align: center; font-size: 12px; }
+.employee-manual-label { margin-bottom: 8px; color: var(--store-secondary); font-size: 12px; font-weight: 500; }
+.employee-attendance-controls { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 10px; }
+.employee-attendance-controls.with-smart-scan { grid-template-columns: minmax(0, 1fr) 56px; }
+.employee-smart-scan-icon { display: flex; align-items: center; justify-content: center; width: 56px; height: 68px; border: 1px solid var(--store-border); border-radius: 16px; background: var(--store-raised); color: var(--store-ink); }
+.employee-smart-scan-icon:hover { background: #ffffff24; }
+.employee-smart-scan-secondary { display: flex; justify-content: flex-end; margin-top: 8px; }
