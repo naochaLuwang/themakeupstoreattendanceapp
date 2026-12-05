@@ -1,0 +1,17 @@
+THE MAKEUP STORE HRM is the employee workspace for THE MAKEUP STORE, Wangkhei. It brings attendance, shifts and daily store work together for authorized employees, managers and administrators.
+
+ATTENDANCE AND SHIFTS
+Record check-ins and check-outs, review your shifts and attendance history, and use Smart Scan where enabled by your store. Foreground location helps verify on-site attendance; the app does not continuously track your location in the background.
+
+DAILY STORE WORK
+View assigned tasks, complete opening and closing checklists, inspect shelves, and submit damage, incident and restocking reports. Attach supporting photos or select an existing incident audio recording when needed. Track tester condition and replacement needs.
+
+YOUR EMPLOYEE RECORDS
+View payslips and leave information, manage your profile and password, and choose your notification preferences.
+
+TEAM MANAGEMENT
+Managers and administrators can assign work, review reports and oversee store operations according to their account permissions. Optional Android push notifications support work updates when enabled and configured.
+
+This app is for THE MAKEUP STORE staff. A store-issued account and an internet connection are required. There is no public employee sign-up. Camera, location and notification permissions are used for the related features.
+
+Need access or support? Contact your store administrator or email luwangtech0@gmail.com.

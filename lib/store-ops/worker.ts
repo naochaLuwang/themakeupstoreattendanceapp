@@ -20,7 +20,7 @@ export async function runOperationsWorker({ plan = true }: { plan?: boolean } = 
         await Promise.all(items.slice(start, start + 3).map(async item => {
             try {
                 const raw = await command({ action: 'authorize', deliveryId: item.id, leaseToken: item.leaseToken });
-                const schema = z.discriminatedUnion('allowed', [z.object({ allowed: z.literal(false) }), z.object({ allowed: z.literal(true), provider: z.literal('fcm'), category: z.enum(['operations', 'attendance_event']), credential: z.unknown(), expiresAt: z.string(), notificationId: z.uuid(), url: z.string() })]);
+                const schema = z.discriminatedUnion('allowed', [z.object({ allowed: z.literal(false) }), z.object({ allowed: z.literal(true), provider: z.literal('fcm'), category: z.enum(['operations', 'attendance_event']), title: z.string().optional(), body: z.string().optional(), credential: z.unknown(), expiresAt: z.string(), notificationId: z.uuid(), url: z.string() })]);
                 const authorized = schema.parse(raw);
                 if (!authorized.allowed) { counts.suppressed++; return; }
                 const result = await dispatch(authorized as Extract<AuthorizedDelivery, { allowed: true }>);

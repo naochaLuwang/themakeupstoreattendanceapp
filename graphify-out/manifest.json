@@ -835,8 +835,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/app/(public-information)/privacy/page.tsx": {
-    "mtime": 1795781200.0666661,
-    "ast_hash": "1eff4260db1f7cec3912dd731f913f0b",
+    "mtime": 1795944575.10232,
+    "ast_hash": "dc3ca4a9b86635c0a342438daadc729c",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/app/(public-information)/terms/page.tsx": {
@@ -850,8 +850,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/app/(public-information)/support/page.tsx": {
-    "mtime": 1795781028.797109,
-    "ast_hash": "0bcb25ea3ed56a4e853084590526dcbc",
+    "mtime": 1795944575.1209195,
+    "ast_hash": "595180388bb30de65b0793c498b5ca0c",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/AppInformationLinks.tsx": {
@@ -865,8 +865,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/lib/app-information.ts": {
-    "mtime": 1795796004.019225,
-    "ast_hash": "e0dd513c6d5728a67c53e81b6d3f0a18",
+    "mtime": 1795944575.0786533,
+    "ast_hash": "eddfff6dccb96b20d940413633a8c921",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/app/(dashboard)/admin/employees/new/AddEmployeeForm.tsx": {
@@ -892,6 +892,26 @@
   "/Users/somojitarambam/Desktop/attendance-app/app/(dashboard)/admin/employees/EmployeeRoleEditor.tsx": {
     "mtime": 1795848144.6962638,
     "ast_hash": "03e5379d962bd1c6a18171f1ba40c872",
+    "semantic_hash": ""
+  },
+  "/Users/somojitarambam/Desktop/attendance-app/ios/App/App/AppDelegate.swift": {
+    "mtime": 1795879380.061897,
+    "ast_hash": "33862b86ed3f6eef535b6294fba4cb13",
+    "semantic_hash": ""
+  },
+  "/Users/somojitarambam/Desktop/attendance-app/ios/App/App/SceneDelegate.swift": {
+    "mtime": 1794507063.0,
+    "ast_hash": "109aded755e8064cd0c2de99e039aeb5",
+    "semantic_hash": ""
+  },
+  "/Users/somojitarambam/Desktop/attendance-app/ios/App/CapApp-SPM/Package.swift": {
+    "mtime": 1795865391.8920002,
+    "ast_hash": "bfb5f4755924a092eaa9c5cea19e1239",
+    "semantic_hash": ""
+  },
+  "/Users/somojitarambam/Desktop/attendance-app/ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift": {
+    "mtime": 1794507063.0,
+    "ast_hash": "0d92cb44a62bc3f2d73464a2e4f9a890",
     "semantic_hash": ""
   }
 }

@@ -168,20 +168,35 @@ test('the authenticated notification schedule drains both queues even if one wor
 });
 
 
-test('admin attendance events use high priority and separate notification tags without collapsing check-in and check-out', async () => {
+test('admin attendance events include title and body with fallback, high priority, and separate notification tags', async () => {
     const provider = loader()(resolve('lib/notifications/providers.ts'));
     let message;
-    const result = await provider.sendFcm({ ...payload, category: 'attendance_event', url: '/admin/logs' }, {
+    const result = await provider.sendFcm({
+        ...payload,
+        category: 'attendance_event',
+        title: 'Employee checked in',
+        body: 'Test employee checked in at Main Store · 05 Dec 2026, 09:00 IST',
+        url: '/admin/logs',
+    }, {
         projectId: 'fictional-project', getToken: async () => 'test-auth',
         fetcher: async (_url, request) => { message = JSON.parse(request.body).message; return new Response('{}', { status: 200 }); },
     });
     assert.equal(result.outcome, 'sent');
-    assert.equal(message.notification.title, 'Employee attendance update');
+    assert.equal(message.notification.title, 'Employee checked in');
+    assert.equal(message.notification.body, 'Test employee checked in at Main Store · 05 Dec 2026, 09:00 IST');
     assert.equal(message.android.priority, 'high');
     assert.equal(message.android.notification.tag, payload.notificationId);
     assert.equal(message.android.collapse_key, undefined);
     assert.equal(message.data.url, '/admin/logs');
-    assert.ok(!JSON.stringify(message).includes('Test employee'));
+
+    let fallbackMessage;
+    const fallbackResult = await provider.sendFcm({ ...payload, category: 'attendance_event', url: '/admin/logs' }, {
+        projectId: 'fictional-project', getToken: async () => 'test-auth',
+        fetcher: async (_url, request) => { fallbackMessage = JSON.parse(request.body).message; return new Response('{}', { status: 200 }); },
+    });
+    assert.equal(fallbackResult.outcome, 'sent');
+    assert.equal(fallbackMessage.notification.title, 'Employee attendance update');
+    assert.equal(fallbackMessage.notification.body, 'An employee checked in or out. Open HRM to review.');
 });
 
 

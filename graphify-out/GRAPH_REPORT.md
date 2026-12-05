@@ -1,16 +1,16 @@
-# Graph Report - attendance-app  (2026-11-28)
+# Graph Report - attendance-app  (2026-11-29)
 
 ## Corpus Check
-- 179 files · ~59,712 words
+- 183 files · ~60,170 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 674 nodes · 1671 edges · 37 communities (34 shown, 3 thin omitted)
+- 705 nodes · 1705 edges · 46 communities (42 shown, 4 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fdd29205`
+- Built from commit: `2a019490`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -44,7 +44,14 @@
 - [[_COMMUNITY_Community 26|Community 26]]
 - [[_COMMUNITY_Community 27|Community 27]]
 - [[_COMMUNITY_Community 28|Community 28]]
+- [[_COMMUNITY_Community 29|Community 29]]
 - [[_COMMUNITY_Operations Navigation|Operations Navigation]]
+- [[_COMMUNITY_Community 33|Community 33]]
+- [[_COMMUNITY_Community 34|Community 34]]
+- [[_COMMUNITY_Community 39|Community 39]]
+- [[_COMMUNITY_Community 40|Community 40]]
+- [[_COMMUNITY_Community 41|Community 41]]
+- [[_COMMUNITY_Community 43|Community 43]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `operationsContext()` - 75 edges
@@ -67,86 +74,86 @@
   app/(dashboard)/admin/store-operations/testers/[id]/page.tsx → lib/store-ops/permissions.ts
 - `RestockingPage()` --calls--> `can()`  [EXTRACTED]
   app/(dashboard)/admin/store-operations/restocking/page.tsx → lib/store-ops/permissions.ts
-- `DamageReportsPage()` --calls--> `can()`  [EXTRACTED]
-  app/(dashboard)/admin/store-operations/damage-reports/page.tsx → lib/store-ops/permissions.ts
+- `ShelfInspectionsPage()` --calls--> `can()`  [EXTRACTED]
+  app/(dashboard)/admin/store-operations/shelf-inspection/page.tsx → lib/store-ops/permissions.ts
 
-## Communities (37 total, 3 thin omitted)
+## Communities (46 total, 4 thin omitted)
 
 ### Community 0 - "Checklists and Shared Uploads"
-Cohesion: 0.05
-Nodes (71): HistoryItem, Checklist, ChecklistItem, Template, DamageReportFormProps, EditDamage(), EditIncident(), EditInspection() (+63 more)
+Cohesion: 0.14
+Nodes (16): HistoryItem, Checklist, ChecklistItem, Template, completeChecklistItem(), completeDailyChecklist(), createTemplate(), getChecklistHistory() (+8 more)
 
 ### Community 1 - "Push Notification Infrastructure"
 Cohesion: 0.05
-Nodes (63): changeEmployeeRole(), changeSchema, labels, Role, EmployeesPage(), createServiceClient(), getAdminClient(), getStaffAccess (+55 more)
+Nodes (60): changeEmployeeRole(), changeSchema, labels, Role, EmployeesPage(), createServiceClient(), getAdminClient(), getStaffAccess (+52 more)
 
 ### Community 2 - "Shared Operations Types"
-Cohesion: 0.05
-Nodes (42): AuditRunnerProps, AuditsPage(), TemplatesSectionProps, TemplateListProps, AuditDetailViewProps, AuditDetailPage(), Props, deleteAuditTemplate() (+34 more)
+Cohesion: 0.13
+Nodes (24): Audit, AuditAnswer, AuditQuestion, AuditTemplate, Incident, IncidentComment, IncidentImage, InspectionComment (+16 more)
 
 ### Community 3 - "Detail Actions and Transport"
 Cohesion: 0.09
-Nodes (19): DamageReportDetail(), DamageReportDetailProps, statusStyles, IncidentDetail(), RestockDetail(), ShelfInspectionDetail(), ShelfInspectionDetailProps, statusStyles (+11 more)
+Nodes (27): DamageReportDetailProps, statusStyles, IncidentDetailProps, statusStyles, typeLabels, addDamageComment(), approveDamageReport(), archiveDamageReport() (+19 more)
 
 ### Community 4 - "Management Permissions and Creation"
-Cohesion: 0.11
-Nodes (19): EditTesterPage(), EmployeeNewDamageReportPage(), EmployeeNewIncidentPage(), EmployeeNewRestockRequestPage(), EmployeeNewShelfInspectionPage(), NewDamageReportPage(), NewIncidentPage(), NewRestockRequestPage() (+11 more)
+Cohesion: 0.12
+Nodes (17): DamageReportsPage(), EditTesterPage(), IncidentsPage(), EmployeeNewDamageReportPage(), EmployeeNewIncidentPage(), EmployeeNewRestockRequestPage(), EmployeeNewShelfInspectionPage(), NewDamageReportPage() (+9 more)
 
 ### Community 5 - "Restock Approval Workflow"
-Cohesion: 0.14
-Nodes (16): RestockDetailProps, statusStyles, RestockItemForm, cameraError(), CameraSession, requestCamera(), startAttendanceCamera(), approveRestockRequest() (+8 more)
+Cohesion: 0.06
+Nodes (36): DamageReportDetail(), IncidentDetail(), RestockDetail(), RestockDetailProps, statusStyles, RestockItemForm, ShelfInspectionDetail(), ShelfInspectionDetailProps (+28 more)
 
 ### Community 6 - "Audit Execution and Templates"
-Cohesion: 0.17
-Nodes (10): loadNotificationFeed(), NotificationItem, NotificationScope, NotificationSnapshot, Feed, NotificationPanelProps, StandaloneNotificationPanel(), useNotificationFeed() (+2 more)
+Cohesion: 0.13
+Nodes (14): loadNotificationFeed(), NotificationItem, NotificationScope, NotificationSnapshot, Feed, NotificationPanelProps, StandaloneNotificationPanel(), Preferences (+6 more)
 
 ### Community 7 - "Reports and Exports"
 Cohesion: 0.16
 Nodes (11): Reports(), getDamageReturnList(), csvText(), downloadCsv(), ExportCell, Charts, metricLabels, OperationsReport (+3 more)
 
 ### Community 8 - "Form Draft Recovery"
-Cohesion: 0.22
-Nodes (8): AuditForm(), ChecklistTemplateForm(), DamageReportForm(), EmployeeFields(), Store, RestockForm(), AUDIT_CATEGORIES, useOperationsDraft()
+Cohesion: 0.18
+Nodes (10): ChecklistTemplateForm(), DamageReportForm(), DamageReportFormProps, EmployeeFields(), Store, RestockForm(), DAMAGE_TYPES, uploadDamageImage() (+2 more)
 
 ### Community 9 - "Task Completion and Attachments"
-Cohesion: 0.14
-Nodes (11): addTaskComment(), cancelTask(), completeTask(), deleteTask(), deleteTaskAttachment(), saveTaskAttachment(), uploadTaskAttachment(), TaskWithRelations (+3 more)
+Cohesion: 0.07
+Nodes (29): TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, addTaskComment(), cancelTask(), completeTask(), createTask(), deleteTask() (+21 more)
 
 ### Community 10 - "Incidents and Private Media"
-Cohesion: 0.06
-Nodes (31): DamageReportCardProps, statusStyles, IncidentCardProps, priorityStyles, statusStyles, typeLabels, IncidentDetailProps, statusStyles (+23 more)
+Cohesion: 0.09
+Nodes (18): DamageReportCardProps, statusStyles, IncidentCardProps, priorityStyles, statusStyles, typeLabels, GET(), ShelfInspectionCardProps (+10 more)
 
 ### Community 11 - "Incident Lists and Filters"
 Cohesion: 0.23
 Nodes (9): AccountRequestsPage(), metadata, supportEmailHref(), metadata, PrivacyPage(), metadata, SupportPage(), metadata (+1 more)
 
 ### Community 12 - "Task Assignment and Lists"
-Cohesion: 0.13
-Nodes (11): TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, priorityStyles, statusStyles, TaskCardProps, TaskForm(), TaskFormProps (+3 more)
+Cohesion: 0.20
+Nodes (8): TESTER_CONDITIONS, createTester(), updateTester(), validationMessage(), TesterForm(), TesterFormProps, condStyles, TesterListProps
 
 ### Community 13 - "Tester Navigation"
 Cohesion: 0.33
 Nodes (3): metadata, EmployeeOperationPath, employeeOperationsModules
 
 ### Community 14 - "Audit Lists and Cards"
-Cohesion: 0.22
-Nodes (5): AuditCardProps, statusStyles, AuditListProps, statusStyles, AUDIT_STATUSES
+Cohesion: 0.43
+Nodes (5): ChecklistTemplateFormProps, CHECKLIST_STATUSES, CHECKLIST_TYPES, DEFAULT_CLOSING_ITEMS, DEFAULT_OPENING_ITEMS
 
 ### Community 15 - "Server Form Validation"
-Cohesion: 0.19
-Nodes (11): ChecklistTemplateFormProps, IncidentListProps, statusStyles, typeLabels, CHECKLIST_STATUSES, CHECKLIST_TYPES, DEFAULT_CLOSING_ITEMS, DEFAULT_OPENING_ITEMS (+3 more)
+Cohesion: 0.17
+Nodes (10): IncidentForm(), IncidentFormProps, typeLabels, IncidentListProps, statusStyles, typeLabels, INCIDENT_PRIORITIES, INCIDENT_STATUSES (+2 more)
 
 ### Community 16 - "Tester Status Cards"
 Cohesion: 0.50
 Nodes (4): conditionStyles, expiryBadge(), TesterCard(), TesterCardProps
 
 ### Community 17 - "Shelf Inspection Navigation"
-Cohesion: 0.10
-Nodes (6): DamageReportsPage(), EmployeeDamageReportsPage(), SmartScanBranchSettings, SmartScanSettingsCommand, DamageReportWithRelations, createClient()
+Cohesion: 0.09
+Nodes (6): EmployeeRestockingPage(), RestockingPage(), SmartScanBranchSettings, SmartScanSettingsCommand, RestockRequestWithRelations, createClient()
 
 ### Community 18 - "Community 18"
-Cohesion: 0.22
-Nodes (3): EmployeeRestockingPage(), RestockingPage(), RestockRequestWithRelations
+Cohesion: 0.48
+Nodes (4): AuditsPage(), getAudits(), getAuditTemplates(), AuditFilters
 
 ### Community 19 - "Community 19"
 Cohesion: 0.22
@@ -161,44 +168,68 @@ Cohesion: 0.22
 Nodes (5): RestockCardProps, statusStyles, RestockListProps, statusStyles, RESTOCK_STATUSES
 
 ### Community 22 - "Damage Approval Workflow"
-Cohesion: 0.29
-Nodes (3): EmployeeIncidentsPage(), IncidentsPage(), IncidentWithRelations
+Cohesion: 0.18
+Nodes (3): EmployeeIncidentsPage(), IncidentFilters, IncidentWithRelations
 
 ### Community 23 - "Community 23"
-Cohesion: 0.13
-Nodes (14): Props, ShelfInspectionForm(), Values, ShelfInspectionListProps, statusLabels, statusStyles, INSPECTION_STATUSES, useFormDraft() (+6 more)
+Cohesion: 0.18
+Nodes (14): Props, ShelfInspectionForm(), Values, createShelfInspection(), createStoreSection(), deleteStoreSection(), getStoreSections(), saveInspection() (+6 more)
 
 ### Community 24 - "Checklist and Damage Presentation"
-Cohesion: 0.25
-Nodes (4): TESTER_CONDITIONS, createClient(), condStyles, TesterListProps
-
-### Community 26 - "Community 26"
-Cohesion: 0.33
-Nodes (4): DamageReportListProps, statusStyles, DAMAGE_REPORT_STATUSES, DAMAGE_TYPES
+Cohesion: 0.29
+Nodes (4): AuditForm(), createAuditTemplate(), AUDIT_CATEGORIES, createClient()
 
 ### Community 27 - "Community 27"
+Cohesion: 0.10
+Nodes (19): AuditRunnerProps, TemplatesSectionProps, TemplateListProps, AuditDetailViewProps, AuditDetailPage(), Props, completeAudit(), deleteAudit() (+11 more)
+
+### Community 29 - "Community 29"
+Cohesion: 0.08
+Nodes (20): Any, AppDelegate, SceneDelegate, Bool, Data, Error, UIScene, UISceneSession (+12 more)
+
+### Community 33 - "Community 33"
+Cohesion: 0.17
+Nodes (9): EditDamage(), EditIncident(), EditInspection(), EditRestock(), EditTask(), Notifications(), OperationsSettings(), operationsContext() (+1 more)
+
+### Community 34 - "Community 34"
+Cohesion: 0.31
+Nodes (6): operationError(), ImageUploadProps, removeDraftImage(), Permission, uploadOperationsImage(), validImage()
+
+### Community 39 - "Community 39"
 Cohesion: 0.40
-Nodes (5): createTester(), updateTester(), validationMessage(), TesterForm(), TesterFormProps
+Nodes (3): DamageReportListProps, statusStyles, DAMAGE_REPORT_STATUSES
+
+### Community 40 - "Community 40"
+Cohesion: 0.18
+Nodes (3): EmployeeDamageReportsPage(), DamageReportFilters, DamageReportWithRelations
+
+### Community 41 - "Community 41"
+Cohesion: 0.70
+Nodes (4): enableNativeNotifications(), postNotification(), enableEmployeePush(), saveOperationsNotificationPreference()
+
+### Community 43 - "Community 43"
+Cohesion: 0.22
+Nodes (5): AuditCardProps, statusStyles, AuditListProps, statusStyles, AUDIT_STATUSES
 
 ## Knowledge Gaps
-- **104 isolated node(s):** `displayFont`, `metadata`, `metadata`, `metadata`, `metadata` (+99 more)
+- **117 isolated node(s):** `displayFont`, `metadata`, `metadata`, `metadata`, `metadata` (+112 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `operationsContext()` connect `Checklists and Shared Uploads` to `Incidents and Private Media`, `Management Permissions and Creation`, `Restock Approval Workflow`, `Reports and Exports`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
-- **Why does `createClient()` connect `Shelf Inspection Navigation` to `Checklists and Shared Uploads`, `Push Notification Infrastructure`, `Shared Operations Types`, `Detail Actions and Transport`, `Management Permissions and Creation`, `Audit Execution and Templates`, `Task Completion and Attachments`, `Incidents and Private Media`, `Community 18`, `Community 19`, `Community 20`, `Damage Approval Workflow`?**
-  _High betweenness centrality (0.079) - this node is a cross-community bridge._
-- **Why does `can()` connect `Management Permissions and Creation` to `Checklists and Shared Uploads`, `Detail Actions and Transport`, `Task Completion and Attachments`, `Incidents and Private Media`, `Shelf Inspection Navigation`, `Community 18`, `Community 19`, `Community 20`, `Damage Approval Workflow`, `Community 27`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+- **Why does `operationsContext()` connect `Community 33` to `Checklists and Shared Uploads`, `Community 34`, `Detail Actions and Transport`, `Management Permissions and Creation`, `Restock Approval Workflow`, `Audit Execution and Templates`, `Reports and Exports`, `Community 41`, `Incidents and Private Media`, `Community 23`, `Checklist and Damage Presentation`, `Community 26`, `Community 27`?**
+  _High betweenness centrality (0.084) - this node is a cross-community bridge._
+- **Why does `createClient()` connect `Shelf Inspection Navigation` to `Push Notification Infrastructure`, `Community 34`, `Detail Actions and Transport`, `Management Permissions and Creation`, `Restock Approval Workflow`, `Audit Execution and Templates`, `Community 40`, `Task Completion and Attachments`, `Community 18`, `Community 19`, `Community 20`, `Damage Approval Workflow`, `Community 27`?**
+  _High betweenness centrality (0.072) - this node is a cross-community bridge._
+- **Why does `can()` connect `Management Permissions and Creation` to `Community 33`, `Community 34`, `Detail Actions and Transport`, `Restock Approval Workflow`, `Community 40`, `Task Completion and Attachments`, `Task Assignment and Lists`, `Shelf Inspection Navigation`, `Community 19`, `Community 20`, `Damage Approval Workflow`?**
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
 - **What connects `displayFont`, `metadata`, `metadata` to the rest of the system?**
-  _104 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _117 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Checklists and Shared Uploads` be split into smaller, more focused modules?**
-  _Cohesion score 0.05168316831683168 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
 - **Should `Push Notification Infrastructure` be split into smaller, more focused modules?**
-  _Cohesion score 0.051061388410786 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05379746835443038 - nodes in this community are weakly interconnected._
 - **Should `Shared Operations Types` be split into smaller, more focused modules?**
-  _Cohesion score 0.052884615384615384 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12923076923076923 - nodes in this community are weakly interconnected._

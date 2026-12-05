@@ -58,6 +58,7 @@ with database() as sql:
     authorize = {'action':'authorize', 'deliveryId':item['id'], 'leaseToken':item['leaseToken']}
     ready = json.loads(sql(f"SELECT store_ops_worker({literal(authorize)})"))
     assert ready['allowed'] and ready['category'] == 'attendance_event' and ready['url'] == '/admin/logs'
+    assert ready['title'] == 'Employee checked in' and 'Test employee checked in' in ready['body'] and 'IST' in ready['body']
     sql(f"UPDATE profiles SET role='manager',store_id='{STORE}' WHERE id='{ADMIN}'")
     assert json.loads(sql(f"SELECT store_ops_worker({literal(authorize)})"))['allowed'] is False
     sql(f"UPDATE profiles SET role='admin',store_id=NULL WHERE id='{ADMIN}'")

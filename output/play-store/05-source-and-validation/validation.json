@@ -1,0 +1,84 @@
+{
+  "generatedDate": "2026-11-28",
+  "shortDescriptionCharacters": 70,
+  "fullDescriptionCharacters": 1422,
+  "screenshots": 6,
+  "screenData": "fictional local fixtures; actual implemented app UI",
+  "physicalDeviceCaptures": false,
+  "realEmployeeDataAccessed": false,
+  "dimensionsAndSizeLimitsPassed": true,
+  "images": [
+    {
+      "file": "02-app-icon/app-icon-512x512.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 256297,
+      "bitDepth": 8,
+      "pngColorType": 6,
+      "sha256": "5f2b5dc0fa027a9a68c2c4339dd723a723caf869ddac42b9a9f9c60efbd93fcf"
+    },
+    {
+      "file": "03-feature-graphic/feature-graphic-1024x500.png",
+      "width": 1024,
+      "height": 500,
+      "bytes": 74491,
+      "bitDepth": 8,
+      "pngColorType": 2,
+      "sha256": "9647078cb2a022431ea6fef459a08103e7e710baf402ffe9b5398ed35db50729"
+    },
+    {
+      "file": "04-phone-screenshots/01-store-operations.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 166136,
+      "bitDepth": 8,
+      "pngColorType": 2,
+      "sha256": "271745604c74e4c49eed2db09e2dee6ca07858d8420d7b19a664b8356b3f8330"
+    },
+    {
+      "file": "04-phone-screenshots/02-my-tasks.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 171637,
+      "bitDepth": 8,
+      "pngColorType": 2,
+      "sha256": "96ab0c4f4ddb6339b2513848cbbc10755afa7fc5e91e52ccfd586b6d86660217"
+    },
+    {
+      "file": "04-phone-screenshots/03-shelf-inspections.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 137618,
+      "bitDepth": 8,
+      "pngColorType": 2,
+      "sha256": "fd4690e6f6fa61d85799fd610b0d7a5c4f5b0247c7a1009ed636eea03834a541"
+    },
+    {
+      "file": "04-phone-screenshots/04-tester-management.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 121150,
+      "bitDepth": 8,
+      "pngColorType": 2,
+      "sha256": "4132a0f14f704ce5e99d6c2e2348c5e5173f823529fb7bb4163a508005cf99b7"
+    },
+    {
+      "file": "04-phone-screenshots/05-incident-reporting.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 125166,
+      "bitDepth": 8,
+      "pngColorType": 2,
+      "sha256": "e1abb4a18f703108af96d6288add3ac59dcd96e6ea441ccfa8da51e7c51f5348"
+    },
+    {
+      "file": "04-phone-screenshots/06-damage-reports.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 141303,
+      "bitDepth": 8,
+      "pngColorType": 2,
+      "sha256": "cb20a34b99d265a6bec716fe4a7b80cc8c5a3b1b29049446f0ec5c3bf98e43aa"
+    }
+  ]
+}

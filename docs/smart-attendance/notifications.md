@@ -10,10 +10,10 @@ Manual attendance, server actions and Smart Scan share this receipt path. Failed
 attempts, unchanged requests, operation replays and admin corrections do not
 create alerts. Historical attendance is not backfilled.
 
-The existing notification history and Realtime feed show the employee name,
-branch and event time in India time; tapping opens `/admin/logs`. Attendance
-history filters and mark-all-read include these events. Android lock-screen
-messages remain generic and contain no employee names. Each event has its own
+The existing notification history, Realtime feed, and admin attendance push notifications
+show the employee name, branch and event time in India time; tapping opens `/admin/logs`.
+Attendance history filters and mark-all-read include these events. Other operations
+and reminder lock-screen messages remain generic without employee names. Each event has its own
 high-priority FCM message/tag, without the reminder collapse key.
 
 The existing store-update preference and registered Android devices control
