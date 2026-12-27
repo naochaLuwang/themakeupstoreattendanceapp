@@ -323,3 +323,13 @@ computed heading/record sizes, 44px search controls, aligned cards and absence
 of horizontal overflow. Evidence is in
 output/verification/employee-operations-redesign/. No live records were changed.
 This is a hosted web update; no additional APK build is required.
+
+Task-assigned push details (18 December 2026)
+
+Migration 20261218120000_task_assigned_push_details.sql replaces only
+public.store_ops_worker so authorized ops_task_assigned pushes include the
+existing notification title ("Task assigned") and body (task title). Other store
+operations keep the generic lock-screen text. providers.sendFcm uses the
+authorized title/body for operations when present and falls back to the generic
+message. Task creation already derives a missing store_id from the assignee in
+guard_record, so employee task notifications work without choosing a store.

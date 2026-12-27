@@ -1,20 +1,48 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import {
     User, Calendar, RotateCcw, Clock, ArrowRight,
     Timer, Filter, X, AlertTriangle, CheckCircle2, MinusCircle
 } from 'lucide-react';
 
-export default function AttendanceLogTable({ employees }: { employees: any[] }) {
+const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+interface AttendanceLogRow {
+    id: string;
+    check_in: string;
+    check_out: string | null;
+    profiles: { full_name: string | null } | null;
+    shifts: { shift_label: string | null; start_time: string; end_time: string } | null;
+}
+
+interface AttendanceItemProps {
+    log: AttendanceLogRow;
+    getScheduledTime: (attendanceIn: string, shiftTime: string | null) => Date | null;
+    formatDuration: (start: string, end: string | null) => string | null;
+}
+
+export default function AttendanceLogTable({ employees }: { employees: { id: string; full_name: string | null; store_id: string | null }[] }) {
     const supabase = createClient();
-    const [logs, setLogs] = useState<any[]>([]);
+    const searchParams = useSearchParams();
+    const [logs, setLogs] = useState<AttendanceLogRow[]>([]);
     const [loading, setLoading] = useState(false);
     const [isFilterOpen, setIsFilterOpen] = useState(false);
 
     const today = new Date().toLocaleDateString('en-CA');
-    const [selectedEmp, setSelectedEmp] = useState('');
-    const [selectedDate, setSelectedDate] = useState(today);
+    const urlEmployeeId = searchParams.get('employeeId') || '';
+    const urlDate = searchParams.get('date') || '';
+    const validEmployeeParam = employees.some(e => e.id === urlEmployeeId) ? urlEmployeeId : '';
+    const validDateParam = isoDatePattern.test(urlDate) ? urlDate : '';
+
+    const [selectedEmp, setSelectedEmp] = useState(validEmployeeParam);
+    const [selectedDate, setSelectedDate] = useState(validDateParam || today);
+
+    useEffect(() => {
+        if (validEmployeeParam) setSelectedEmp(validEmployeeParam);
+        if (validDateParam) setSelectedDate(validDateParam);
+    }, [validEmployeeParam, validDateParam]);
 
     // --- TIMEZONE SAFE STITCHING ---
     const getScheduledTime = (attendanceIn: string, shiftTime: string | null) => {
@@ -35,7 +63,7 @@ export default function AttendanceLogTable({ employees }: { employees: any[] }) 
         return h > 0 ? `${h}h ${m}m` : `${m}m`;
     };
 
-    const fetchLogs = async () => {
+    const fetchLogs = useCallback(async () => {
         setLoading(true);
         let query = supabase
             .from('attendance')
@@ -48,11 +76,11 @@ export default function AttendanceLogTable({ employees }: { employees: any[] }) 
         }
 
         const { data } = await query.limit(100);
-        setLogs(data || []);
+        setLogs((data as unknown as AttendanceLogRow[]) || []);
         setLoading(false);
-    };
+    }, [supabase, selectedEmp, selectedDate]);
 
-    useEffect(() => { fetchLogs(); }, [selectedEmp, selectedDate]);
+    useEffect(() => { void fetchLogs(); }, [fetchLogs]);
 
     return (
         <div className="space-y-6 font-sans">
@@ -168,11 +196,11 @@ function getPerformance(actual: Date, scheduled: Date | null, mode: 'in' | 'out'
 }
 
 // --- MOBILE COMPONENT ---
-function AttendanceCard({ log, getScheduledTime, formatDuration }: any) {
+function AttendanceCard({ log, getScheduledTime, formatDuration }: AttendanceItemProps) {
     const actualIn = new Date(log.check_in);
     const actualOut = log.check_out ? new Date(log.check_out) : null;
-    const schedStart = getScheduledTime(log.check_in, log.shifts?.start_time);
-    const schedEnd = getScheduledTime(log.check_in, log.shifts?.end_time);
+    const schedStart = getScheduledTime(log.check_in, log.shifts?.start_time ?? null);
+    const schedEnd = getScheduledTime(log.check_in, log.shifts?.end_time ?? null);
 
     const perfIn = getPerformance(actualIn, schedStart, 'in');
     const perfOut = actualOut ? getPerformance(actualOut, schedEnd, 'out') : null;
@@ -223,11 +251,11 @@ function AttendanceCard({ log, getScheduledTime, formatDuration }: any) {
 }
 
 // --- DESKTOP COMPONENT ---
-function DesktopRow({ log, getScheduledTime, formatDuration }: any) {
+function DesktopRow({ log, getScheduledTime, formatDuration }: AttendanceItemProps) {
     const actualIn = new Date(log.check_in);
     const actualOut = log.check_out ? new Date(log.check_out) : null;
-    const schedStart = getScheduledTime(log.check_in, log.shifts?.start_time);
-    const schedEnd = getScheduledTime(log.check_in, log.shifts?.end_time);
+    const schedStart = getScheduledTime(log.check_in, log.shifts?.start_time ?? null);
+    const schedEnd = getScheduledTime(log.check_in, log.shifts?.end_time ?? null);
 
     const perfIn = getPerformance(actualIn, schedStart, 'in');
     const perfOut = actualOut ? getPerformance(actualOut, schedEnd, 'out') : null;

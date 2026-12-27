@@ -1,125 +1,275 @@
-import {getAttendanceDate} from '@/lib/attendance/date';
+import Link from 'next/link';
+import {
+    AlertTriangle,
+    ArrowRight,
+    CheckCircle2,
+    CheckSquare,
+    ClipboardCheck,
+    ListTodo,
+    Plus,
+    Store,
+} from 'lucide-react';
+import { createClient } from '@/lib/supabase/server';
+import { getStoreOpsDashboardData, type StoreOpsReviewItem } from '@/lib/store-ops/dashboard';
+import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import StoreImage from '@/components/store-ops/StoreImage';
-import NotificationPanel from '@/components/store-ops/notifications/NotificationPanel';
-import { createClient } from '@/lib/supabase/server'
-import { ArrowRight } from 'lucide-react'
-import Link from 'next/link'
 
-interface DashboardCard {
-  title: string
-  count: number
-  href: string
+const toneClass: Record<StoreOpsReviewItem['tone'], string> = {
+    negative: 'admin-status-negative',
+    warning: 'admin-status-warning',
+    info: 'admin-status-info',
+    neutral: 'admin-status-neutral',
+};
+
+function formatIstShort(iso: string): string {
+    return new Date(iso).toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        day: 'numeric',
+        month: 'short',
+        hour: 'numeric',
+        minute: '2-digit',
+    });
 }
 
 export default async function StoreOpsDashboard() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return null
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
 
-  const today=getAttendanceDate()
-  const todayStart=new Date(today+'T00:00:00+05:30')
-  const tomorrow=new Date(todayStart.getTime()+86400_000)
-  const inSevenDays=getAttendanceDate(new Date(todayStart.getTime()+7*86400_000))
-  const [damageResult,incidentResult,taskResult,restockResult,testerResult,checklistResult,audits,activity,photos]=await Promise.all([
-    supabase.from('damage_reports').select('*',{count:'exact',head:true}).eq('status','pending'),
-    supabase.from('incidents').select('*',{count:'exact',head:true}).in('status',['open','in_progress']),
-    supabase.from('tasks').select('*',{count:'exact',head:true}).in('status',['pending','in_progress']).gte('due_date',todayStart.toISOString()).lt('due_date',tomorrow.toISOString()),
-    supabase.from('restock_requests').select('*',{count:'exact',head:true}).eq('status','pending'),
-    supabase.from('testers').select('*',{count:'exact',head:true}).gte('expiry_date',today).lte('expiry_date',inSevenDays),
-    supabase.from('daily_checklists').select('*',{count:'exact',head:true}).eq('date',today).eq('status','completed').is('superseded_at',null),
-    supabase.from('audits').select('final_score,max_score').eq('status','completed').order('created_at',{ascending:false}).limit(10),
-    supabase.from('store_operation_events').select('id,record_type,record_id,action,created_at').order('created_at',{ascending:false}).limit(15),
-    supabase.from('inspection_images').select('id,url,inspection_id').order('created_at',{ascending:false}).limit(8),
-  ])
-  if([damageResult,incidentResult,taskResult,restockResult,testerResult,checklistResult,audits,activity,photos].some(result=>result.error))throw new Error('Store dashboard could not be loaded. Please retry.')
-  const scores=(audits.data||[]).filter(audit=>audit.max_score && audit.final_score!==null).map(audit=>100* audit.final_score!/audit.max_score!)
-  const auditScore=scores.length?Math.round(scores.reduce((sum,score)=>sum+score,0)/scores.length):0
+    const data = await getStoreOpsDashboardData(supabase);
+    const actionQueueTotal = data.counts.damage + data.counts.incidents + data.counts.inspections;
 
-  const cards: DashboardCard[] = [
-    {title:'Recent audit score (%)',count:auditScore,href:'/admin/store-operations/audits'},
-    {
-      title: 'Pending damage reports',
-      count: damageResult.count || 0,
-      href: '/admin/store-operations/damage-reports',
-    },
-    {
-      title: 'Open incidents',
-      count: incidentResult.count || 0,
-      href: '/admin/store-operations/incidents',
-    },
-    {
-      title: "Today’s tasks",
-      count: taskResult.count || 0,
-      href: '/admin/store-operations/tasks',
-    },
-    {
-      title: 'Pending restocks',
-      count: restockResult.count || 0,
-      href: '/admin/store-operations/restocking',
-    },
-    {
-      title: 'Testers expiring in 7 days',
-      count: testerResult.count || 0,
-      href: '/admin/store-operations/testers',
-    },
-    {
-      title: "Checklists completed today",
-      count: checklistResult.count || 0,
-      href: '/admin/store-operations/daily-checklist',
-    },
-  ]
+    const healthRows = [
+        { label: 'Damage reports pending', value: data.counts.damage, href: '/admin/store-operations/damage-reports', alert: data.counts.damage > 0 },
+        { label: 'Open incidents', value: data.counts.incidents, href: '/admin/store-operations/incidents', alert: data.counts.incidents > 0 },
+        { label: 'Inspections to review', value: data.counts.inspections, href: '/admin/store-operations/shelf-inspection', alert: data.counts.inspections > 0 },
+        { label: 'Pending restocks', value: data.counts.restocks, href: '/admin/store-operations/restocking', alert: data.counts.restocks > 0 },
+        { label: 'Expired testers', value: data.expiredTesters, href: '/admin/store-operations/testers', alert: data.expiredTesters > 0 },
+        { label: 'Expiring within 7 days', value: data.expiringSoonTesters, href: '/admin/store-operations/testers', alert: data.expiringSoonTesters > 0 },
+    ];
 
-  return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-medium text-slate-900 tracking-normal">Store operations</h1>
-        <p className="text-sm font-medium text-slate-500 tracking-normal mt-1">
-          Daily checks, store reports, and staff tasks
-        </p>
-      </div>
+    return (
+        <div className="space-y-6">
+            <AdminPageHeader
+                title="Store operations"
+                description="Daily checklists, shelf reviews, incidents, testers, and audits"
+                actions={
+                    <>
+                        <Link href="/admin/store-operations/shelf-inspection/new" className="admin-btn-secondary">
+                            <ClipboardCheck size={15} strokeWidth={1.6} aria-hidden="true" />
+                            <span>Inspection</span>
+                        </Link>
+                        <Link href="/admin/store-operations/damage-reports/new" className="admin-btn-secondary">
+                            <AlertTriangle size={15} strokeWidth={1.6} aria-hidden="true" />
+                            <span>Report damage</span>
+                        </Link>
+                        <Link href="/admin/store-operations/audits/new" className="admin-btn-secondary">
+                            <Store size={15} strokeWidth={1.6} aria-hidden="true" />
+                            <span>Run audit</span>
+                        </Link>
+                        <Link href="/admin/store-operations/tasks/new" className="admin-btn-primary">
+                            <Plus size={15} strokeWidth={1.8} aria-hidden="true" />
+                            <span>New task</span>
+                        </Link>
+                    </>
+                }
+            />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {cards.map((card) => {
-          return (
-            <Link
-              key={card.title}
-              href={card.href}
-              className="group bg-white border border-slate-200 rounded-xl p-5 hover:border-slate-300 transition-colors"
-            >
-              <p className="text-sm text-slate-500">{card.title}</p>
-              <div className="flex items-end justify-between gap-4 mt-4">
-                <p className="text-3xl font-medium text-slate-900">{card.count}</p>
-                <ArrowRight size={16} className="text-slate-500" aria-hidden="true" />
-              </div>
-            </Link>
-          )
-        })}
-      </div>
+            {/* Balanced 4-Card KPI Strip */}
+            <section aria-label="Operations summary" className="admin-kpi-grid">
+                <Link href="/admin/store-operations/damage-reports" className="admin-kpi-card">
+                    <span className="admin-kpi-label">
+                        <span>Action queue</span>
+                        <AlertTriangle size={15} aria-hidden="true" />
+                    </span>
+                    <p className="admin-kpi-value">{actionQueueTotal}</p>
+                    <p className="admin-kpi-meta">
+                        {actionQueueTotal === 0
+                            ? 'Nothing awaiting review'
+                            : [
+                                data.counts.damage ? `${data.counts.damage} damage` : '',
+                                data.counts.incidents ? `${data.counts.incidents} incident` : '',
+                                data.counts.inspections ? `${data.counts.inspections} inspection` : '',
+                            ].filter(Boolean).join(' · ')}
+                    </p>
+                </Link>
 
-      <section className="space-y-3"><h2 className="text-lg font-medium">Recent activity</h2>{activity.data?.length?<ul className="divide-y rounded-xl border">{activity.data.map(item=><li key={item.id} className="flex flex-wrap justify-between gap-2 p-3 text-sm"><span>{item.record_type.replaceAll('_',' ')} · {item.action}</span><time dateTime={item.created_at} className="text-slate-500">{new Date(item.created_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})}</time></li>)}</ul>:<p className="text-sm text-slate-500">No recent operations activity.</p>}</section>
-      <section className="space-y-3"><h2 className="text-lg font-medium">Recent inspection photos</h2>{photos.data?.length?<div className="grid grid-cols-4 gap-2">{photos.data.map(photo=><Link key={photo.id} href={`/admin/store-operations/shelf-inspection/${photo.inspection_id}`} aria-label="Open inspection photo"><StoreImage src={photo.url} alt="Recent shelf inspection" thumbnail className="aspect-square w-full rounded-lg object-cover"/></Link>)}</div>:<p className="text-sm text-slate-500">No inspection photos yet.</p>}</section>
-      <NotificationPanel userId={user.id} embedded operationsOnly/>
-      <div className="bg-white border border-slate-200 rounded-xl p-6">
-        <h2 className="text-sm font-medium text-slate-900 tracking-normal mb-1">Quick actions</h2>
-        <p className="text-sm font-medium text-slate-500 mb-4">Common tasks</p>
-        <div className="flex flex-wrap gap-2">
-          {[
-            { label: 'New inspection', href: '/admin/store-operations/shelf-inspection/new' },
-            { label: 'Report damage', href: '/admin/store-operations/damage-reports/new' },
-            { label: 'Create task', href: '/admin/store-operations/tasks/new' },
-            { label: 'Run audit', href: '/admin/store-operations/audits/new' },
-            { label: 'View reports', href: '/admin/store-operations/reports' },
-          ].map((action, index) => (
-            <Link
-              key={action.label}
-              href={action.href}
-              className={`px-4 py-3 rounded-lg text-sm font-medium transition-colors ${index === 0 ? "bg-slate-900 text-white" : "bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100"}`}
-            >
-              {action.label}
-            </Link>
-          ))}
+                <Link href="/admin/store-operations/tasks" className="admin-kpi-card">
+                    <span className="admin-kpi-label">
+                        <span>Today’s tasks</span>
+                        <ListTodo size={15} aria-hidden="true" />
+                    </span>
+                    <p className="admin-kpi-value">{data.counts.tasks}</p>
+                    <p className="admin-kpi-meta">
+                        {data.counts.tasks > 0 ? 'Pending or in progress' : 'All tasks for today complete'}
+                    </p>
+                </Link>
+
+                <Link href="/admin/store-operations/daily-checklist" className="admin-kpi-card">
+                    <span className="admin-kpi-label">
+                        <span>Daily checklists</span>
+                        <CheckSquare size={15} aria-hidden="true" />
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span className={`admin-status-chip ${data.openingDone ? 'admin-status-positive' : 'admin-status-warning'}`}>
+                            Opening: {data.openingDone ? 'Done' : 'Pending'}
+                        </span>
+                        <span className={`admin-status-chip ${data.closingDone ? 'admin-status-positive' : 'admin-status-neutral'}`}>
+                            Closing: {data.closingDone ? 'Done' : 'Pending'}
+                        </span>
+                    </div>
+                    <p className="admin-kpi-meta">Today’s store checklist status</p>
+                </Link>
+
+                <Link href="/admin/store-operations/audits" className="admin-kpi-card">
+                    <span className="admin-kpi-label">
+                        <span>Audit score</span>
+                        <Store size={15} aria-hidden="true" />
+                    </span>
+                    <p className="admin-kpi-value">{data.auditCount > 0 ? `${data.auditScore}%` : '—'}</p>
+                    <p className="admin-kpi-meta">
+                        {data.auditCount > 0
+                            ? `Avg of last ${data.auditCount} audit${data.auditCount === 1 ? '' : 's'}`
+                            : 'No completed audits yet'}
+                    </p>
+                </Link>
+            </section>
+
+            {/* 2/3 Main + 1/3 Rail */}
+            <div className="admin-overview-grid">
+                <div className="space-y-5 min-w-0">
+                    {/* Needs Review Queue */}
+                    <section aria-labelledby="review-queue-heading" className="admin-surface-card">
+                        <div className="admin-surface-head">
+                            <h2 id="review-queue-heading" className="admin-section-title">Needs review</h2>
+                            <span className="admin-nav-badge admin-nav-badge-alert">{data.reviewItems.length}</span>
+                        </div>
+                        {data.reviewItems.length === 0 ? (
+                            <div className="px-6 py-12 text-center">
+                                <CheckCircle2 size={22} className="mx-auto mb-2.5 text-[var(--store-positive)]" aria-hidden="true" />
+                                <p className="text-[14px] font-medium text-[var(--store-ink)]">All caught up</p>
+                                <p className="mt-1 text-[13px] text-[var(--store-muted)]">
+                                    No pending damage reports, open incidents, unreviewed inspections, or restocks.
+                                </p>
+                            </div>
+                        ) : (
+                            <ul>
+                                {data.reviewItems.map(item => (
+                                    <li key={item.id} className="border-b border-[var(--store-border)] last:border-b-0">
+                                        <Link href={item.href} className="admin-rail-row">
+                                            <div className="min-w-0">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <p className="text-[13.5px] font-medium text-[var(--store-ink)] truncate">{item.title}</p>
+                                                    <span className={`admin-status-chip ${toneClass[item.tone]}`}>{item.badge}</span>
+                                                </div>
+                                                <p className="mt-0.5 text-[12px] text-[var(--store-muted)] truncate">
+                                                    {item.detail} · {formatIstShort(item.createdAt)}
+                                                </p>
+                                            </div>
+                                            <ArrowRight size={15} className="text-[var(--store-muted)] shrink-0" aria-hidden="true" />
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+
+                    {/* Recent Inspection Photos */}
+                    <section aria-labelledby="recent-photos-heading" className="admin-surface-card">
+                        <div className="admin-surface-head">
+                            <h2 id="recent-photos-heading" className="admin-section-title">Recent inspection photos</h2>
+                            <Link
+                                href="/admin/store-operations/shelf-inspection"
+                                className="text-[12.5px] font-medium text-[var(--store-accent-ink)] hover:underline"
+                            >
+                                View all
+                            </Link>
+                        </div>
+                        {data.photos.length === 0 ? (
+                            <p className="px-[18px] py-10 text-center text-[13px] text-[var(--store-muted)]">
+                                No inspection photos yet.
+                            </p>
+                        ) : (
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-[18px]">
+                                {data.photos.map(photo => (
+                                    <Link
+                                        key={photo.id}
+                                        href={`/admin/store-operations/shelf-inspection/${photo.inspection_id}`}
+                                        aria-label="Open inspection photo"
+                                        className="block overflow-hidden rounded-lg border border-[var(--store-border)] hover:border-[var(--store-muted)] transition-colors"
+                                    >
+                                        <StoreImage
+                                            src={photo.url}
+                                            alt="Recent shelf inspection"
+                                            thumbnail
+                                            className="aspect-square w-full object-cover"
+                                        />
+                                    </Link>
+                                ))}
+                            </div>
+                        )}
+                    </section>
+                </div>
+
+                {/* Right Rail */}
+                <aside aria-label="Module health and activity" className="space-y-4">
+                    <section aria-labelledby="module-health-heading" className="admin-surface-card">
+                        <div className="admin-surface-head">
+                            <h2 id="module-health-heading" className="admin-section-title">Module health</h2>
+                        </div>
+                        <ul>
+                            {healthRows.map(row => (
+                                <li key={row.label} className="border-b border-[var(--store-border)] last:border-b-0">
+                                    <Link href={row.href} className="admin-rail-row">
+                                        <span className="text-[13px] text-[var(--store-secondary)]">{row.label}</span>
+                                        <span className={`text-[13.5px] font-semibold ${row.alert ? 'text-[var(--store-accent-ink)]' : 'text-[var(--store-ink)]'}`}>
+                                            {row.value}
+                                        </span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+
+                    <section aria-labelledby="recent-activity-heading" className="admin-surface-card">
+                        <div className="admin-surface-head">
+                            <h2 id="recent-activity-heading" className="admin-section-title">Recent activity</h2>
+                        </div>
+                        {data.activity.length === 0 ? (
+                            <p className="px-[18px] py-8 text-center text-[13px] text-[var(--store-muted)]">
+                                No recent operations activity.
+                            </p>
+                        ) : (
+                            <ul>
+                                {data.activity.map(item => (
+                                    <li key={item.id} className="border-b border-[var(--store-border)] last:border-b-0">
+                                        {item.href ? (
+                                            <Link href={item.href} className="admin-rail-row">
+                                                <div className="min-w-0">
+                                                    <p className="text-[13px] font-medium text-[var(--store-ink)] truncate">{item.label}</p>
+                                                    <time dateTime={item.createdAt} className="text-[12px] text-[var(--store-muted)]">
+                                                        {formatIstShort(item.createdAt)}
+                                                    </time>
+                                                </div>
+                                                <ArrowRight size={14} className="text-[var(--store-muted)] shrink-0" aria-hidden="true" />
+                                            </Link>
+                                        ) : (
+                                            <div className="admin-rail-row">
+                                                <div className="min-w-0">
+                                                    <p className="text-[13px] font-medium text-[var(--store-ink)] truncate">{item.label}</p>
+                                                    <time dateTime={item.createdAt} className="text-[12px] text-[var(--store-muted)]">
+                                                        {formatIstShort(item.createdAt)}
+                                                    </time>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+                </aside>
+            </div>
         </div>
-      </div>
-    </div>
-  )
+    );
 }

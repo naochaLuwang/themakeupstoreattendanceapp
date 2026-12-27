@@ -11,9 +11,14 @@ attempts, unchanged requests, operation replays and admin corrections do not
 create alerts. Historical attendance is not backfilled.
 
 The existing notification history, Realtime feed, and admin attendance push notifications
-show the employee name, branch and event time in India time; tapping opens `/admin/logs`.
-Attendance history filters and mark-all-read include these events. Other operations
-and reminder lock-screen messages remain generic without employee names. Each event has its own
+put the employee name and action in the title (`<Name> checked in` / `<Name> checked out`),
+and the branch, India time, attendance method, and shift/duration context in the body;
+tapping opens `/admin/logs?employeeId=...&date=...` filtered to that employee and date.
+Attendance history filters, load-more pagination, and mark-all-read include these events.
+Admins also see the notification bell in the admin workspace, can choose between all alerts,
+exceptions-only, or store-ops-only, set India-time quiet hours, inspect push queue status,
+and trigger a test push from `/admin/attendance-notifications`. Other operations and reminder
+lock-screen messages remain generic without employee names. Each event has its own
 high-priority FCM message/tag, without the reminder collapse key.
 
 The existing store-update preference and registered Android devices control

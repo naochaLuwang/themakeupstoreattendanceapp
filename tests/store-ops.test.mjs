@@ -102,6 +102,15 @@ test('operations push uses a generic lock-screen message and preserves the safe 
     assert.equal(message.android.priority, 'high');
     assert.equal(message.android.notification.channel_id, 'hrm-updates');
     assert.equal(message.android.notification.tag, message.data.notificationId);
+
+    let taskMessage;
+    const taskResult = await providers.sendFcm({ allowed: true, provider: 'fcm', category: 'operations', title: 'Task assigned', body: 'Clean mirrors', credential: { token: 'fictional-registration-token' }, expiresAt: new Date(Date.now() + 600000).toISOString(), notificationId: randomUUID(), url: '/employee/store-operations/tasks/task-1' }, {
+        projectId: 'fictional-project', getToken: async () => 'fictional-access-token', fetcher: async (_url, options) => { taskMessage = JSON.parse(options.body).message; return new Response('{}', { status: 200 }); },
+    });
+    assert.equal(taskResult.outcome, 'sent');
+    assert.equal(taskMessage.notification.title, 'Task assigned');
+    assert.equal(taskMessage.notification.body, 'Clean mirrors');
+    assert.equal(taskMessage.data.url, '/employee/store-operations/tasks/task-1');
 });
 
 const notificationFeed = compile('lib/notifications/feed.ts');
@@ -186,6 +195,9 @@ test('store push preferences reject a stale account before writing', async () =>
     });
     assert.equal((await actions.saveOperationsNotificationPreference(true, true, 'old-user')).success, false);
     assert.equal((await actions.getOperationsNotificationPreference('old-user')).success, false);
+    assert.equal((await actions.saveOperationsNotificationPreference(true, true, 'current-user', { attendance_mode: 'bad' })).success, false);
+    assert.equal((await actions.saveOperationsNotificationPreference(true, true, 'current-user', { quiet_start: 100, quiet_end: null })).success, false);
+    assert.equal((await actions.saveOperationsNotificationPreference(true, true, 'current-user', { quiet_start: 100, quiet_end: 100 })).success, false);
     assert.equal(writes, 0);
 });
 

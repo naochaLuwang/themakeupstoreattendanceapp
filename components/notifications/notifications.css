@@ -1,11 +1,24 @@
 .attendance-notifications { display: grid; gap: 20px; max-width: 760px; }
-.notification-card { padding: 24px; border: 1px solid var(--store-border); border-radius: 20px; background: var(--store-surface); }
+.admin-shell .attendance-notifications { max-width: 960px; }
+.notification-card { padding: 22px; border: 1px solid var(--store-border); border-radius: 12px; background: var(--store-surface); }
 .notification-card-heading { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 20px; }
 .notification-card-heading > svg { color: var(--store-accent-ink); flex-shrink: 0; margin-top: 2px; }
 .attendance-notifications h2 { font-size: 20px; font-weight: 500; }
 .notification-card-heading p,.notification-note { color: var(--store-muted); font-size: 13px; line-height: 1.65; margin-top: 8px; }
 .attendance-notifications :is(button,a) { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 10px 12px; gap: 8px; border-radius: 10px; font-size: 13px; }
 .attendance-notifications .notification-primary { background: var(--store-accent); color: var(--store-on-solid); padding-inline: 18px; margin-top: 16px; }
+.attendance-notifications .notification-secondary { border: 1px solid var(--store-border); background: var(--store-surface); color: var(--store-ink); padding-inline: 14px; margin-top: 16px; }
+.attendance-notifications .notification-secondary:hover:not(:disabled) { background: var(--store-raised); }
+.notification-card-heading-split { justify-content: space-between; align-items: center; }
+.notification-card-heading-split .notification-secondary { margin-top: 0; flex-shrink: 0; }
+.notification-admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.notification-admin-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--store-border); border-radius: 12px; background: var(--store-surface); color: var(--store-secondary); font-size: 13px; font-weight: 500; transition: background-color 150ms ease-out, color 150ms ease-out; }
+.notification-admin-tab:hover { background: var(--store-raised); color: var(--store-ink); }
+.notification-admin-tab-active { border-color: var(--store-accent); background: var(--store-accent-soft); color: var(--store-accent-ink); }
+.notification-select-field { display: grid; gap: 10px; border-bottom: 1px solid var(--store-border); padding-block: 16px; }
+.notification-select-field label { display: grid; gap: 4px; font-size: 14px; color: var(--store-ink); }
+.notification-select-field label span { font-size: 12px; color: var(--store-muted); }
+.notification-select-field select { min-height: 44px; border: 1px solid var(--store-border); border-radius: 10px; background: var(--store-surface); color: var(--store-ink); padding: 10px 12px; font-size: 14px; }
 .attendance-notifications :is(button,input):disabled { opacity: .5; cursor: not-allowed; }
 .attendance-notifications :is(button,a,input):focus-visible { outline: 2px solid var(--store-accent); outline-offset: 4px; }
 .notification-switch { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 52px; border-bottom: 1px solid var(--store-border); padding-block: 12px; font-size: 14px; }

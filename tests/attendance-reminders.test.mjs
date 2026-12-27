@@ -174,20 +174,20 @@ test('admin attendance events include title and body with fallback, high priorit
     const result = await provider.sendFcm({
         ...payload,
         category: 'attendance_event',
-        title: 'Employee checked in',
-        body: 'Test employee checked in at Main Store · 05 Dec 2026, 09:00 IST',
-        url: '/admin/logs',
+        title: 'Test employee checked in',
+        body: 'Main Store · 05 Dec 2026, 09:00 IST · Smart Scan · On time',
+        url: '/admin/logs?employeeId=11111111-1111-4111-8111-111111111111&date=2026-12-05',
     }, {
         projectId: 'fictional-project', getToken: async () => 'test-auth',
         fetcher: async (_url, request) => { message = JSON.parse(request.body).message; return new Response('{}', { status: 200 }); },
     });
     assert.equal(result.outcome, 'sent');
-    assert.equal(message.notification.title, 'Employee checked in');
-    assert.equal(message.notification.body, 'Test employee checked in at Main Store · 05 Dec 2026, 09:00 IST');
+    assert.equal(message.notification.title, 'Test employee checked in');
+    assert.equal(message.notification.body, 'Main Store · 05 Dec 2026, 09:00 IST · Smart Scan · On time');
     assert.equal(message.android.priority, 'high');
     assert.equal(message.android.notification.tag, payload.notificationId);
     assert.equal(message.android.collapse_key, undefined);
-    assert.equal(message.data.url, '/admin/logs');
+    assert.equal(message.data.url, '/admin/logs?employeeId=11111111-1111-4111-8111-111111111111&date=2026-12-05');
 
     let fallbackMessage;
     const fallbackResult = await provider.sendFcm({ ...payload, category: 'attendance_event', url: '/admin/logs' }, {

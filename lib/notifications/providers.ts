@@ -39,7 +39,7 @@ export async function sendFcm(delivery: Delivery, options: { fetcher?: Fetcher; 
     const notification = delivery.category === 'attendance_event'
         ? { title: delivery.title?.trim() || 'Employee attendance update', body: delivery.body?.trim() || 'An employee checked in or out. Open HRM to review.' }
         : delivery.category === 'operations'
-            ? { title: 'Store operations update', body: 'Open HRM to review your store updates.' }
+            ? { title: delivery.title?.trim() || 'Store operations update', body: delivery.body?.trim() || 'Open HRM to review your store updates.' }
             : { title: 'Attendance reminder', body: 'Open HRM to review your current attendance.' };
     try {
         const response = await (options.fetcher || fetch)(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/messages:send`, {

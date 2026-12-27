@@ -106,6 +106,7 @@ with database() as sql:
     lease=leases[0]
     delivery=json.loads(sql(f"SELECT store_ops_worker({literal({'action':'authorize','deliveryId':lease['id'],'leaseToken':lease['leaseToken']})})"))
     assert delivery['allowed'] and delivery['category']=='operations'
+    assert delivery['title']=='Task assigned' and delivery['body']=='Notify employee'
     sql(f"UPDATE store_operation_preferences SET push_enabled=false WHERE user_id='{EMP}'",actor=EMP)
     denied=json.loads(sql(f"SELECT store_ops_worker({literal({'action':'authorize','deliveryId':lease['id'],'leaseToken':lease['leaseToken']})})"))
     assert not denied['allowed']

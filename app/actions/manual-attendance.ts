@@ -20,6 +20,38 @@ export async function createManualAttendance(params: ManualAttendanceParams) {
         return result.success ? { ...result, error: undefined } : result;
     } catch (error: unknown) { return { error: error instanceof Error ? error.message : 'Attendance could not be saved.' }; }
 }
+export async function createManualAttendanceIst(params: ManualAttendanceParams) {
+    try {
+        attendanceUuid(params.employee_id, 'employee ID');
+        attendanceUuid(params.shift_id, 'shift ID');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(params.date) || !/^\d{2}:\d{2}$/.test(params.check_in_time) || (params.check_out_time && !/^\d{2}:\d{2}$/.test(params.check_out_time))) {
+            return { error: 'Valid attendance date and times are required.' };
+        }
+        let checkOutIso: string | null = null;
+        if (params.check_out_time) {
+            let outDate = params.date;
+            if (params.check_out_time < params.check_in_time) {
+                const next = new Date(`${params.date}T00:00:00+05:30`);
+                next.setTime(next.getTime() + 86400_000);
+                outDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(next);
+            }
+            checkOutIso = `${outDate}T${params.check_out_time}:00+05:30`;
+        }
+        const result = await performAttendance({
+            action: 'admin_create',
+            employeeId: params.employee_id,
+            shift_id: params.shift_id,
+            check_in: `${params.date}T${params.check_in_time}:00+05:30`,
+            check_out: checkOutIso,
+            reason: 'Administrator manual attendance entry',
+        }, undefined, 'admin_console');
+        if (result.success) {
+            revalidatePath('/admin/logs');
+            revalidatePath('/admin');
+        }
+        return result.success ? { ...result, error: undefined } : result;
+    } catch (error: unknown) { return { error: error instanceof Error ? error.message : 'Attendance could not be saved.' }; }
+}
 export async function updateManualAttendance(attendanceId: string, updates: { check_in?: string; check_out?: string | null; shift_id?: string }) {
     try {
         attendanceUuid(attendanceId, 'attendance ID');

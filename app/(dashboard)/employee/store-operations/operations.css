@@ -711,3 +711,169 @@
     font-size: 14px;
   }
 }
+
+/* Employee Store Ops Hub: focus checklist banner, quick reports, live badges */
+.ops-mobile-bar-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.ops-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--store-accent-ink);
+}
+
+.ops-hub-focus {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--store-accent) 30%, var(--store-border));
+  background: var(--store-accent-soft);
+  color: var(--store-ink);
+  transition: border-color 140ms ease-out;
+}
+
+.ops-hub-focus[data-done='true'] {
+  border-color: color-mix(in srgb, var(--store-positive) 35%, var(--store-border));
+  background: var(--store-positive-soft);
+}
+
+.ops-hub-focus-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  background: var(--store-accent);
+  color: var(--store-on-solid);
+}
+
+.ops-hub-focus[data-done='true'] .ops-hub-focus-icon {
+  background: var(--store-positive);
+}
+
+.ops-hub-focus-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--store-ink);
+}
+
+.ops-hub-focus-meta {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--store-secondary);
+}
+
+.ops-hub-focus-arrow {
+  flex-shrink: 0;
+  color: var(--store-accent-ink);
+}
+
+.ops-hub-focus[data-done='true'] .ops-hub-focus-arrow {
+  color: var(--store-positive);
+}
+
+.ops-hub-quick-section {
+  display: grid;
+  gap: 10px;
+}
+
+.ops-hub-section-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--store-muted);
+  padding-left: 2px;
+}
+
+.ops-hub-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .ops-hub-quick-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ops-hub-quick-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--store-border);
+  background: var(--store-surface);
+  color: var(--store-ink);
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out;
+}
+
+.ops-hub-quick-btn svg {
+  color: var(--store-accent-ink);
+  flex-shrink: 0;
+}
+
+.ops-hub-quick-btn:hover {
+  border-color: var(--store-accent);
+  background: var(--store-raised);
+}
+
+.ops-module-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.ops-hub-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--store-raised);
+  color: var(--store-secondary);
+}
+
+.ops-hub-badge[data-tone='accent'] {
+  background: var(--store-accent-soft);
+  color: var(--store-accent-ink);
+}
+
+.ops-hub-badge[data-tone='positive'] {
+  background: var(--store-positive-soft);
+  color: var(--store-positive);
+}
+
+.ops-hub-badge[data-tone='warning'] {
+  background: var(--store-warning-soft);
+  color: var(--store-warning);
+}
+
+.ops-hub-badge[data-tone='negative'] {
+  background: var(--store-negative-soft);
+  color: var(--store-negative);
+}
+
+@media (min-width: 640px) {
+  .ops-module-card {
+    flex-direction: column;
+    min-height: 118px;
+  }
+}

@@ -63,7 +63,7 @@ export async function completeDailyChecklist(id:string,photoUrl?:string,notes?:s
 }
 export async function getTodayChecklist(type:'opening'|'closing',storeId?:string) {
     const {supabase,profile}=await operationsContext();
-    let query=supabase.from('daily_checklists').select('*,daily_checklist_items(*,profiles:profiles!completed_by(full_name))').eq('type',type).eq('date',getAttendanceDate()).is('superseded_at',null);
+    let query=supabase.from('daily_checklists').select('*,daily_checklist_items(*,profiles:profiles!completed_by(full_name)),checklist_templates(name,requires_photo)').eq('type',type).eq('date',getAttendanceDate()).is('superseded_at',null);
     if(storeId || profile.store_id) query=query.eq('store_id',storeId || profile.store_id!);
     const {data,error}=await query.order('created_at',{ascending:false}).limit(1).maybeSingle();
     if(error) throw new Error('Today’s checklist could not be loaded.'); return data;

@@ -35,7 +35,7 @@ export async function stationAdminCommand(command: StationAdminCommand): Promise
     try {
         if (command.action !== 'create') attendanceUuid(command.stationId, 'station ID');
         if (command.action === 'create' || command.action === 'update') command = { ...command, settings: stationSettings(command.settings) };
-        if (command.action === 'update' && (!command.expectedUpdatedAt || !Number.isFinite(Date.parse(command.expectedUpdatedAt)))) throw new AttendanceInputError('Refresh the station before saving changes.');
+        if ((command.action === 'update' || command.action === 'delete') && (!command.expectedUpdatedAt || !Number.isFinite(Date.parse(command.expectedUpdatedAt)))) throw new AttendanceInputError('Refresh the station before saving changes.');
         if (command.action === 'update' && typeof command.active !== 'boolean') throw new AttendanceInputError('Station active state is required.');
         if (command.action === 'pair') {
             const name = command.deviceName?.trim();

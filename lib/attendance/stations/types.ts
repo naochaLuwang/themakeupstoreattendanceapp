@@ -17,7 +17,8 @@ export type StationAdminCommand =
     | { action: 'create'; settings: StationSettings }
     | { action: 'update'; stationId: string; settings: StationSettings; active: boolean; expectedUpdatedAt: string }
     | { action: 'pair'; stationId: string; code: string; deviceName: string }
-    | { action: 'revoke'; stationId: string; deviceId: string };
+    | { action: 'revoke'; stationId: string; deviceId: string }
+    | { action: 'delete'; stationId: string; expectedUpdatedAt: string };
 export type StationError = { success: false; error: string; code: string; retryAfter?: number };
 export type StationReply<T> = { success: true; data: T } | StationError;
 export interface StationSnapshot {

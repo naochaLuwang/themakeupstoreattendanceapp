@@ -1,40 +1,75 @@
-import { createClient } from '@/lib/supabase/server';
-import GeotagAnalysisClient from '@/components/admin/GeotagAnalysisClient';
+import { Suspense } from 'react';
+import { redirect } from 'next/navigation';
+import { getStaffAccess } from '@/lib/admin-client';
+import { getAttendanceDate } from '@/lib/attendance/date';
+import { addScheduleDays } from '@/lib/attendance/schedule';
+import GeotagAnalysisClient, {
+    type GeotagRecord,
+    type GeotagStore,
+} from '@/components/admin/GeotagAnalysisClient';
+import AdminPageSkeleton from '@/components/admin/AdminPageSkeleton';
 
-export default async function GeotagReportPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
-    const supabase = await createClient();
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-    // Leverage Next.js query parameters for historical time-travel bounds
+async function GeotagReportContent({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
+    const access = await getStaffAccess();
+    if (!access) redirect('/login');
+
     const { date } = await searchParams;
-    const now = new Date();
-    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    const targetDate = date || today;
+    const todayIst = getAttendanceDate();
+    const targetDate = date && ISO_DATE_RE.test(date) ? date : todayIst;
+    const nextDate = addScheduleDays(targetDate, 1);
 
-    const { data: attendanceData } = await supabase
-        .from('attendance')
-        .select(`
-            id, check_in, check_out, check_in_lat, check_in_lng, is_within_geofence,
-            profiles (full_name, role),
-            stores (name, lat, lng, radius_meters)
-        `)
-        .gte('check_in', `${targetDate}T00:00:00Z`)
-        .lte('check_in', `${targetDate}T23:59:59Z`)
-        .order('check_in', { ascending: false });
+    // Query exact IST day bounds converted to UTC instants.
+    const startIso = new Date(`${targetDate}T00:00:00+05:30`).toISOString();
+    const endIso = new Date(`${nextDate}T00:00:00+05:30`).toISOString();
+
+    const [attendanceRes, storesRes] = await Promise.all([
+        access.client
+            .from('attendance')
+            .select(`
+                id,
+                check_in,
+                check_out,
+                check_in_lat,
+                check_in_lng,
+                is_within_geofence,
+                distance_meters,
+                location_accuracy,
+                attendance_method,
+                entry_point,
+                verification_status,
+                check_out_distance_meters,
+                check_out_location_accuracy,
+                check_out_method,
+                store_id,
+                profiles (full_name, role),
+                stores (id, name, lat, lng, radius_meters)
+            `)
+            .gte('check_in', startIso)
+            .lt('check_in', endIso)
+            .order('check_in', { ascending: false }),
+        access.client
+            .from('stores')
+            .select('id, name')
+            .order('name'),
+    ]);
 
     return (
-        <div className="space-y-8">
-            <header className="mb-6 md:mb-8 mt-4 md:mt-0">
-                <div className="flex items-center gap-2 mb-2">
-                    <span className="w-2 h-[2px] bg-indigo-500" />
-                    <p className="text-sm font-medium text-indigo-500 tracking-normal">Attendance locations</p>
-                </div>
-                <h1 className="text-3xl md:text-3xl font-medium text-slate-900 tracking-normal">Location audit</h1>
-                <p className="text-xs font-medium text-slate-500 mt-2 max-w-xl">
-                    Review clock-in locations and store geofence checks for {targetDate}.
-                </p>
-            </header>
+        <GeotagAnalysisClient
+            records={(attendanceRes.data ?? []) as unknown as GeotagRecord[]}
+            stores={(storesRes.data ?? []) as GeotagStore[]}
+            selectedDate={targetDate}
+            todayIst={todayIst}
+            loadError={attendanceRes.error?.message ?? null}
+        />
+    );
+}
 
-            <GeotagAnalysisClient records={attendanceData || []} selectedDate={targetDate} />
-        </div>
+export default function GeotagReportPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
+    return (
+        <Suspense fallback={<AdminPageSkeleton />}>
+            <GeotagReportContent searchParams={searchParams} />
+        </Suspense>
     );
 }

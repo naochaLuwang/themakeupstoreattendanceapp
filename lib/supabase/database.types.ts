@@ -155,6 +155,8 @@ export type Database = {
           username: string | null
           role: 'admin' | 'manager' | 'employee'
           hourly_rate: number | null
+          pay_type?: 'hourly' | 'monthly_fixed' | null
+          monthly_salary?: number | null
           store_id: string | null
           created_at: string | null
         }
@@ -165,6 +167,8 @@ export type Database = {
           username?: string | null
           role?: 'admin' | 'manager' | 'employee'
           hourly_rate?: number | null
+          pay_type?: 'hourly' | 'monthly_fixed' | null
+          monthly_salary?: number | null
           store_id?: string | null
           created_at?: string | null
         }
@@ -175,6 +179,8 @@ export type Database = {
           username?: string | null
           role?: 'admin' | 'manager' | 'employee'
           hourly_rate?: number | null
+          pay_type?: 'hourly' | 'monthly_fixed' | null
+          monthly_salary?: number | null
           store_id?: string | null
           created_at?: string | null
         }
@@ -418,6 +424,11 @@ export type Database = {
           net_pay: number | null
           type: 'salary' | 'advance' | 'bonus' | null
           status: string | null
+          payment_method?: 'upi' | 'bank' | 'cash' | 'other' | null
+          reference_id?: string | null
+          notes?: string | null
+          created_by?: string | null
+          updated_at?: string | null
           created_at: string | null
         }
         Insert: {
@@ -432,6 +443,11 @@ export type Database = {
           net_pay?: number | null
           type?: 'salary' | 'advance' | 'bonus' | null
           status?: string | null
+          payment_method?: 'upi' | 'bank' | 'cash' | 'other' | null
+          reference_id?: string | null
+          notes?: string | null
+          created_by?: string | null
+          updated_at?: string | null
           created_at?: string | null
         }
         Update: {
@@ -446,7 +462,48 @@ export type Database = {
           net_pay?: number | null
           type?: 'salary' | 'advance' | 'bonus' | null
           status?: string | null
+          payment_method?: 'upi' | 'bank' | 'cash' | 'other' | null
+          reference_id?: string | null
+          notes?: string | null
+          created_by?: string | null
+          updated_at?: string | null
           created_at?: string | null
+        }
+        Relationships: []
+      }
+      payroll_periods: {
+        Row: {
+          id: string
+          period_key: string
+          status: 'open' | 'locked'
+          locked_at: string | null
+          locked_by: string | null
+          notes: string | null
+          created_at: string
+          updated_at: string
+          created_by: string | null
+        }
+        Insert: {
+          id?: string
+          period_key: string
+          status?: 'open' | 'locked'
+          locked_at?: string | null
+          locked_by?: string | null
+          notes?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+        }
+        Update: {
+          id?: string
+          period_key?: string
+          status?: 'open' | 'locked'
+          locked_at?: string | null
+          locked_by?: string | null
+          notes?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
         }
         Relationships: []
       }
@@ -1535,6 +1592,7 @@ export type Database = {
     Functions: {
       set_employee_role: { Args: { p_employee: string; p_expected: string; p_role: string }; Returns: undefined }
       store_ops_report: { Args: { p_from: string; p_to: string; p_store?: string | null }; Returns: Json }
+      store_ops_notification_admin: { Args: { p_command: Json }; Returns: Json }
       store_ops_worker: { Args: { p_command: Json }; Returns: Json }
       store_ops_incident_save: { Args: { p_id: string | null; p_data: Json }; Returns: Json }
       store_ops_restock_save: { Args: { p_id: string | null; p_data: Json }; Returns: Json }

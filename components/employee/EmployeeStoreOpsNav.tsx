@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDown, Grid2X2, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, Grid2X2, X } from 'lucide-react';
 import { activeEmployeeOperation, employeeOperationsModules, employeeOperationsRoot } from '@/lib/store-ops/employee-navigation';
 import EmployeeOperationIcon from './EmployeeOperationIcon';
 
@@ -59,7 +59,12 @@ export default function EmployeeStoreOpsNav({ variant = 'workspace' }: { variant
 
     return <aside className="ops-navigation" data-overview={pathname === employeeOperationsRoot}>
         <div className="ops-mobile-navigation">
-            <Link className="ops-workspace-label" href={employeeOperationsRoot}>Store operations</Link>
+            <div className="ops-mobile-bar-head">
+                <Link className="ops-back-link" href={employeeOperationsRoot}>
+                    <ChevronLeft size={15} aria-hidden="true" />
+                    <span>All operations</span>
+                </Link>
+            </div>
             <button ref={trigger} type="button" className="ops-module-trigger" aria-label={`Switch module, current: ${current?.label || 'Overview'}`} aria-haspopup="dialog" aria-expanded={open} aria-controls={`${id}-picker`} onClick={() => setOpenedOn(pathname)}>
                 <span className="ops-trigger-icon"><EmployeeOperationIcon name={current?.path || 'overview'} /></span><span>{current?.label || 'Overview'}</span><ChevronDown size={18} aria-hidden="true" />
             </button>

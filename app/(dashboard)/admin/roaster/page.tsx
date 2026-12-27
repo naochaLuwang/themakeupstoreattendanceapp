@@ -1,28 +1,45 @@
 import { Suspense } from 'react';
-import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
-import OverridesList from '@/components/admin/OverridesList';
-import HomeSkeleton from '@/components/HomeSkeleton';
-import AdminShiftCalendar from '@/components/admin/AdminShiftCalendar';
+import { getStaffAccess } from '@/lib/admin-client';
+import { getAttendanceDate } from '@/lib/attendance/date';
+import RosterCalendarView from '@/components/admin/RosterCalendarView';
+import AdminPageSkeleton from '@/components/admin/AdminPageSkeleton';
 
-export default async function RoasterPage() {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+async function RosterContent() {
+    const access = await getStaffAccess();
+    if (!access) redirect('/login');
 
-    if (!user) redirect('/login');
+    const [employeesRes, storesRes] = await Promise.all([
+        access.client
+            .from('profiles')
+            .select('id, full_name, store_id')
+            .eq('role', 'employee')
+            .order('full_name'),
+        access.client
+            .from('stores')
+            .select('id, name')
+            .order('name'),
+    ]);
+
+    const employees = (employeesRes.data ?? []).map(emp => ({
+        id: emp.id,
+        full_name: emp.full_name || 'Staff member',
+        store_id: emp.store_id,
+    }));
 
     return (
-        <div className="space-y-8">
-            <header>
-                <h1 className="text-3xl font-medium text-slate-900 tracking-normal">Shift calendar</h1>
-                <p className="text-sm font-medium text-slate-500 tracking-normal mt-1">Review assigned shifts and staff availability</p>
-            </header>
+        <RosterCalendarView
+            employees={employees}
+            stores={storesRes.data ?? []}
+            todayDate={getAttendanceDate()}
+        />
+    );
+}
 
-            <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6">
-                <Suspense fallback={<HomeSkeleton />}>
-                    <AdminShiftCalendar />
-                </Suspense>
-            </section>
-        </div>
+export default function RoasterPage() {
+    return (
+        <Suspense fallback={<AdminPageSkeleton />}>
+            <RosterContent />
+        </Suspense>
     );
 }

@@ -1,51 +1,75 @@
-'use client'
+'use client';
 
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
-  LayoutDashboard, ClipboardList, AlertTriangle, FlaskConical,
-  CheckSquare, ListTodo, Store, FileWarning, PackageSearch,
-  FileText, Settings
-} from 'lucide-react'
+    AlertTriangle,
+    CheckSquare,
+    ClipboardCheck,
+    FileText,
+    FileWarning,
+    FlaskConical,
+    LayoutDashboard,
+    ListTodo,
+    PackageSearch,
+    Settings,
+    Store,
+} from 'lucide-react';
+import type { StoreOpsNavCounts } from '@/lib/store-ops/dashboard';
 
 interface StoreOpsNavProps {
-  role: string
+    role: string;
+    counts?: Partial<StoreOpsNavCounts>;
 }
 
-const modules = [
-  { href: '/admin/store-operations', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/admin/store-operations/shelf-inspection', label: 'Shelf inspection', icon: ClipboardList },
-  { href: '/admin/store-operations/damage-reports', label: 'Damage reports', icon: AlertTriangle },
-  { href: '/admin/store-operations/testers', label: 'Testers', icon: FlaskConical },
-  { href: '/admin/store-operations/daily-checklist', label: 'Daily checklist', icon: CheckSquare },
-  { href: '/admin/store-operations/tasks', label: 'Tasks', icon: ListTodo },
-  { href: '/admin/store-operations/audits', label: 'Store audits', icon: Store },
-  { href: '/admin/store-operations/incidents', label: 'Incidents', icon: FileWarning },
-  { href: '/admin/store-operations/restocking', label: 'Restocking', icon: PackageSearch },
-  { href: '/admin/store-operations/notifications', label: 'Notifications', icon: ClipboardList },
-  { href: '/admin/store-operations/reports', label: 'Reports', icon: FileText },
-  { href: '/admin/store-operations/settings', label: 'Settings', icon: Settings },
-]
+interface ModuleItem {
+    href: string;
+    label: string;
+    icon: typeof LayoutDashboard;
+    countKey?: keyof StoreOpsNavCounts;
+}
 
-export default function StoreOpsNav({ role }: StoreOpsNavProps) {
-  const pathname = usePathname()
+const modules: ModuleItem[] = [
+    { href: '/admin/store-operations', label: 'Overview', icon: LayoutDashboard },
+    { href: '/admin/store-operations/daily-checklist', label: 'Daily checklist', icon: CheckSquare },
+    { href: '/admin/store-operations/shelf-inspection', label: 'Inspections', icon: ClipboardCheck, countKey: 'inspections' },
+    { href: '/admin/store-operations/damage-reports', label: 'Damage', icon: AlertTriangle, countKey: 'damage' },
+    { href: '/admin/store-operations/incidents', label: 'Incidents', icon: FileWarning, countKey: 'incidents' },
+    { href: '/admin/store-operations/tasks', label: 'Tasks', icon: ListTodo, countKey: 'tasks' },
+    { href: '/admin/store-operations/testers', label: 'Testers', icon: FlaskConical, countKey: 'testers' },
+    { href: '/admin/store-operations/restocking', label: 'Restocking', icon: PackageSearch, countKey: 'restocks' },
+    { href: '/admin/store-operations/audits', label: 'Audits', icon: Store },
+    { href: '/admin/store-operations/reports', label: 'Reports', icon: FileText },
+    { href: '/admin/store-operations/settings', label: 'Settings', icon: Settings },
+];
 
-  return (
-    <nav aria-label="Store operations" data-role={role} className="admin-ops-nav">
-      {modules.map(mod => {
-        const isActive = pathname === mod.href || (mod.href !== '/admin/store-operations' && pathname.startsWith(mod.href + '/'))
-        return (
-          <Link
-            key={mod.href}
-            href={mod.href}
-            aria-current={isActive ? 'page' : undefined}
-            className="admin-ops-link"
-          >
-            <mod.icon size={16} strokeWidth={1.5} aria-hidden="true" />
-            {mod.label}
-          </Link>
-        )
-      })}
-    </nav>
-  )
+export default function StoreOpsNav({ role, counts }: StoreOpsNavProps) {
+    const pathname = usePathname();
+
+    return (
+        <nav aria-label="Store operations" data-role={role} className="admin-ops-nav">
+            {modules.map(mod => {
+                const isActive =
+                    pathname === mod.href
+                    || (mod.href !== '/admin/store-operations' && pathname.startsWith(`${mod.href}/`));
+                const badge = mod.countKey ? (counts?.[mod.countKey] ?? 0) : 0;
+                return (
+                    <Link
+                        key={mod.href}
+                        href={mod.href}
+                        aria-current={isActive ? 'page' : undefined}
+                        className="admin-ops-link"
+                    >
+                        <mod.icon size={15} strokeWidth={1.5} aria-hidden="true" />
+                        <span>{mod.label}</span>
+                        {badge > 0 && (
+                            <span className="admin-nav-badge admin-nav-badge-alert" aria-label={`${badge} pending`}>
+                                {badge > 99 ? '99+' : badge}
+                            </span>
+                        )}
+                    </Link>
+                );
+            })}
+        </nav>
+    );
 }

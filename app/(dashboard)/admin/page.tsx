@@ -1,26 +1,61 @@
 // app/(dashboard)/admin/page.tsx
 import { Suspense } from 'react';
-import LiveStatusList from '@/components/admin/LiveStatusList';
+import Link from 'next/link';
+import { CalendarDays, ClipboardCheck, Plus } from 'lucide-react';
+import { redirect } from 'next/navigation';
+import { getStaffAccess } from '@/lib/admin-client';
+import { formatAdminDateHeading, formatAdminGreeting, getAdminOverviewData } from '@/lib/admin/overview';
+import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import AdminPageSkeleton from '@/components/admin/AdminPageSkeleton';
-import { WORKSPACE_NAME } from '@/lib/branding';
+import LiveFloorPanel from '@/components/admin/LiveFloorPanel';
 
-export default async function AdminLivePage() {
+async function AdminOverviewContent() {
+    const access = await getStaffAccess();
+    if (!access) redirect('/login');
+
+    const overview = await getAdminOverviewData(access.client, access.userId);
+    const greeting = formatAdminGreeting();
+    const dateLabel = formatAdminDateHeading();
+    const title = overview.adminName ? `${greeting}, ${overview.adminName}` : greeting;
+
     return (
-        <div className="space-y-8">
-            <header className="flex flex-col xl:flex-row justify-between items-start gap-6">
-                <div>
-                    <p className="text-xs text-slate-500 mb-3">{WORKSPACE_NAME}</p>
-                    <h1 className="text-3xl font-medium text-slate-900">Live presence</h1>
-                    <p className="text-sm text-slate-500 mt-2">Who’s on the floor, their shifts, and attendance updates</p>
-                </div>
+        <div className="space-y-6">
+            <AdminPageHeader
+                title={title}
+                description={`${dateLabel} · Live floor status, approvals, and store operations`}
+                actions={
+                    <>
+                        <Link href="/admin/logs" className="admin-btn-secondary">
+                            <ClipboardCheck size={15} strokeWidth={1.6} aria-hidden="true" />
+                            <span>Attendance logs</span>
+                        </Link>
+                        <Link href="/admin/schedule" className="admin-btn-secondary">
+                            <CalendarDays size={15} strokeWidth={1.6} aria-hidden="true" />
+                            <span>Shift planner</span>
+                        </Link>
+                        <Link href="/admin/store-operations/tasks/new" className="admin-btn-primary">
+                            <Plus size={15} strokeWidth={1.8} aria-hidden="true" />
+                            <span>New task</span>
+                        </Link>
+                    </>
+                }
+            />
 
-            </header>
-
-            <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6">
-                <Suspense fallback={<AdminPageSkeleton />}>
-                    <LiveStatusList />
-                </Suspense>
-            </div>
+            <LiveFloorPanel
+                todayDate={overview.todayDate}
+                stores={overview.stores}
+                counts={overview.counts}
+                attention={overview.attention}
+                storeOps={overview.storeOps}
+            />
         </div>
+    );
+}
+
+export default function AdminLivePage() {
+    return (
+        <Suspense fallback={<AdminPageSkeleton />}>
+            <AdminOverviewContent />
+        </Suspense>
     );
 }

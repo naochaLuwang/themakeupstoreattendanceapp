@@ -1,6 +1,8 @@
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { getStaffAccess } from '@/lib/admin-client';
+import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import AddEmployeeForm from './AddEmployeeForm';
 
 export default async function NewEmployeePage() {
@@ -13,12 +15,28 @@ export default async function NewEmployeePage() {
     const { data: stores, error } = await query;
 
     return (
-        <section className="max-w-xl space-y-5">
-            <Link className="inline-block text-sm underline" href="/admin/employees">Back to employees</Link>
-            <h1>Add employee</h1>
-            {error ? <p role="alert">Couldn’t load stores. Refresh to try again.</p>
-                : stores?.length ? <AddEmployeeForm stores={stores} />
-                : <p>A store must be available before you can add an employee.</p>}
-        </section>
+        <div className="max-w-2xl space-y-6">
+            <AdminPageHeader
+                title="Add employee"
+                description="Create a new staff sign-in account and assign them to a store"
+                actions={
+                    <Link href="/admin/employees" className="admin-btn-secondary">
+                        <ArrowLeft size={15} aria-hidden="true" />
+                        <span>Back to directory</span>
+                    </Link>
+                }
+            />
+            {error ? (
+                <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-[13.5px] text-rose-700">
+                    Couldn’t load stores. Refresh to try again.
+                </p>
+            ) : stores?.length ? (
+                <AddEmployeeForm stores={stores} />
+            ) : (
+                <p className="text-[13.5px] text-[var(--store-muted)]">
+                    A store must be available before you can add an employee.
+                </p>
+            )}
+        </div>
     );
 }

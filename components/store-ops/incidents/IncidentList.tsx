@@ -2,7 +2,7 @@
 
 import StoreImage from '@/components/store-ops/StoreImage'
 
-import { useState, useEffect, useCallback, useId } from 'react'
+import { useState, useEffect, useCallback, useId, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Search, Filter, Plus, X, Loader2, ImageIcon } from 'lucide-react'
@@ -90,7 +90,12 @@ export default function IncidentList({
     setLoading(false)
   }, [search, statusFilter, typeFilter, priorityFilter, supabase])
 
+  const didMountRef = useRef(false)
   useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true
+      return
+    }
     fetchData(currentPage)
   }, [currentPage, fetchData])
 

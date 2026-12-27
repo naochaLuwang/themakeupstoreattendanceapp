@@ -1,0 +1,541 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import {
+    AlertCircle,
+    CalendarDays,
+    CalendarOff,
+    Check,
+    CheckCircle2,
+    Clock,
+    Download,
+    Loader2,
+    RefreshCw,
+    RotateCcw,
+    Search,
+    Users,
+    X,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { createClient } from '@/lib/supabase/client';
+import { downloadCsv } from '@/lib/store-ops/export';
+import type { Database } from '@/lib/supabase/database.types';
+import AdminPageHeader from '@/components/admin/AdminPageHeader';
+import AdminPageSkeleton from '@/components/admin/AdminPageSkeleton';
+
+interface EmployeeOption {
+    id: string;
+    full_name: string;
+    store_id: string | null;
+}
+
+interface StoreOption {
+    id: string;
+    name: string | null;
+}
+
+type LeaveRow = Database['public']['Tables']['leave_requests']['Row'] & {
+    profiles: { full_name: string | null; store_id: string | null } | null;
+};
+
+type LeaveTab = 'pending' | 'approved' | 'declined' | 'history';
+
+interface LeaveRequestsWorkspaceProps {
+    adminId: string;
+    employees: EmployeeOption[];
+    stores: StoreOption[];
+    todayDate: string;
+}
+
+function dayCountInclusive(startDate: string, endDate: string): number {
+    const start = new Date(`${startDate.slice(0, 10)}T12:00:00+05:30`);
+    const end = new Date(`${endDate.slice(0, 10)}T12:00:00+05:30`);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 1;
+    const diff = Math.round((end.getTime() - start.getTime()) / 86400_000) + 1;
+    return Math.max(1, diff);
+}
+
+function formatDateRange(startDate: string, endDate: string): string {
+    const fmt = (iso: string) => {
+        const d = new Date(`${iso.slice(0, 10)}T12:00:00+05:30`);
+        if (Number.isNaN(d.getTime())) return iso;
+        return d.toLocaleDateString('en-IN', {
+            timeZone: 'Asia/Kolkata',
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+        });
+    };
+    const s = startDate.slice(0, 10);
+    const e = endDate.slice(0, 10);
+    return s === e ? fmt(s) : `${fmt(s)} – ${fmt(e)}`;
+}
+
+function rangesOverlap(aStart: string, aEnd: string, bStart: string, bEnd: string): boolean {
+    const as = aStart.slice(0, 10);
+    const ae = aEnd.slice(0, 10);
+    const bs = bStart.slice(0, 10);
+    const be = bEnd.slice(0, 10);
+    return as <= be && bs <= ae;
+}
+
+export default function LeaveRequestsWorkspace({
+    adminId,
+    employees,
+    stores,
+    todayDate,
+}: LeaveRequestsWorkspaceProps) {
+    const supabase = useMemo(() => createClient(), []);
+    const [activeTab, setActiveTab] = useState<LeaveTab>('pending');
+    const [rows, setRows] = useState<LeaveRow[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [actingId, setActingId] = useState<string | null>(null);
+
+    const [selectedEmployee, setSelectedEmployee] = useState('');
+    const [selectedStore, setSelectedStore] = useState('all');
+    const [search, setSearch] = useState('');
+
+    const storeNames = useMemo(() => {
+        const map = new Map<string, string>();
+        for (const store of stores) {
+            if (store.name) map.set(store.id, store.name);
+        }
+        return map;
+    }, [stores]);
+
+    const fetchLeaves = useCallback(async (showSpinner = false) => {
+        if (showSpinner) setRefreshing(true);
+        const { data, error: fetchError } = await supabase
+            .from('leave_requests')
+            .select('*, profiles:employee_id (full_name, store_id)')
+            .order('start_date', { ascending: false })
+            .limit(300)
+            .overrideTypes<LeaveRow[], { merge: false }>();
+
+        if (fetchError) {
+            setError('Leave requests couldn’t be loaded. Please try again.');
+        } else {
+            setError(null);
+            setRows(data ?? []);
+        }
+        setLoading(false);
+        setRefreshing(false);
+    }, [supabase]);
+
+    useEffect(() => {
+        void fetchLeaves();
+        const channel = supabase
+            .channel('admin-leaves-realtime')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'leave_requests' }, () => {
+                void fetchLeaves();
+            })
+            .subscribe();
+        return () => {
+            supabase.removeChannel(channel);
+        };
+    }, [fetchLeaves, supabase]);
+
+    const scopedRows = useMemo(() => {
+        const needle = search.trim().toLowerCase();
+        return rows.filter(row => {
+            if (selectedEmployee && row.employee_id !== selectedEmployee) return false;
+            if (selectedStore !== 'all' && row.profiles?.store_id !== selectedStore) return false;
+            if (needle) {
+                const name = (row.profiles?.full_name ?? '').toLowerCase();
+                const reason = (row.reason ?? '').toLowerCase();
+                if (!name.includes(needle) && !reason.includes(needle)) return false;
+            }
+            return true;
+        });
+    }, [rows, selectedEmployee, selectedStore, search]);
+
+    const currentMonthPrefix = todayDate.slice(0, 7);
+
+    const stats = useMemo(() => {
+        let pending = 0;
+        let pendingDays = 0;
+        let approved = 0;
+        let approvedThisMonth = 0;
+        let approvedThisMonthDays = 0;
+        let declined = 0;
+        let onLeaveToday = 0;
+
+        for (const row of scopedRows) {
+            const days = dayCountInclusive(row.start_date, row.end_date);
+            if (row.status === 'pending') {
+                pending++;
+                pendingDays += days;
+            } else if (row.status === 'approved') {
+                approved++;
+                if (row.start_date.slice(0, 7) === currentMonthPrefix || row.end_date.slice(0, 7) === currentMonthPrefix) {
+                    approvedThisMonth++;
+                    approvedThisMonthDays += days;
+                }
+                if (todayDate >= row.start_date.slice(0, 10) && todayDate <= row.end_date.slice(0, 10)) {
+                    onLeaveToday++;
+                }
+            } else if (row.status === 'declined') {
+                declined++;
+            }
+        }
+
+        return {
+            pending,
+            pendingDays,
+            approved,
+            approvedThisMonth,
+            approvedThisMonthDays,
+            declined,
+            history: approved + declined,
+            onLeaveToday,
+        };
+    }, [scopedRows, currentMonthPrefix, todayDate]);
+
+    const filteredRows = useMemo(() => {
+        const subset = scopedRows.filter(row => {
+            if (activeTab === 'pending') return row.status === 'pending';
+            if (activeTab === 'approved') return row.status === 'approved';
+            if (activeTab === 'declined') return row.status === 'declined';
+            return row.status !== 'pending';
+        });
+        return [...subset].sort((a, b) =>
+            activeTab === 'pending'
+                ? a.start_date.localeCompare(b.start_date)
+                : b.start_date.localeCompare(a.start_date)
+        );
+    }, [scopedRows, activeTab]);
+
+    const overlapCounts = useMemo(() => {
+        const activeOrPending = rows.filter(row => row.status === 'approved' || row.status === 'pending');
+        const map = new Map<string, number>();
+        for (const row of activeOrPending) {
+            const count = activeOrPending.filter(other =>
+                other.id !== row.id
+                && other.employee_id !== row.employee_id
+                && (!row.profiles?.store_id || other.profiles?.store_id === row.profiles.store_id)
+                && rangesOverlap(row.start_date, row.end_date, other.start_date, other.end_date)
+            ).length;
+            if (count > 0) map.set(row.id, count);
+        }
+        return map;
+    }, [rows]);
+
+    const handleAction = async (row: LeaveRow, status: 'approved' | 'declined') => {
+        setActingId(row.id);
+        // Preserve existing production update attribution (approved_by exists on hosted table).
+        const payload = { status, approved_by: adminId } as Database['public']['Tables']['leave_requests']['Update'];
+        const { error: updateError } = await supabase
+            .from('leave_requests')
+            .update(payload)
+            .eq('id', row.id);
+        setActingId(null);
+
+        if (updateError) {
+            toast.error(`Could not ${status === 'approved' ? 'approve' : 'decline'} request: ${updateError.message}`);
+            return;
+        }
+        toast.success(
+            status === 'approved'
+                ? `Approved leave for ${row.profiles?.full_name || 'staff member'}.`
+                : `Declined leave for ${row.profiles?.full_name || 'staff member'}.`
+        );
+        void fetchLeaves();
+    };
+
+    const handleExportCsv = () => {
+        const headers = ['Employee', 'Branch', 'Start Date', 'End Date', 'Days', 'Status', 'Reason'];
+        const csvRows = filteredRows.map(row => [
+            row.profiles?.full_name || 'Staff member',
+            row.profiles?.store_id ? (storeNames.get(row.profiles.store_id) ?? '') : '',
+            row.start_date.slice(0, 10),
+            row.end_date.slice(0, 10),
+            dayCountInclusive(row.start_date, row.end_date),
+            row.status,
+            row.reason ?? '',
+        ]);
+        downloadCsv(`leave-requests-${activeTab}-${todayDate}.csv`, headers, csvRows);
+    };
+
+    const resetFilters = () => {
+        setSelectedEmployee('');
+        setSelectedStore('all');
+        setSearch('');
+    };
+
+    const tabs: Array<{ id: LeaveTab; label: string; count: number }> = [
+        { id: 'pending', label: 'Pending', count: stats.pending },
+        { id: 'approved', label: 'Approved', count: stats.approved },
+        { id: 'declined', label: 'Declined', count: stats.declined },
+        { id: 'history', label: 'All history', count: stats.history },
+    ];
+
+    if (loading) return <AdminPageSkeleton />;
+
+    return (
+        <div className="space-y-6">
+            <AdminPageHeader
+                title="Leave requests"
+                description="Review pending time off, check overlapping coverage, and browse leave history"
+                actions={
+                    <>
+                        <Link href="/admin/roaster" className="admin-btn-secondary">
+                            <CalendarDays size={15} strokeWidth={1.6} aria-hidden="true" />
+                            <span>Roster calendar</span>
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={handleExportCsv}
+                            disabled={filteredRows.length === 0}
+                            className="admin-btn-secondary disabled:opacity-50"
+                        >
+                            <Download size={15} strokeWidth={1.6} aria-hidden="true" />
+                            <span>Export CSV</span>
+                        </button>
+                    </>
+                }
+            />
+
+            {/* KPI Summary Strip */}
+            <section aria-label="Leave summary" className="admin-kpi-grid">
+                <div className="admin-kpi-card">
+                    <span className="admin-kpi-label">
+                        <span>Pending review</span>
+                        <Clock size={15} aria-hidden="true" />
+                    </span>
+                    <p className="admin-kpi-value">{stats.pending}</p>
+                    <p className="admin-kpi-meta">{stats.pendingDays} day{stats.pendingDays === 1 ? '' : 's'} requested</p>
+                </div>
+
+                <div className="admin-kpi-card">
+                    <span className="admin-kpi-label">
+                        <span>On leave today</span>
+                        <CalendarOff size={15} aria-hidden="true" />
+                    </span>
+                    <p className="admin-kpi-value">{stats.onLeaveToday}</p>
+                    <p className="admin-kpi-meta">Approved for today</p>
+                </div>
+
+                <div className="admin-kpi-card">
+                    <span className="admin-kpi-label">
+                        <span>Approved this month</span>
+                        <CheckCircle2 size={15} aria-hidden="true" />
+                    </span>
+                    <p className="admin-kpi-value">{stats.approvedThisMonth}</p>
+                    <p className="admin-kpi-meta">{stats.approvedThisMonthDays} day{stats.approvedThisMonthDays === 1 ? '' : 's'} total</p>
+                </div>
+
+                <div className="admin-kpi-card">
+                    <span className="admin-kpi-label">
+                        <span>Declined</span>
+                        <AlertCircle size={15} aria-hidden="true" />
+                    </span>
+                    <p className="admin-kpi-value">{stats.declined}</p>
+                    <p className="admin-kpi-meta">In recent history</p>
+                </div>
+            </section>
+
+            {error && (
+                <div
+                    role="alert"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-[13.5px] text-rose-700"
+                >
+                    <span>{error}</span>
+                    <button type="button" onClick={() => void fetchLeaves(true)} className="admin-btn-secondary">
+                        Retry
+                    </button>
+                </div>
+            )}
+
+            {/* Main Card */}
+            <section aria-label="Leave requests list" className="admin-surface-card">
+                <div className="space-y-3 px-[18px] py-4 border-b border-[var(--store-border)] bg-[var(--store-canvas)]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filter leave status">
+                            {tabs.map(tab => (
+                                <button
+                                    key={tab.id}
+                                    type="button"
+                                    aria-pressed={activeTab === tab.id}
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className="admin-filter-tab"
+                                >
+                                    <span>{tab.label}</span>
+                                    <span className="text-[var(--store-muted)]">{tab.count}</span>
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="flex items-center gap-1">
+                            <button
+                                type="button"
+                                onClick={() => void fetchLeaves(true)}
+                                disabled={refreshing}
+                                className="admin-icon-button"
+                                aria-label="Refresh leave requests"
+                                title="Refresh"
+                            >
+                                <RefreshCw size={15} className={refreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={resetFilters}
+                                className="admin-icon-button"
+                                aria-label="Reset filters"
+                                title="Reset filters"
+                            >
+                                <RotateCcw size={15} aria-hidden="true" />
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                        <div className="relative flex-1 min-w-[180px]">
+                            <Search
+                                size={14}
+                                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--store-muted)]"
+                                aria-hidden="true"
+                            />
+                            <input
+                                type="search"
+                                value={search}
+                                onChange={event => setSearch(event.target.value)}
+                                placeholder="Search staff or reason…"
+                                aria-label="Search leave requests"
+                                className="w-full rounded-lg border border-[var(--store-border)] bg-[var(--store-surface)] pl-9 pr-3 py-1.5 text-[13px] text-[var(--store-ink)]"
+                            />
+                        </div>
+
+                        <select
+                            value={selectedEmployee}
+                            onChange={event => setSelectedEmployee(event.target.value)}
+                            aria-label="Filter by employee"
+                            className="rounded-lg border border-[var(--store-border)] bg-[var(--store-surface)] px-3 py-1.5 text-[13px] text-[var(--store-ink)] min-w-[160px]"
+                        >
+                            <option value="">All staff</option>
+                            {employees.map(emp => (
+                                <option key={emp.id} value={emp.id}>{emp.full_name}</option>
+                            ))}
+                        </select>
+
+                        {stores.length > 1 && (
+                            <select
+                                value={selectedStore}
+                                onChange={event => setSelectedStore(event.target.value)}
+                                aria-label="Filter by branch"
+                                className="rounded-lg border border-[var(--store-border)] bg-[var(--store-surface)] px-3 py-1.5 text-[13px] text-[var(--store-ink)]"
+                            >
+                                <option value="all">All branches</option>
+                                {stores.map(store => (
+                                    <option key={store.id} value={store.id}>{store.name || 'Store'}</option>
+                                ))}
+                            </select>
+                        )}
+                    </div>
+                </div>
+
+                {filteredRows.length === 0 ? (
+                    <div className="px-6 py-14 text-center">
+                        <Users size={22} className="mx-auto mb-3 text-[var(--store-muted)]" aria-hidden="true" />
+                        <p className="text-[14px] font-medium text-[var(--store-ink)]">
+                            {activeTab === 'pending'
+                                ? 'No pending leave requests'
+                                : 'No matching leave records'}
+                        </p>
+                        <p className="mt-1.5 text-[13px] text-[var(--store-muted)]">
+                            {activeTab === 'pending'
+                                ? 'New employee time-off requests will appear here automatically.'
+                                : 'Try clearing filters or switching to another status tab.'}
+                        </p>
+                    </div>
+                ) : (
+                    <ul aria-label="Leave request rows" className="divide-y divide-[var(--store-border)]">
+                        {filteredRows.map(row => {
+                            const name = row.profiles?.full_name || 'Staff member';
+                            const branchName = row.profiles?.store_id ? storeNames.get(row.profiles.store_id) : null;
+                            const days = dayCountInclusive(row.start_date, row.end_date);
+                            const overlaps = overlapCounts.get(row.id) ?? 0;
+                            const isBusy = actingId === row.id;
+
+                            return (
+                                <li
+                                    key={row.id}
+                                    className="px-[18px] py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[var(--store-canvas)] transition-colors"
+                                >
+                                    <div className="flex items-start gap-3 min-w-0 lg:w-[270px] shrink-0">
+                                        <div className="admin-staff-avatar" aria-hidden="true">
+                                            {name.charAt(0).toUpperCase()}
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="text-[13.5px] font-medium text-[var(--store-ink)] truncate">{name}</p>
+                                            <p className="text-[12.5px] text-[var(--store-secondary)] mt-0.5">
+                                                {formatDateRange(row.start_date, row.end_date)}
+                                            </p>
+                                            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                                <span className="admin-status-chip admin-status-neutral">
+                                                    {days} day{days === 1 ? '' : 's'}
+                                                </span>
+                                                {stores.length > 1 && branchName && (
+                                                    <span className="text-[11.5px] text-[var(--store-muted)]">{branchName}</span>
+                                                )}
+                                                {overlaps > 0 && row.status !== 'declined' && (
+                                                    <span className="admin-status-chip admin-status-warning">
+                                                        Overlaps {overlaps} other{overlaps === 1 ? '' : 's'}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <p className="text-[13px] text-[var(--store-secondary)] flex-1 min-w-0 break-words">
+                                        {row.reason?.trim() || 'No reason provided.'}
+                                    </p>
+
+                                    <div className="flex items-center gap-2 shrink-0">
+                                        {row.status === 'pending' ? (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    disabled={isBusy}
+                                                    onClick={() => void handleAction(row, 'declined')}
+                                                    className="admin-btn-secondary flex-1 lg:flex-initial text-[var(--store-negative)] disabled:opacity-60"
+                                                >
+                                                    <X size={14} aria-hidden="true" />
+                                                    <span>Decline</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    disabled={isBusy}
+                                                    onClick={() => void handleAction(row, 'approved')}
+                                                    className="admin-btn-primary flex-1 lg:flex-initial disabled:opacity-60"
+                                                >
+                                                    {isBusy
+                                                        ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />
+                                                        : <Check size={14} aria-hidden="true" />}
+                                                    <span>Approve</span>
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <span
+                                                className={`admin-status-chip ${
+                                                    row.status === 'approved' ? 'admin-status-positive' : 'admin-status-negative'
+                                                }`}
+                                            >
+                                                {row.status === 'approved'
+                                                    ? <Check size={12} aria-hidden="true" />
+                                                    : <X size={12} aria-hidden="true" />}
+                                                <span>{row.status === 'approved' ? 'Approved' : 'Declined'}</span>
+                                            </span>
+                                        )}
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
+            </section>
+        </div>
+    );
+}

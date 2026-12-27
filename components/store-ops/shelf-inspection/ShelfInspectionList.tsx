@@ -2,7 +2,7 @@
 
 import StoreImage from '@/components/store-ops/StoreImage'
 
-import { useState, useEffect, useCallback, useId } from 'react'
+import { useState, useEffect, useCallback, useId, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { getShelfInspectionPage } from '@/app/actions/store-ops/shelf-inspection'
@@ -71,7 +71,12 @@ export default function ShelfInspectionList({
     setLoading(false)
   }, [search, statusFilter, sectionFilter])
 
+  const didMountRef = useRef(false)
   useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true
+      return
+    }
     fetchData(currentPage)
   }, [currentPage, fetchData])
 

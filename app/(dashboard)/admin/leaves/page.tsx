@@ -1,32 +1,46 @@
-import { createClient } from '@/lib/supabase/server';
-import LeaveManagementWrapper from '@/components/admin/LeaveManagementWrapper';
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
+import { getStaffAccess } from '@/lib/admin-client';
+import { getAttendanceDate } from '@/lib/attendance/date';
+import LeaveRequestsWorkspace from '@/components/admin/LeaveRequestsWorkspace';
+import AdminPageSkeleton from '@/components/admin/AdminPageSkeleton';
 
-export default async function AdminLeavesPage() {
-    const supabase = await createClient();
+async function AdminLeavesContent() {
+    const access = await getStaffAccess();
+    if (!access) redirect('/login');
 
-    // 1. Get the current user session
-    const { data: { user } } = await supabase.auth.getUser();
+    const [employeesRes, storesRes] = await Promise.all([
+        access.client
+            .from('profiles')
+            .select('id, full_name, store_id')
+            .eq('role', 'employee')
+            .order('full_name'),
+        access.client
+            .from('stores')
+            .select('id, name')
+            .order('name'),
+    ]);
 
-    // Safety check: Redirect if no user
-    if (!user) redirect('/login');
-
-    // 2. Fetch the employee list for the filters
-    // We assign this to the 'employees' variable
-    const { data: employees } = await supabase
-        .from('profiles')
-        .select('id, full_name')
-        .eq('role', 'employee');
+    const employees = (employeesRes.data ?? []).map(emp => ({
+        id: emp.id,
+        full_name: emp.full_name || 'Staff member',
+        store_id: emp.store_id,
+    }));
 
     return (
-        <div className="space-y-6">
-            <header>
-                <h1 className="text-3xl font-medium text-slate-900 tracking-normal">Leave requests</h1>
-                <p className="text-sm font-medium text-slate-500">Manage time-off requests across your entire staff</p>
-            </header>
+        <LeaveRequestsWorkspace
+            adminId={access.userId}
+            employees={employees}
+            stores={storesRes.data ?? []}
+            todayDate={getAttendanceDate()}
+        />
+    );
+}
 
-            {/* Now 'user' and 'employees' are defined and can be passed here */}
-            <LeaveManagementWrapper adminId={user.id} employees={employees || []} />
-        </div>
+export default function AdminLeavesPage() {
+    return (
+        <Suspense fallback={<AdminPageSkeleton />}>
+            <AdminLeavesContent />
+        </Suspense>
     );
 }

@@ -1,14 +1,30 @@
 import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
+import { getStaffAccess } from '@/lib/admin-client';
 import { notificationAdmin } from '@/lib/notifications/server';
 import { notificationProviders } from '@/lib/notifications/config';
-import AttendanceReminderManagement from '@/components/notifications/AttendanceReminderManagement';
-import AttendanceNotificationPreferences from '@/components/notifications/AttendanceNotificationPreferences';
+import AdminNotificationsHub from '@/components/notifications/AdminNotificationsHub';
+
 export const metadata = { title: 'Attendance notifications' };
+
 export default async function AttendanceNotificationPage() {
-    const client = await createClient(); const { data: { user } } = await client.auth.getUser();
-    if (!user) redirect('/login');
-    const { data: profile } = await client.from('profiles').select('role').eq('id', user.id).single();
-    if (profile?.role !== 'admin') return <div role="alert"><h1>Administrator access required</h1><p>An administrator configures branch reminder timing.</p></div>;
-    return <div className="space-y-8"><header><h1>Attendance notifications</h1><p>Branch reminder timing, delivery status and your notification preferences.</p></header><AttendanceReminderManagement initial={await notificationAdmin({ action: 'list' })} providers={notificationProviders()} /><AttendanceNotificationPreferences userId={user.id} /></div>;
+    const access = await getStaffAccess();
+    if (!access) redirect('/login');
+    if (access.profile?.role !== 'admin') {
+        return (
+            <div role="alert" className="admin-surface-card p-6 space-y-2 max-w-xl">
+                <h1 className="admin-section-title">Administrator access required</h1>
+                <p className="text-[13.5px] text-[var(--store-muted)]">
+                    An administrator configures branch reminder timing and delivery diagnostics.
+                </p>
+            </div>
+        );
+    }
+
+    return (
+        <AdminNotificationsHub
+            userId={access.userId}
+            initialAdmin={await notificationAdmin({ action: 'list' })}
+            providers={notificationProviders()}
+        />
+    );
 }

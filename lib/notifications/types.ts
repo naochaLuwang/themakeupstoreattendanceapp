@@ -22,6 +22,21 @@ export type DeviceRegistration = { action: 'register'; name: string; provider: '
 export type NotificationCommand = DeviceRegistration | ({ action: 'preferences' } & ReminderPreferences) | { action: 'sync' | 'detach' } | { action: 'revoke'; deviceId: string };
 export type ReminderAdminCommand = { action: 'list' } | { action: 'save'; storeId: string; expectedUpdatedAt: string | null; settings: ReminderTiming };
 export type ProviderState = { fcm: boolean; worker: boolean };
+export type AttendanceAlertMode = 'all' | 'exceptions' | 'off';
+export interface OperationsNotificationPreference {
+    enabled: boolean;
+    push_enabled: boolean;
+    attendance_mode: AttendanceAlertMode;
+    quiet_start: number | null;
+    quiet_end: number | null;
+}
+export interface OperationsQueueStatus {
+    pending: number;
+    sent: number;
+    failed: number;
+    lastError: string | null;
+    activeDevices: number;
+}
 export type DeliveryLease = { id: string; leaseToken: string };
 export type AuthorizedDelivery = { allowed: false } | { allowed: true; provider: 'fcm' | 'webpush'; credential: unknown; expiresAt: string; notificationId: string; url: string; category?: 'operations' | 'attendance_event'; title?: string; body?: string };
 export type DeliveryResult = { outcome: 'sent' | 'retry' | 'invalid_device' | 'permanent' | 'blocked_configuration'; errorCode?: string; retryAfter?: number };

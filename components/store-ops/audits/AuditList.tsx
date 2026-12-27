@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Search, Filter, Plus, X, Loader2, ClipboardCheck } from 'lucide-react'
@@ -70,7 +70,12 @@ export default function AuditList({
     setLoading(false)
   }, [search, statusFilter, categoryFilter, supabase])
 
+  const didMountRef = useRef(false)
   useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true
+      return
+    }
     fetchData(currentPage)
   }, [currentPage, fetchData])
 
