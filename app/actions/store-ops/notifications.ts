@@ -56,6 +56,13 @@ export async function markAllAsRead(userId: string, scope: NotificationScope = '
     }
 }
 
+function isMissingColumnError(error: { code?: string; message?: string } | null | undefined): boolean {
+    if (!error) return false;
+    if (error.code && ['42703', 'PGRST204'].includes(error.code)) return true;
+    const message = (error.message ?? '').toLowerCase();
+    return message.includes('column') && (message.includes('does not exist') || message.includes('schema cache'));
+}
+
 export async function getOperationsNotificationPreference(userId: string) {
     try {
         const { supabase, user } = await operationsContext();
@@ -65,8 +72,32 @@ export async function getOperationsNotificationPreference(userId: string) {
             .select('enabled,push_enabled,attendance_mode,quiet_start,quiet_end')
             .eq('user_id', user.id)
             .maybeSingle();
-        if (error) throw new Error('Store notification preferences could not be loaded.');
-        return { success: true as const, data: (data as OperationsNotificationPreference | null) || defaultOperationsPreference, error: undefined };
+
+        // Graceful fallback when migration 20261208144000_admin_notifications_redesign.sql is not applied yet.
+        if (error && isMissingColumnError(error)) {
+            const fallback = await supabase
+                .from('store_operation_preferences')
+                .select('enabled,push_enabled')
+                .eq('user_id', user.id)
+                .maybeSingle();
+            if (fallback.error) throw new Error(`Store notification preferences could not be loaded (${fallback.error.message}).`);
+            return {
+                success: true as const,
+                data: fallback.data
+                    ? { ...defaultOperationsPreference, ...fallback.data }
+                    : defaultOperationsPreference,
+                error: undefined,
+                migrationMissing: true,
+            };
+        }
+
+        if (error) throw new Error(`Store notification preferences could not be loaded (${error.message}).`);
+        return {
+            success: true as const,
+            data: (data as OperationsNotificationPreference | null) || defaultOperationsPreference,
+            error: undefined,
+            migrationMissing: false,
+        };
     } catch (error) {
         return operationError(error);
     }
@@ -83,19 +114,17 @@ export async function saveOperationsNotificationPreference(
         if (expectedUserId !== undefined && expectedUserId !== user.id) throw new Error('Your account changed. Refresh notification settings.');
         if (typeof enabled !== 'boolean' || typeof pushEnabled !== 'boolean') throw new Error('Invalid notification preferences.');
 
-        const patch: {
-            user_id: string;
-            created_by: string;
+        const updatePatch: {
             enabled: boolean;
             push_enabled: boolean;
             attendance_mode?: AttendanceAlertMode;
             quiet_start?: number | null;
             quiet_end?: number | null;
-        } = { user_id: user.id, created_by: user.id, enabled, push_enabled: pushEnabled };
+        } = { enabled, push_enabled: pushEnabled };
 
         if (options?.attendance_mode !== undefined) {
             if (!validModes.includes(options.attendance_mode)) throw new Error('Choose a valid attendance alert mode.');
-            patch.attendance_mode = options.attendance_mode;
+            updatePatch.attendance_mode = options.attendance_mode;
         }
         if (options?.quiet_start !== undefined || options?.quiet_end !== undefined) {
             const start = options.quiet_start ?? null;
@@ -106,13 +135,59 @@ export async function saveOperationsNotificationPreference(
                     throw new Error('Set different quiet-hour start and end times.');
                 }
             }
-            patch.quiet_start = start;
-            patch.quiet_end = end;
+            updatePatch.quiet_start = start;
+            updatePatch.quiet_end = end;
         }
 
-        const { error } = await supabase.from('store_operation_preferences').upsert(patch, { onConflict: 'user_id' });
-        if (error) throw new Error('Notification preferences could not be saved.');
-        return { success: true, error: undefined };
+        // Check if a row exists first so UPDATE never sends created_by (which triggers guard_child immutability).
+        const { data: existing, error: lookupError } = await supabase
+            .from('store_operation_preferences')
+            .select('id')
+            .eq('user_id', user.id)
+            .maybeSingle();
+
+        if (lookupError) {
+            console.error('[notifications] Failed to look up store_operation_preferences:', lookupError);
+            throw new Error(`Notification preferences could not be saved (${lookupError.message}).`);
+        }
+
+        const writePatch = async (payload: {
+            enabled: boolean;
+            push_enabled: boolean;
+            attendance_mode?: AttendanceAlertMode;
+            quiet_start?: number | null;
+            quiet_end?: number | null;
+        }) => {
+            if (existing?.id) {
+                return supabase
+                    .from('store_operation_preferences')
+                    .update(payload)
+                    .eq('user_id', user.id);
+            }
+            return supabase
+                .from('store_operation_preferences')
+                .insert({ ...payload, user_id: user.id, created_by: user.id });
+        };
+
+        const { error } = await writePatch(updatePatch);
+        if (error && isMissingColumnError(error)) {
+            const fallback = await writePatch({ enabled, push_enabled: pushEnabled });
+            if (fallback.error) {
+                console.error('[notifications] Fallback save failed:', fallback.error);
+                throw new Error(`Notification preferences could not be saved (${fallback.error.message}).`);
+            }
+            return {
+                success: true as const,
+                error: undefined,
+                warning: 'Saved basic alert toggles. Apply migration 20261208144000_admin_notifications_redesign.sql in Supabase to save attendance alert mode and quiet hours.',
+            };
+        }
+
+        if (error) {
+            console.error('[notifications] Failed to save store_operation_preferences:', error);
+            throw new Error(`Notification preferences could not be saved (${error.message}).`);
+        }
+        return { success: true as const, error: undefined, warning: undefined };
     } catch (error) {
         return operationError(error);
     }

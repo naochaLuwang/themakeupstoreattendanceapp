@@ -220,8 +220,14 @@ export default function AdminNotificationsHub({
             setUserData(remResult.data);
             setRemPrefs(remResult.data.preferences);
             setOpsPrefs(prev => ({ ...prev, quiet_start: quietStart, quiet_end: quietEnd }));
-            setNotice('Notification settings saved.');
-            toast.success('Notification settings saved.');
+            const warningText = 'warning' in opsResult && typeof opsResult.warning === 'string' ? opsResult.warning : null;
+            if (warningText) {
+                setNotice(warningText);
+                toast.warning(warningText);
+            } else {
+                setNotice('Notification settings saved.');
+                toast.success('Notification settings saved.');
+            }
         } catch (cause: unknown) {
             const msg = cause instanceof Error ? cause.message : 'Could not save notification settings.';
             setError(msg);

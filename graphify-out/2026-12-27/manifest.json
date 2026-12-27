@@ -405,8 +405,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/ImageUpload.tsx": {
-    "mtime": 1795669355.9768548,
-    "ast_hash": "1e61642b3c3c9d74a190f1a74df82911",
+    "mtime": 1798385878.5960736,
+    "ast_hash": "88021624ea6278fea53e64cb235628ae",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/StoreImage.tsx": {
@@ -420,8 +420,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/StorePicker.tsx": {
-    "mtime": 1795613618.664739,
-    "ast_hash": "80feeeb5b44afc530372b0fc8fc64d18",
+    "mtime": 1798385878.5828395,
+    "ast_hash": "27ef684348ef0ffd8f8e9d5a30298540",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/ReportCharts.tsx": {
@@ -430,8 +430,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/OperationsSkeleton.tsx": {
-    "mtime": 1795613443.4881713,
-    "ast_hash": "1408032e79602da2b3d5a9d244632503",
+    "mtime": 1798385878.6119978,
+    "ast_hash": "165c5735cad6f874310cdf93dbb87085",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/tasks/TaskCard.tsx": {
@@ -440,8 +440,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/tasks/TaskList.tsx": {
-    "mtime": 1795766630.990751,
-    "ast_hash": "fb50eea99e6d8a219d1a6be855959a5d",
+    "mtime": 1798385893.0611336,
+    "ast_hash": "60c311a42db2a253b8f378312ace4094",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/tasks/TaskDetail.tsx": {
@@ -490,13 +490,13 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/audits/AuditList.tsx": {
-    "mtime": 1795614708.94364,
-    "ast_hash": "4fb3556ab8d63b3aaef4830b4fb7a194",
+    "mtime": 1798385893.1805735,
+    "ast_hash": "f27b8cf5fd17884f210d5e5d03bc55b5",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/testers/TesterList.tsx": {
-    "mtime": 1795766567.2635357,
-    "ast_hash": "6ac97b6d494ab24a59284a2f4a70ec1e",
+    "mtime": 1798385893.1536312,
+    "ast_hash": "0bb1dc24ad20ed27b2b1e5688ee9a317",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/testers/TesterCard.tsx": {
@@ -515,8 +515,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/restocking/RestockList.tsx": {
-    "mtime": 1795766567.2637906,
-    "ast_hash": "38574a24f79da92ebd262e56927978d7",
+    "mtime": 1798385893.0895061,
+    "ast_hash": "f002e9ef688da73d298e736d6a0fea92",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/restocking/RestockDetail.tsx": {
@@ -550,8 +550,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/damage-reports/DamageReportList.tsx": {
-    "mtime": 1795766567.2634118,
-    "ast_hash": "b6c6a016db00f6d5a6477c3ca6fb611e",
+    "mtime": 1798385893.0767636,
+    "ast_hash": "90d693501c07033549e10ed988ea591d",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/damage-reports/DamageReportCard.tsx": {
@@ -580,8 +580,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/incidents/IncidentList.tsx": {
-    "mtime": 1795766567.2636633,
-    "ast_hash": "891930c9183fa4b89565bb56dd6c1ef9",
+    "mtime": 1798385893.1669962,
+    "ast_hash": "c123d7c2088c8c234eb9eadef107a211",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/incidents/IncidentCard.tsx": {
@@ -600,8 +600,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/shelf-inspection/ShelfInspectionList.tsx": {
-    "mtime": 1795766567.2632804,
-    "ast_hash": "6e21a1119ca7e1b62fc88a068497ea5f",
+    "mtime": 1798385893.1019332,
+    "ast_hash": "a933e1d160dc6a7e0461f9753e8260c4",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/store-ops/shelf-inspection/SectionSettings.tsx": {
@@ -815,8 +815,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/app/(dashboard)/employee/store-operations/page.tsx": {
-    "mtime": 1795769412.3008084,
-    "ast_hash": "4e84959831fde926a286b4d6fe1a56ad",
+    "mtime": 1798385941.182489,
+    "ast_hash": "284a73239c30ac5f7ab888ba984d6a1f",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/lib/store-ops/employee-navigation.ts": {

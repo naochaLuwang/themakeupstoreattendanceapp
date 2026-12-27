@@ -261,7 +261,7 @@
       "source_file": "app/actions/store-ops/damage-reports.ts",
       "source_location": "L71",
       "id": "store_ops_damage_reports_getdamagereturnlist",
-      "community": 8,
+      "community": 47,
       "norm_label": "getdamagereturnlist()"
     },
     {
@@ -423,7 +423,7 @@
       "source_file": "app/actions/store-ops/incidents.ts",
       "source_location": "L37",
       "id": "store_ops_incidents_createincident",
-      "community": 49,
+      "community": 31,
       "norm_label": "createincident()"
     },
     {
@@ -432,7 +432,7 @@
       "source_file": "app/actions/store-ops/incidents.ts",
       "source_location": "L38",
       "id": "store_ops_incidents_updateincident",
-      "community": 49,
+      "community": 31,
       "norm_label": "updateincident()"
     },
     {
@@ -477,7 +477,7 @@
       "source_file": "app/actions/store-ops/incidents.ts",
       "source_location": "L148",
       "id": "store_ops_incidents_uploadincidentimage",
-      "community": 54,
+      "community": 31,
       "norm_label": "uploadincidentimage()"
     },
     {
@@ -639,7 +639,7 @@
       "source_file": "app/actions/store-ops/notifications.ts",
       "source_location": "L32",
       "id": "store_ops_notifications_markasread",
-      "community": 2,
+      "community": 42,
       "norm_label": "markasread()"
     },
     {
@@ -648,14 +648,23 @@
       "source_file": "app/actions/store-ops/notifications.ts",
       "source_location": "L43",
       "id": "store_ops_notifications_markallasread",
-      "community": 2,
+      "community": 42,
       "norm_label": "markallasread()"
+    },
+    {
+      "label": "isMissingColumnError()",
+      "file_type": "code",
+      "source_file": "app/actions/store-ops/notifications.ts",
+      "source_location": "L59",
+      "id": "store_ops_notifications_ismissingcolumnerror",
+      "community": 42,
+      "norm_label": "ismissingcolumnerror()"
     },
     {
       "label": "getOperationsNotificationPreference()",
       "file_type": "code",
       "source_file": "app/actions/store-ops/notifications.ts",
-      "source_location": "L59",
+      "source_location": "L66",
       "id": "store_ops_notifications_getoperationsnotificationpreference",
       "community": 6,
       "norm_label": "getoperationsnotificationpreference()"
@@ -664,7 +673,7 @@
       "label": "saveOperationsNotificationPreference()",
       "file_type": "code",
       "source_file": "app/actions/store-ops/notifications.ts",
-      "source_location": "L75",
+      "source_location": "L106",
       "id": "store_ops_notifications_saveoperationsnotificationpreference",
       "community": 42,
       "norm_label": "saveoperationsnotificationpreference()"
@@ -673,7 +682,7 @@
       "label": "parseAdminRpc()",
       "file_type": "code",
       "source_file": "app/actions/store-ops/notifications.ts",
-      "source_location": "L121",
+      "source_location": "L196",
       "id": "store_ops_notifications_parseadminrpc",
       "community": 34,
       "norm_label": "parseadminrpc()"
@@ -682,7 +691,7 @@
       "label": "getOperationsQueueStatus()",
       "file_type": "code",
       "source_file": "app/actions/store-ops/notifications.ts",
-      "source_location": "L129",
+      "source_location": "L204",
       "id": "store_ops_notifications_getoperationsqueuestatus",
       "community": 6,
       "norm_label": "getoperationsqueuestatus()"
@@ -691,7 +700,7 @@
       "label": "sendAdminTestPush()",
       "file_type": "code",
       "source_file": "app/actions/store-ops/notifications.ts",
-      "source_location": "L142",
+      "source_location": "L217",
       "id": "store_ops_notifications_sendadmintestpush",
       "community": 34,
       "norm_label": "sendadmintestpush()"
@@ -729,7 +738,7 @@
       "source_file": "app/actions/store-ops/testers.ts",
       "source_location": "L7",
       "id": "store_ops_testers_createtester",
-      "community": 53,
+      "community": 9,
       "norm_label": "createtester()"
     },
     {
@@ -738,7 +747,7 @@
       "source_file": "app/actions/store-ops/testers.ts",
       "source_location": "L57",
       "id": "store_ops_testers_updatetester",
-      "community": 53,
+      "community": 9,
       "norm_label": "updatetester()"
     },
     {
@@ -963,7 +972,7 @@
       "source_file": "app/actions/store-ops/tasks.ts",
       "source_location": "L209",
       "id": "store_ops_tasks_uploadtaskattachment",
-      "community": 54,
+      "community": 20,
       "norm_label": "uploadtaskattachment()"
     },
     {
@@ -1017,7 +1026,7 @@
       "source_file": "app/actions/store-ops/media.ts",
       "source_location": "L1",
       "id": "app_actions_store_ops_media_ts",
-      "community": 6,
+      "community": 54,
       "norm_label": "media.ts"
     },
     {
@@ -1026,7 +1035,7 @@
       "source_file": "app/actions/store-ops/media.ts",
       "source_location": "L5",
       "id": "store_ops_media_removedraftimage",
-      "community": 6,
+      "community": 54,
       "norm_label": "removedraftimage()"
     },
     {
@@ -1296,7 +1305,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/tasks/new/page.tsx",
       "source_location": "L1",
       "id": "app_dashboard_admin_store_operations_tasks_new_page_tsx",
-      "community": 4,
+      "community": 17,
       "norm_label": "page.tsx"
     },
     {
@@ -1305,7 +1314,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/tasks/new/page.tsx",
       "source_location": "L6",
       "id": "new_page_newtaskpage",
-      "community": 4,
+      "community": 17,
       "norm_label": "newtaskpage()"
     },
     {
@@ -1674,7 +1683,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/restocking/new/page.tsx",
       "source_location": "L1",
       "id": "app_dashboard_admin_store_operations_restocking_new_page_tsx",
-      "community": 4,
+      "community": 17,
       "norm_label": "page.tsx"
     },
     {
@@ -1683,7 +1692,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/restocking/new/page.tsx",
       "source_location": "L6",
       "id": "new_page_newrestockrequestpage",
-      "community": 4,
+      "community": 17,
       "norm_label": "newrestockrequestpage()"
     },
     {
@@ -2430,7 +2439,7 @@
       "source_file": "app/(dashboard)/employee/store-operations/damage-reports/page.tsx",
       "source_location": "L1",
       "id": "app_dashboard_employee_store_operations_damage_reports_page_tsx",
-      "community": 4,
+      "community": 17,
       "norm_label": "page.tsx"
     },
     {
@@ -2439,7 +2448,7 @@
       "source_file": "app/(dashboard)/employee/store-operations/damage-reports/page.tsx",
       "source_location": "L7",
       "id": "damage_reports_page_employeedamagereportspage",
-      "community": 4,
+      "community": 17,
       "norm_label": "employeedamagereportspage()"
     },
     {
@@ -2988,7 +2997,7 @@
       "source_file": "components/store-ops/ImageUpload.tsx",
       "source_location": "L1",
       "id": "components_store_ops_imageupload_tsx",
-      "community": 31,
+      "community": 54,
       "norm_label": "imageupload.tsx"
     },
     {
@@ -2997,7 +3006,7 @@
       "source_file": "components/store-ops/ImageUpload.tsx",
       "source_location": "L9",
       "id": "store_ops_imageupload_imageuploadprops",
-      "community": 31,
+      "community": 54,
       "norm_label": "imageuploadprops"
     },
     {
@@ -3006,7 +3015,7 @@
       "source_file": "components/store-ops/ImageUpload.tsx",
       "source_location": "L16",
       "id": "store_ops_imageupload_imageupload",
-      "community": 31,
+      "community": 54,
       "norm_label": "imageupload()"
     },
     {
@@ -3429,7 +3438,7 @@
       "source_file": "components/store-ops/daily-checklist/ChecklistTemplateForm.tsx",
       "source_location": "L1",
       "id": "components_store_ops_daily_checklist_checklisttemplateform_tsx",
-      "community": 15,
+      "community": 49,
       "norm_label": "checklisttemplateform.tsx"
     },
     {
@@ -3438,7 +3447,7 @@
       "source_file": "components/store-ops/daily-checklist/ChecklistTemplateForm.tsx",
       "source_location": "L12",
       "id": "daily_checklist_checklisttemplateform_checklisttemplateformprops",
-      "community": 15,
+      "community": 49,
       "norm_label": "checklisttemplateformprops"
     },
     {
@@ -3654,7 +3663,7 @@
       "source_file": "components/store-ops/testers/TesterForm.tsx",
       "source_location": "L1",
       "id": "components_store_ops_testers_testerform_tsx",
-      "community": 53,
+      "community": 9,
       "norm_label": "testerform.tsx"
     },
     {
@@ -3663,7 +3672,7 @@
       "source_file": "components/store-ops/testers/TesterForm.tsx",
       "source_location": "L12",
       "id": "testers_testerform_testerformprops",
-      "community": 53,
+      "community": 9,
       "norm_label": "testerformprops"
     },
     {
@@ -4077,7 +4086,7 @@
       "source_file": "components/store-ops/notifications/NotificationPanel.tsx",
       "source_location": "L1",
       "id": "components_store_ops_notifications_notificationpanel_tsx",
-      "community": 2,
+      "community": 42,
       "norm_label": "notificationpanel.tsx"
     },
     {
@@ -4086,7 +4095,7 @@
       "source_file": "components/store-ops/notifications/NotificationPanel.tsx",
       "source_location": "L13",
       "id": "notifications_notificationpanel_notificationpanelprops",
-      "community": 2,
+      "community": 42,
       "norm_label": "notificationpanelprops"
     },
     {
@@ -4095,7 +4104,7 @@
       "source_file": "components/store-ops/notifications/NotificationPanel.tsx",
       "source_location": "L20",
       "id": "notifications_notificationpanel_feed",
-      "community": 2,
+      "community": 42,
       "norm_label": "feed"
     },
     {
@@ -4104,7 +4113,7 @@
       "source_file": "components/store-ops/notifications/NotificationPanel.tsx",
       "source_location": "L22",
       "id": "notifications_notificationpanel_scopeoptions",
-      "community": 2,
+      "community": 42,
       "norm_label": "scopeoptions"
     },
     {
@@ -4113,7 +4122,7 @@
       "source_file": "components/store-ops/notifications/NotificationPanel.tsx",
       "source_location": "L28",
       "id": "notifications_notificationpanel_notificationpanel",
-      "community": 2,
+      "community": 42,
       "norm_label": "notificationpanel()"
     },
     {
@@ -4122,7 +4131,7 @@
       "source_file": "components/store-ops/notifications/NotificationPanel.tsx",
       "source_location": "L36",
       "id": "notifications_notificationpanel_standalonenotificationpanel",
-      "community": 2,
+      "community": 42,
       "norm_label": "standalonenotificationpanel()"
     },
     {
@@ -4131,7 +4140,7 @@
       "source_file": "components/store-ops/notifications/NotificationPanel.tsx",
       "source_location": "L42",
       "id": "notifications_notificationpanel_notificationpanelview",
-      "community": 2,
+      "community": 42,
       "norm_label": "notificationpanelview()"
     },
     {
@@ -4212,7 +4221,7 @@
       "source_file": "components/store-ops/incidents/IncidentForm.tsx",
       "source_location": "L1",
       "id": "components_store_ops_incidents_incidentform_tsx",
-      "community": 49,
+      "community": 31,
       "norm_label": "incidentform.tsx"
     },
     {
@@ -4221,7 +4230,7 @@
       "source_file": "components/store-ops/incidents/IncidentForm.tsx",
       "source_location": "L14",
       "id": "incidents_incidentform_incidentformprops",
-      "community": 49,
+      "community": 31,
       "norm_label": "incidentformprops"
     },
     {
@@ -4230,7 +4239,7 @@
       "source_file": "components/store-ops/incidents/IncidentForm.tsx",
       "source_location": "L26",
       "id": "incidents_incidentform_typelabels",
-      "community": 49,
+      "community": 31,
       "norm_label": "typelabels"
     },
     {
@@ -4239,7 +4248,7 @@
       "source_file": "components/store-ops/incidents/IncidentForm.tsx",
       "source_location": "L37",
       "id": "incidents_incidentform_incidentform",
-      "community": 9,
+      "community": 31,
       "norm_label": "incidentform()"
     },
     {
@@ -4932,7 +4941,7 @@
       "source_file": "lib/store-ops/validation.ts",
       "source_location": "L14",
       "id": "store_ops_validation_validationmessage",
-      "community": 53,
+      "community": 6,
       "norm_label": "validationmessage()"
     },
     {
@@ -4959,7 +4968,7 @@
       "source_file": "lib/store-ops/incidents.ts",
       "source_location": "L1",
       "id": "lib_store_ops_incidents_ts",
-      "community": 17,
+      "community": 1,
       "norm_label": "incidents.ts"
     },
     {
@@ -4968,7 +4977,7 @@
       "source_file": "lib/store-ops/incidents.ts",
       "source_location": "L4",
       "id": "store_ops_incidents_getincidents",
-      "community": 17,
+      "community": 1,
       "norm_label": "getincidents()"
     },
     {
@@ -4977,7 +4986,7 @@
       "source_file": "lib/store-ops/incidents.ts",
       "source_location": "L55",
       "id": "store_ops_incidents_getincidentbyid",
-      "community": 17,
+      "community": 1,
       "norm_label": "getincidentbyid()"
     },
     {
@@ -4986,7 +4995,7 @@
       "source_file": "lib/store-ops/use-draft.ts",
       "source_location": "L1",
       "id": "lib_store_ops_use_draft_ts",
-      "community": 22,
+      "community": 9,
       "norm_label": "use-draft.ts"
     },
     {
@@ -5040,7 +5049,7 @@
       "source_file": "lib/store-ops/reports.ts",
       "source_location": "L1",
       "id": "lib_store_ops_reports_ts",
-      "community": 3,
+      "community": 8,
       "norm_label": "reports.ts"
     },
     {
@@ -5076,7 +5085,7 @@
       "source_file": "lib/store-ops/permissions.ts",
       "source_location": "L3",
       "id": "store_ops_permissions_permission",
-      "community": 23,
+      "community": 4,
       "norm_label": "permission"
     },
     {
@@ -5436,7 +5445,7 @@
       "source_file": "lib/store-ops/types.ts",
       "source_location": "L110",
       "id": "store_ops_types_incidentfilters",
-      "community": 17,
+      "community": 1,
       "norm_label": "incidentfilters"
     },
     {
@@ -5481,7 +5490,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L1",
       "id": "lib_store_ops_constants_ts",
-      "community": 15,
+      "community": 49,
       "norm_label": "constants.ts"
     },
     {
@@ -5508,7 +5517,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L8",
       "id": "store_ops_constants_checklist_types",
-      "community": 15,
+      "community": 49,
       "norm_label": "checklist_types"
     },
     {
@@ -5517,7 +5526,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L10",
       "id": "store_ops_constants_checklist_statuses",
-      "community": 15,
+      "community": 49,
       "norm_label": "checklist_statuses"
     },
     {
@@ -5526,7 +5535,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L12",
       "id": "store_ops_constants_default_opening_items",
-      "community": 15,
+      "community": 49,
       "norm_label": "default_opening_items"
     },
     {
@@ -5535,7 +5544,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L25",
       "id": "store_ops_constants_default_closing_items",
-      "community": 15,
+      "community": 49,
       "norm_label": "default_closing_items"
     },
     {
@@ -5553,7 +5562,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L39",
       "id": "store_ops_constants_tester_conditions",
-      "community": 10,
+      "community": 22,
       "norm_label": "tester_conditions"
     },
     {
@@ -5571,7 +5580,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L42",
       "id": "store_ops_constants_task_statuses",
-      "community": 15,
+      "community": 20,
       "norm_label": "task_statuses"
     },
     {
@@ -5814,7 +5823,7 @@
       "source_file": "lib/store-ops/database.types.ts",
       "source_location": "L21",
       "id": "store_ops_database_types_notificationlog",
-      "community": 2,
+      "community": 42,
       "norm_label": "notificationlog"
     },
     {
@@ -5823,7 +5832,7 @@
       "source_file": "lib/store-ops/image-compression.ts",
       "source_location": "L1",
       "id": "lib_store_ops_image_compression_ts",
-      "community": 31,
+      "community": 40,
       "norm_label": "image-compression.ts"
     },
     {
@@ -5832,7 +5841,7 @@
       "source_file": "lib/store-ops/image-compression.ts",
       "source_location": "L3",
       "id": "store_ops_image_compression_encode",
-      "community": 31,
+      "community": 40,
       "norm_label": "encode()"
     },
     {
@@ -5841,7 +5850,7 @@
       "source_file": "lib/store-ops/image-compression.ts",
       "source_location": "L7",
       "id": "store_ops_image_compression_prepareimage",
-      "community": 31,
+      "community": 40,
       "norm_label": "prepareimage()"
     },
     {
@@ -5958,7 +5967,7 @@
       "source_file": "lib/store-ops/schema.types.ts",
       "source_location": "L1",
       "id": "lib_store_ops_schema_types_ts",
-      "community": 52,
+      "community": 34,
       "norm_label": "schema.types.ts"
     },
     {
@@ -5967,7 +5976,7 @@
       "source_file": "lib/store-ops/schema.types.ts",
       "source_location": "L1",
       "id": "store_ops_schema_types_templateitem",
-      "community": 52,
+      "community": 34,
       "norm_label": "templateitem"
     },
     {
@@ -5976,7 +5985,7 @@
       "source_file": "lib/store-ops/schema.types.ts",
       "source_location": "L2",
       "id": "store_ops_schema_types_table",
-      "community": 52,
+      "community": 34,
       "norm_label": "table"
     },
     {
@@ -5985,7 +5994,7 @@
       "source_file": "lib/store-ops/schema.types.ts",
       "source_location": "L3",
       "id": "store_ops_schema_types_metadata",
-      "community": 52,
+      "community": 34,
       "norm_label": "metadata"
     },
     {
@@ -5994,7 +6003,7 @@
       "source_file": "lib/store-ops/schema.types.ts",
       "source_location": "L4",
       "id": "store_ops_schema_types_operationstables",
-      "community": 52,
+      "community": 34,
       "norm_label": "operationstables"
     },
     {
@@ -6570,7 +6579,7 @@
       "source_file": "lib/supabase/database.types.ts",
       "source_location": "L1",
       "id": "lib_supabase_database_types_ts",
-      "community": 52,
+      "community": 34,
       "norm_label": "database.types.ts"
     },
     {
@@ -6579,7 +6588,7 @@
       "source_file": "lib/supabase/database.types.ts",
       "source_location": "L4",
       "id": "supabase_database_types_json",
-      "community": 52,
+      "community": 47,
       "norm_label": "json"
     },
     {
@@ -6633,7 +6642,7 @@
       "source_file": "lib/notifications/validation.ts",
       "source_location": "L1",
       "id": "lib_notifications_validation_ts",
-      "community": 51,
+      "community": 34,
       "norm_label": "validation.ts"
     },
     {
@@ -6642,7 +6651,7 @@
       "source_file": "lib/notifications/validation.ts",
       "source_location": "L4",
       "id": "notifications_validation_notificationobject",
-      "community": 51,
+      "community": 34,
       "norm_label": "notificationobject()"
     },
     {
@@ -6651,7 +6660,7 @@
       "source_file": "lib/notifications/validation.ts",
       "source_location": "L8",
       "id": "notifications_validation_boolean",
-      "community": 51,
+      "community": 34,
       "norm_label": "boolean()"
     },
     {
@@ -6660,7 +6669,7 @@
       "source_file": "lib/notifications/validation.ts",
       "source_location": "L9",
       "id": "notifications_validation_integer",
-      "community": 51,
+      "community": 34,
       "norm_label": "integer()"
     },
     {
@@ -6669,7 +6678,7 @@
       "source_file": "lib/notifications/validation.ts",
       "source_location": "L13",
       "id": "notifications_validation_reminderpreferences",
-      "community": 51,
+      "community": 34,
       "norm_label": "reminderpreferences()"
     },
     {
@@ -6678,7 +6687,7 @@
       "source_file": "lib/notifications/validation.ts",
       "source_location": "L19",
       "id": "notifications_validation_remindertiming",
-      "community": 51,
+      "community": 34,
       "norm_label": "remindertiming()"
     },
     {
@@ -6687,7 +6696,7 @@
       "source_file": "lib/notifications/validation.ts",
       "source_location": "L25",
       "id": "notifications_validation_notificationcommand",
-      "community": 51,
+      "community": 34,
       "norm_label": "notificationcommand()"
     },
     {
@@ -6696,7 +6705,7 @@
       "source_file": "lib/notifications/validation.ts",
       "source_location": "L36",
       "id": "notifications_validation_reminderadmincommand",
-      "community": 51,
+      "community": 34,
       "norm_label": "reminderadmincommand()"
     },
     {
@@ -6723,7 +6732,7 @@
       "source_file": "lib/notifications/http.ts",
       "source_location": "L1",
       "id": "lib_notifications_http_ts",
-      "community": 43,
+      "community": 34,
       "norm_label": "http.ts"
     },
     {
@@ -6732,7 +6741,7 @@
       "source_file": "lib/notifications/http.ts",
       "source_location": "L9",
       "id": "notifications_http_headers",
-      "community": 43,
+      "community": 34,
       "norm_label": "headers"
     },
     {
@@ -6741,7 +6750,7 @@
       "source_file": "lib/notifications/http.ts",
       "source_location": "L10",
       "id": "notifications_http_notificationrequest",
-      "community": 43,
+      "community": 34,
       "norm_label": "notificationrequest()"
     },
     {
@@ -6750,7 +6759,7 @@
       "source_file": "lib/notifications/useNotificationFeed.ts",
       "source_location": "L1",
       "id": "lib_notifications_usenotificationfeed_ts",
-      "community": 2,
+      "community": 42,
       "norm_label": "usenotificationfeed.ts"
     },
     {
@@ -6759,7 +6768,7 @@
       "source_file": "lib/notifications/useNotificationFeed.ts",
       "source_location": "L10",
       "id": "notifications_usenotificationfeed_usenotificationfeed",
-      "community": 2,
+      "community": 42,
       "norm_label": "usenotificationfeed()"
     },
     {
@@ -6804,7 +6813,7 @@
       "source_file": "lib/notifications/providers.ts",
       "source_location": "L14",
       "id": "notifications_providers_googlemessagingtoken",
-      "community": 51,
+      "community": 34,
       "norm_label": "googlemessagingtoken()"
     },
     {
@@ -6831,7 +6840,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L1",
       "id": "lib_notifications_types_ts",
-      "community": 1,
+      "community": 34,
       "norm_label": "types.ts"
     },
     {
@@ -6840,7 +6849,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L1",
       "id": "notifications_types_reminderkind",
-      "community": 1,
+      "community": 34,
       "norm_label": "reminderkind"
     },
     {
@@ -6849,7 +6858,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L2",
       "id": "notifications_types_reminderpreferences",
-      "community": 51,
+      "community": 34,
       "norm_label": "reminderpreferences"
     },
     {
@@ -6858,7 +6867,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L6",
       "id": "notifications_types_remindertiming",
-      "community": 1,
+      "community": 34,
       "norm_label": "remindertiming"
     },
     {
@@ -6867,7 +6876,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L10",
       "id": "notifications_types_metadata",
-      "community": 1,
+      "community": 34,
       "norm_label": "metadata"
     },
     {
@@ -6876,7 +6885,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L11",
       "id": "notifications_types_remindersettings",
-      "community": 1,
+      "community": 34,
       "norm_label": "remindersettings"
     },
     {
@@ -6885,7 +6894,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L12",
       "id": "notifications_types_notificationdevice",
-      "community": 1,
+      "community": 34,
       "norm_label": "notificationdevice"
     },
     {
@@ -6894,7 +6903,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L13",
       "id": "notifications_types_notificationerror",
-      "community": 43,
+      "community": 34,
       "norm_label": "notificationerror"
     },
     {
@@ -6903,7 +6912,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L14",
       "id": "notifications_types_notificationreply",
-      "community": 1,
+      "community": 34,
       "norm_label": "notificationreply"
     },
     {
@@ -6912,7 +6921,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L15",
       "id": "notifications_types_notificationuserdata",
-      "community": 1,
+      "community": 34,
       "norm_label": "notificationuserdata"
     },
     {
@@ -6921,7 +6930,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L20",
       "id": "notifications_types_notificationadmindata",
-      "community": 43,
+      "community": 34,
       "norm_label": "notificationadmindata"
     },
     {
@@ -6930,7 +6939,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L21",
       "id": "notifications_types_deviceregistration",
-      "community": 1,
+      "community": 34,
       "norm_label": "deviceregistration"
     },
     {
@@ -6939,7 +6948,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L22",
       "id": "notifications_types_notificationcommand",
-      "community": 1,
+      "community": 34,
       "norm_label": "notificationcommand"
     },
     {
@@ -6948,7 +6957,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L23",
       "id": "notifications_types_reminderadmincommand",
-      "community": 43,
+      "community": 34,
       "norm_label": "reminderadmincommand"
     },
     {
@@ -6957,7 +6966,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L24",
       "id": "notifications_types_providerstate",
-      "community": 43,
+      "community": 34,
       "norm_label": "providerstate"
     },
     {
@@ -6984,7 +6993,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L33",
       "id": "notifications_types_operationsqueuestatus",
-      "community": 1,
+      "community": 34,
       "norm_label": "operationsqueuestatus"
     },
     {
@@ -6993,7 +7002,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L40",
       "id": "notifications_types_deliverylease",
-      "community": 1,
+      "community": 34,
       "norm_label": "deliverylease"
     },
     {
@@ -7020,7 +7029,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L43",
       "id": "notifications_types_table",
-      "community": 1,
+      "community": 34,
       "norm_label": "table"
     },
     {
@@ -7029,7 +7038,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L44",
       "id": "notifications_types_notificationtables",
-      "community": 52,
+      "community": 34,
       "norm_label": "notificationtables"
     },
     {
@@ -7038,7 +7047,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L49",
       "id": "notifications_types_defaultpreferences",
-      "community": 1,
+      "community": 34,
       "norm_label": "defaultpreferences"
     },
     {
@@ -7047,7 +7056,7 @@
       "source_file": "lib/notifications/types.ts",
       "source_location": "L50",
       "id": "notifications_types_defaultremindertiming",
-      "community": 1,
+      "community": 34,
       "norm_label": "defaultremindertiming"
     },
     {
@@ -7056,7 +7065,7 @@
       "source_file": "lib/notifications/feed.ts",
       "source_location": "L1",
       "id": "lib_notifications_feed_ts",
-      "community": 2,
+      "community": 42,
       "norm_label": "feed.ts"
     },
     {
@@ -7065,7 +7074,7 @@
       "source_file": "lib/notifications/feed.ts",
       "source_location": "L4",
       "id": "notifications_feed_notificationscope",
-      "community": 2,
+      "community": 42,
       "norm_label": "notificationscope"
     },
     {
@@ -7074,7 +7083,7 @@
       "source_file": "lib/notifications/feed.ts",
       "source_location": "L5",
       "id": "notifications_feed_notificationitem",
-      "community": 2,
+      "community": 42,
       "norm_label": "notificationitem"
     },
     {
@@ -7083,7 +7092,7 @@
       "source_file": "lib/notifications/feed.ts",
       "source_location": "L6",
       "id": "notifications_feed_notificationsnapshot",
-      "community": 2,
+      "community": 42,
       "norm_label": "notificationsnapshot"
     },
     {
@@ -7092,7 +7101,7 @@
       "source_file": "lib/notifications/feed.ts",
       "source_location": "L10",
       "id": "notifications_feed_loadnotificationfeed",
-      "community": 2,
+      "community": 42,
       "norm_label": "loadnotificationfeed()"
     },
     {
@@ -7119,7 +7128,7 @@
       "source_file": "lib/notifications/client.ts",
       "source_location": "L1",
       "id": "lib_notifications_client_ts",
-      "community": 1,
+      "community": 34,
       "norm_label": "client.ts"
     },
     {
@@ -7128,7 +7137,7 @@
       "source_file": "lib/notifications/client.ts",
       "source_location": "L6",
       "id": "notifications_client_nativepushregistrationactive",
-      "community": 1,
+      "community": 34,
       "norm_label": "nativepushregistrationactive()"
     },
     {
@@ -7155,7 +7164,7 @@
       "source_file": "lib/notifications/config.ts",
       "source_location": "L1",
       "id": "lib_notifications_config_ts",
-      "community": 43,
+      "community": 34,
       "norm_label": "config.ts"
     },
     {
@@ -7164,7 +7173,7 @@
       "source_file": "lib/notifications/config.ts",
       "source_location": "L2",
       "id": "notifications_config_notificationproviders",
-      "community": 43,
+      "community": 34,
       "norm_label": "notificationproviders()"
     },
     {
@@ -7173,7 +7182,7 @@
       "source_file": "lib/notifications/server.ts",
       "source_location": "L1",
       "id": "lib_notifications_server_ts",
-      "community": 43,
+      "community": 34,
       "norm_label": "server.ts"
     },
     {
@@ -7182,7 +7191,7 @@
       "source_file": "lib/notifications/server.ts",
       "source_location": "L6",
       "id": "notifications_server_notificationfailure",
-      "community": 43,
+      "community": 34,
       "norm_label": "notificationfailure()"
     },
     {
@@ -7191,7 +7200,7 @@
       "source_file": "lib/notifications/server.ts",
       "source_location": "L11",
       "id": "notifications_server_notificationreply",
-      "community": 43,
+      "community": 34,
       "norm_label": "notificationreply()"
     },
     {
@@ -7200,7 +7209,7 @@
       "source_file": "lib/notifications/server.ts",
       "source_location": "L18",
       "id": "notifications_server_notificationuser",
-      "community": 43,
+      "community": 34,
       "norm_label": "notificationuser()"
     },
     {
@@ -7209,7 +7218,7 @@
       "source_file": "lib/notifications/server.ts",
       "source_location": "L26",
       "id": "notifications_server_notificationadmin",
-      "community": 43,
+      "community": 34,
       "norm_label": "notificationadmin()"
     },
     {
@@ -9916,6 +9925,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "app/actions/store-ops/notifications.ts",
+      "source_location": "L59",
+      "weight": 1.0,
+      "source": "app_actions_store_ops_notifications_ts",
+      "target": "store_ops_notifications_ismissingcolumnerror",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "app/actions/store-ops/notifications.ts",
       "source_location": "L12",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -10168,6 +10187,28 @@
       "weight": 1.0,
       "source": "store_ops_notifications_markallasread",
       "target": "store_ops_context_operationscontext"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "app/actions/store-ops/notifications.ts",
+      "source_location": "L77",
+      "weight": 1.0,
+      "source": "store_ops_notifications_getoperationsnotificationpreference",
+      "target": "store_ops_notifications_ismissingcolumnerror",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "app/actions/store-ops/notifications.ts",
+      "source_location": "L173",
+      "weight": 1.0,
+      "source": "store_ops_notifications_saveoperationsnotificationpreference",
+      "target": "store_ops_notifications_ismissingcolumnerror",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports",
@@ -16257,9 +16298,9 @@
       "source_file": "app/(dashboard)/employee/store-operations/page.tsx",
       "source_location": "L13",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "app_dashboard_employee_store_operations_page_tsx",
-      "target": "lib_supabase_server_ts",
-      "confidence_score": 1.0
+      "target": "lib_supabase_server_ts"
     },
     {
       "relation": "contains",
@@ -16287,9 +16328,9 @@
       "source_file": "app/(dashboard)/employee/store-operations/page.tsx",
       "source_location": "L25",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "app_dashboard_employee_store_operations_page_tsx",
-      "target": "store_operations_page_modulebadge",
-      "confidence_score": 1.0
+      "target": "store_operations_page_modulebadge"
     },
     {
       "relation": "imports",
@@ -16298,9 +16339,9 @@
       "source_file": "app/(dashboard)/employee/store-operations/page.tsx",
       "source_location": "L17",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "app_dashboard_employee_store_operations_page_tsx",
-      "target": "store_ops_employee_navigation_employeeoperationpath",
-      "confidence_score": 1.0
+      "target": "store_ops_employee_navigation_employeeoperationpath"
     },
     {
       "relation": "imports",
@@ -16320,9 +16361,9 @@
       "source_file": "app/(dashboard)/employee/store-operations/page.tsx",
       "source_location": "L13",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "app_dashboard_employee_store_operations_page_tsx",
-      "target": "supabase_server_createclient",
-      "confidence_score": 1.0
+      "target": "supabase_server_createclient"
     },
     {
       "relation": "imports_from",
