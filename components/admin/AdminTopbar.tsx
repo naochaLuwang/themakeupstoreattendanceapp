@@ -7,6 +7,8 @@ import { ChevronRight, Search, X } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 import NotificationPanel from '@/components/store-ops/notifications/NotificationPanel';
 import AdminNavIcon from '@/components/admin/AdminNavIcon';
+import { ADMIN_OPEN_SEARCH_EVENT } from '@/components/admin/AdminMobileSearchButton';
+import { nativeFeedback } from '@/lib/native/experience';
 import {
     findActiveAdminNavItem,
     getAdminBadgeCount,
@@ -58,11 +60,17 @@ export default function AdminTopbar({
         const onKeyDown = (event: KeyboardEvent) => {
             if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
                 event.preventDefault();
+                nativeFeedback('selection');
                 setOpen(current => !current);
             }
         };
+        const onMobileSearch = () => setOpen(true);
         window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
+        window.addEventListener(ADMIN_OPEN_SEARCH_EVENT, onMobileSearch);
+        return () => {
+            window.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener(ADMIN_OPEN_SEARCH_EVENT, onMobileSearch);
+        };
     }, []);
 
     useEffect(() => {

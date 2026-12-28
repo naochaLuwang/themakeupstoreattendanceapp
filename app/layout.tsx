@@ -1,10 +1,21 @@
 import RetirePwa from "@/components/RetirePwa";
 import NotificationBridge from '@/components/notifications/NotificationBridge';
+import NativeShellEnhancements from '@/components/native/NativeShellEnhancements';
 import "./globals.css";
 import NextTopLoader from 'nextjs-toploader';
-import { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import ThemeProvider from '@/components/ThemeProvider';
 import { WORKSPACE_NAME } from '@/lib/branding';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f8f8f7' },
+    { media: '(prefers-color-scheme: dark)', color: '#171917' },
+  ],
+};
 
 export const metadata: Metadata = {
   title: {
@@ -26,7 +37,6 @@ export const metadata: Metadata = {
     title: "MUS Attendance App",
     description: "Attendance tracking app for THE MAKEUP STORE employees.",
   },
-
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -35,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="antialiased">
         <ThemeProvider>
           <NextTopLoader
-            color="#0f172a" // Matches your slate-900 color
+            color="#704858"
             initialPosition={0.08}
             crawlSpeed={200}
             height={3}
@@ -43,13 +53,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             showSpinner={false}
             easing="ease"
             speed={200}
-            shadow="0 0 10px #0f172a,0 0 5px #0f172a"
+            shadow="0 0 8px #704858"
           />
           <main>
             {children}
           </main>
           <RetirePwa />
           <NotificationBridge />
+          <NativeShellEnhancements />
         </ThemeProvider>
       </body>
     </html>

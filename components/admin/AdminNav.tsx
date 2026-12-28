@@ -15,6 +15,7 @@ import {
 import ThemeToggle from '@/components/ThemeToggle';
 import AppBrand from '@/components/AppBrand';
 import AdminNavIcon from '@/components/admin/AdminNavIcon';
+import { nativeFeedback } from '@/lib/native/experience';
 import { WORKSPACE_LOGO, WORKSPACE_NAME } from '@/lib/branding';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -334,6 +335,8 @@ export default function AdminNav({
                             key={link.href}
                             href={link.href}
                             aria-current={active ? 'page' : undefined}
+                            data-native-feedback="explicit"
+                            onClick={() => nativeFeedback('selection')}
                             className={`admin-mobile-link ${active ? 'admin-mobile-link-active' : ''}`}
                         >
                             <AdminNavIcon name={link.icon} size={20} />
@@ -344,7 +347,11 @@ export default function AdminNav({
                 })}
                 <button
                     type="button"
-                    onClick={() => setIsMenuOpen(true)}
+                    data-native-feedback="explicit"
+                    onClick={() => {
+                        nativeFeedback('selection');
+                        setIsMenuOpen(true);
+                    }}
                     aria-haspopup="dialog"
                     aria-expanded={isMenuOpen}
                     aria-controls="admin-more-navigation"

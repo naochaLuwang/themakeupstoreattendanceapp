@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import AdminNav from '@/components/admin/AdminNav';
 import AdminTopbar from '@/components/admin/AdminTopbar';
+import AdminMobileSearchButton from '@/components/admin/AdminMobileSearchButton';
 import AdminPageSkeleton from '@/components/admin/AdminPageSkeleton';
 import AppBrand from '@/components/AppBrand';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -41,6 +42,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                     <div className="admin-brand-mobile">
                         <AppBrand subtitle="Administration" />
                         <div className="admin-header-actions">
+                            <AdminMobileSearchButton />
                             <NotificationPanel userId={access.userId} settingsHref={settingsHref} />
                             <ThemeToggle />
                         </div>
