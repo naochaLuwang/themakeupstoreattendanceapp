@@ -1,6 +1,7 @@
 import RetirePwa from "@/components/RetirePwa";
 import NotificationBridge from '@/components/notifications/NotificationBridge';
 import NativeShellEnhancements from '@/components/native/NativeShellEnhancements';
+import BiometricLockGate from '@/components/native/BiometricLockGate';
 import "./globals.css";
 import NextTopLoader from 'nextjs-toploader';
 import type { Metadata, Viewport } from "next";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <RetirePwa />
           <NotificationBridge />
           <NativeShellEnhancements />
+          <BiometricLockGate />
         </ThemeProvider>
       </body>
     </html>

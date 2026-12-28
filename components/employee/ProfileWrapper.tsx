@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { User, LogOut, ChevronRight, ShieldCheck, FileText, Bell } from 'lucide-react';
 import { PersonalDataForm, SecurityForm } from '@/components/employee/ProfileForm';
 import AppInformationLinks from '@/components/AppInformationLinks';
+import BiometricLockSettingsCard from '@/components/native/BiometricLockSettingsCard';
 
 export default async function ProfileWrapper() {
     const supabase = await createClient();
@@ -95,6 +96,7 @@ export default async function ProfileWrapper() {
                     </button>
                 </form>
             </div>
+            <BiometricLockSettingsCard userId={user.id} displayName={profile?.full_name || user.email || 'staff'} />
             <AppInformationLinks />
         </div>
     );

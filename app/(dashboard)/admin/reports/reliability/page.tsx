@@ -1,13 +1,29 @@
 'use client';
-import { useState, useEffect, useMemo } from 'react';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    Activity, Search, TrendingUp, RefreshCcw,
-    CalendarCheck, ShieldAlert, Download, Loader2
+    Activity,
+    AlertTriangle,
+    Download,
+    RefreshCcw,
+    RotateCcw,
+    Search,
+    ShieldAlert,
+    TrendingUp,
+    Users,
 } from 'lucide-react';
 import {
-    AreaChart, Area, XAxis, YAxis, CartesianGrid,
-    Tooltip, ResponsiveContainer
+    Bar,
+    BarChart,
+    CartesianGrid,
+    Cell,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
 } from 'recharts';
+import { downloadCsv } from '@/lib/store-ops/export';
+import AdminPageHeader from '@/components/admin/AdminPageHeader';
 
 interface ReliabilityData {
     name: string;
@@ -23,205 +39,286 @@ export default function ReliabilityReport() {
     const [searchTerm, setSearchTerm] = useState('');
     const [error, setError] = useState<string | null>(null);
 
-    const fetchReport = async () => {
+    const fetchReport = useCallback(async () => {
         setLoading(true);
         setError(null);
         try {
-            const res = await fetch('/api/reports/reliability');
-            const result = await res.json();
-
+            const res = await fetch('/api/reports/reliability', { cache: 'no-store' });
+            const result = (await res.json()) as unknown;
             if (Array.isArray(result)) {
-                setData(result);
+                setData(result as ReliabilityData[]);
             } else {
+                const msg =
+                    result && typeof result === 'object' && 'error' in result && typeof result.error === 'string'
+                        ? result.error
+                        : 'Failed to load reliability report.';
                 setData([]);
-                setError(result.error || "Failed to load report data.");
+                setError(msg);
             }
-        } catch (err) {
+        } catch {
             setData([]);
-            setError("Network error. Please try again.");
+            setError('Network error. Please try again.');
         } finally {
             setLoading(false);
         }
-    };
-
-    useEffect(() => {
-        fetchReport();
     }, []);
 
-    // 1. FILTER DATA
+    useEffect(() => {
+        void fetchReport();
+    }, [fetchReport]);
+
     const filteredData = useMemo(() => {
-        if (!Array.isArray(data)) return [];
-        return data.filter(emp =>
-            emp.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            emp.username?.toLowerCase().includes(searchTerm.toLowerCase())
-        );
+        const needle = searchTerm.trim().toLowerCase();
+        const list = needle
+            ? data.filter(
+                  (emp) =>
+                      emp.name?.toLowerCase().includes(needle) ||
+                      emp.username?.toLowerCase().includes(needle),
+              )
+            : data;
+        return [...list].sort((a, b) => (a.reliability_score ?? 0) - (b.reliability_score ?? 0));
     }, [data, searchTerm]);
 
-    // 2. CALCULATE AVG SCORE (Moved Up)
     const avgScore = useMemo(() => {
         if (!filteredData.length) return 0;
         return filteredData.reduce((acc, curr) => acc + (curr.reliability_score || 0), 0) / filteredData.length;
     }, [filteredData]);
 
-    // 3. GENERATE TREND DATA (Uses avgScore)
-    const trendData = useMemo(() => {
+    const reviewCount = useMemo(
+        () => filteredData.filter((d) => (d.reliability_score || 0) < 75).length,
+        [filteredData],
+    );
+
+    const totalSwaps = useMemo(
+        () => filteredData.reduce((acc, curr) => acc + (curr.swap_frequency || 0), 0),
+        [filteredData],
+    );
+
+    // Real score distribution from live records (replaces the old hardcoded fake weekly trend!).
+    const distribution = useMemo(() => {
+        let high = 0;
+        let medium = 0;
+        let low = 0;
+        for (const emp of filteredData) {
+            const score = emp.reliability_score ?? 0;
+            if (score >= 85) high++;
+            else if (score >= 70) medium++;
+            else low++;
+        }
         return [
-            { day: 'Mon', score: 85 },
-            { day: 'Tue', score: 88 },
-            { day: 'Wed', score: Math.round(avgScore) || 82 },
-            { day: 'Thu', score: 91 },
-            { day: 'Fri', score: 89 },
-            { day: 'Sat', score: 94 },
-            { day: 'Sun', score: 92 },
+            { band: '85–100%', count: high, color: 'var(--store-positive)' },
+            { band: '70–84%', count: medium, color: 'var(--store-warning)' },
+            { band: 'Under 70%', count: low, color: 'var(--store-negative)' },
         ];
-    }, [avgScore]);
+    }, [filteredData]);
+
+    const handleExportCsv = () => {
+        downloadCsv(
+            'staff_reliability_report.csv',
+            ['Employee', 'Username', 'Approved Leaves', 'Swap Requests', 'Reliability Score (%)'],
+            filteredData.map((emp) => [
+                emp.name,
+                emp.username,
+                emp.total_approved_leaves,
+                emp.swap_frequency,
+                Math.round(emp.reliability_score),
+            ]),
+        );
+    };
 
     return (
-        <div className="space-y-8">
-            <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                <div>
-                    <h1 className="text-3xl font-medium text-slate-900 tracking-normal">Staff insights</h1>
-                    <p className="text-sm font-medium text-slate-500 tracking-normal mt-2 flex items-center gap-2">
-                        <Activity size={14} className="text-indigo-600" /> Reliability & Swap Analytics
-                    </p>
-                </div>
-                <div className="flex gap-2">
-                    <button aria-label="Refresh reliability report" onClick={fetchReport} className="p-3 bg-slate-100 rounded-xl hover:bg-slate-200 transition-colors">
-                        <RefreshCcw size={18} className={loading ? 'animate-spin' : ''} />
-                    </button>
-                    <button className="flex items-center gap-2 bg-slate-900 text-white px-5 py-3 rounded-xl text-sm font-medium tracking-normal hover:bg-black transition-colors">
-                        <Download size={14} /> Export Report
-                    </button>
-                </div>
-            </header>
+        <div className="space-y-6">
+            <AdminPageHeader
+                title="Staff reliability"
+                description="Live reliability index based on shift swap frequency and approved leaves."
+                actions={
+                    <>
+                        <button
+                            type="button"
+                            onClick={() => void fetchReport()}
+                            disabled={loading}
+                            className="admin-btn-secondary"
+                        >
+                            <RefreshCcw size={15} className={loading ? 'animate-spin' : ''} aria-hidden />
+                            Refresh
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleExportCsv}
+                            disabled={filteredData.length === 0}
+                            className="admin-btn-primary"
+                        >
+                            <Download size={15} aria-hidden />
+                            Export CSV
+                        </button>
+                    </>
+                }
+            />
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="space-y-6">
-                    <div className="bg-white border border-slate-100 p-6 rounded-xl shadow-sm">
-                        <p className="text-sm font-medium text-slate-500 tracking-normal mb-1">Average Reliability</p>
-                        <div className="flex items-center gap-2">
-                            <span className="text-3xl font-medium text-slate-900">{avgScore.toFixed(1)}%</span>
-                            <TrendingUp className="text-emerald-500" size={20} />
-                        </div>
+            {/* KPI Strip */}
+            <section className="admin-kpi-grid" aria-label="Reliability summary">
+                <div className="admin-kpi-card">
+                    <div className="admin-kpi-label"><span>Avg reliability</span><TrendingUp size={15} aria-hidden /></div>
+                    <div className="admin-kpi-value" style={{ color: 'var(--store-positive)' }}>
+                        {loading ? '—' : `${avgScore.toFixed(1)}%`}
                     </div>
-                    <div className="bg-slate-900 p-6 rounded-xl text-white">
-                        <p className="text-sm font-medium text-indigo-300 tracking-normal mb-1">Alert Status</p>
-                        <div className="flex items-center gap-2">
-                            <span className="text-3xl font-medium">
-                                {filteredData.filter(d => (d.reliability_score || 0) < 75).length}
-                            </span>
-                            <ShieldAlert className="text-amber-400" size={20} />
-                        </div>
-                        <p className="text-xs mt-2  font-medium">Staff requiring review</p>
+                    <div className="admin-kpi-meta">Across visible staff</div>
+                </div>
+                <div className="admin-kpi-card">
+                    <div className="admin-kpi-label"><span>Needs review</span><ShieldAlert size={15} aria-hidden /></div>
+                    <div className="admin-kpi-value" style={{ color: reviewCount > 0 ? 'var(--store-warning)' : 'var(--store-ink)' }}>
+                        {loading ? '—' : reviewCount}
+                    </div>
+                    <div className="admin-kpi-meta">Score under 75%</div>
+                </div>
+                <div className="admin-kpi-card">
+                    <div className="admin-kpi-label"><span>Total swap requests</span><Activity size={15} aria-hidden /></div>
+                    <div className="admin-kpi-value">{loading ? '—' : totalSwaps}</div>
+                    <div className="admin-kpi-meta">All-time recorded</div>
+                </div>
+                <div className="admin-kpi-card">
+                    <div className="admin-kpi-label"><span>Staff tracked</span><Users size={15} aria-hidden /></div>
+                    <div className="admin-kpi-value">{loading ? '—' : filteredData.length}</div>
+                    <div className="admin-kpi-meta">Active directory</div>
+                </div>
+            </section>
+
+            {/* Real Distribution Chart */}
+            <section className="admin-surface-card" aria-label="Reliability score distribution">
+                <div className="admin-surface-head">
+                    <div>
+                        <h2 className="admin-section-title">Score distribution</h2>
+                        <p className="mt-0.5 text-xs" style={{ color: 'var(--store-muted)' }}>
+                            Count of staff grouped by live reliability band (100% − 5% per swap request)
+                        </p>
                     </div>
                 </div>
-
-                <div className="lg:col-span-2 min-w-0 overflow-hidden bg-white border border-slate-100 p-6 rounded-xl shadow-sm h-[260px]">
-                    <p className="text-sm font-medium text-slate-500 tracking-normal mb-4">Weekly Reliability Trend</p>
-                    <ResponsiveContainer width="100%" height="85%">
-                        <AreaChart data={trendData}>
-                            <defs>
-                                <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="var(--store-accent)" stopOpacity={0.15} />
-                                    <stop offset="95%" stopColor="var(--store-accent)" stopOpacity={0} />
-                                </linearGradient>
-                            </defs>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f8fafc" />
-                            <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: '500', fill: '#cbd5e1' }} />
-                            <YAxis hide domain={[0, 100]} />
-                            <Tooltip
-                                cursor={{ stroke: 'var(--store-accent)', strokeWidth: 2 }}
-                                contentStyle={{ borderRadius: '20px', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)', padding: '12px' }}
-                                labelStyle={{ fontWeight: '500', fontSize: '10px', textTransform: 'none', color: '#64748b', marginBottom: '4px' }}
-                                itemStyle={{ fontWeight: '500', fontSize: '14px', color: '#1e293b' }}
-                            />
-                            <Area type="monotone" dataKey="score" stroke="var(--store-accent)" strokeWidth={4} fillOpacity={1} fill="url(#colorScore)" />
-                        </AreaChart>
+                <div className="h-[220px] p-4">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={distribution}>
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                            <XAxis dataKey="band" />
+                            <YAxis allowDecimals={false} />
+                            <Tooltip formatter={(value) => [value ?? 0, 'Staff']} />
+                            <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={64}>
+                                {distribution.map((entry) => (
+                                    <Cell key={entry.band} fill={entry.color} />
+                                ))}
+                            </Bar>
+                        </BarChart>
                     </ResponsiveContainer>
                 </div>
-            </div>
+            </section>
 
-            <div className="bg-white border border-slate-100 rounded-xl shadow-sm overflow-hidden">
-                <div className="p-6 bg-slate-50/50 flex items-center gap-4">
-                    <div className="relative flex-1">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
+            {/* Employee Table */}
+            <section className="admin-surface-card" aria-label="Employee reliability breakdown">
+                <div className="admin-surface-head">
+                    <h2 className="admin-section-title">Staff breakdown ({filteredData.length})</h2>
+                    <div className="relative w-full sm:w-64">
+                        <Search
+                            size={14}
+                            aria-hidden
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+                            style={{ color: 'var(--store-muted)' }}
+                        />
                         <input
+                            type="search"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            placeholder="Filter by employee name..."
-                            className="w-full bg-white border-none rounded-xl py-4 pl-12 pr-6 text-sm font-medium shadow-sm focus:ring-2 ring-indigo-500 transition-colors outline-none"
+                            placeholder="Filter by name…"
+                            aria-label="Filter employees"
+                            className="w-full rounded-lg border pl-9 pr-3 text-sm"
+                            style={{
+                                borderColor: 'var(--store-border)',
+                                background: 'var(--store-surface)',
+                                color: 'var(--store-ink)',
+                            }}
                         />
                     </div>
                 </div>
 
                 {error ? (
-                    <div className="p-20 text-center space-y-4">
-                        <ShieldAlert className="mx-auto text-rose-500" size={40} />
-                        <p className="text-sm font-medium text-slate-600 tracking-normal">{error}</p>
+                    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 p-6 text-sm" style={{ color: 'var(--store-negative)' }}>
+                        <span className="flex items-center gap-2"><AlertTriangle size={16} aria-hidden />{error}</span>
+                        <button type="button" onClick={() => void fetchReport()} className="admin-btn-secondary">Retry</button>
+                    </div>
+                ) : loading ? (
+                    <div className="space-y-3 p-5" aria-busy="true" aria-label="Loading reliability table">
+                        {[1, 2, 3, 4].map((i) => (
+                            <div key={i} className="h-11 animate-pulse rounded-lg" style={{ background: 'var(--store-raised)' }} />
+                        ))}
+                    </div>
+                ) : filteredData.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
+                        <p className="text-sm font-medium" style={{ color: 'var(--store-ink)' }}>No matching staff</p>
+                        {searchTerm && (
+                            <button type="button" onClick={() => setSearchTerm('')} className="admin-btn-secondary mt-1">
+                                <RotateCcw size={14} aria-hidden />
+                                Clear filter
+                            </button>
+                        )}
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left">
+                        <table className="admin-ledger-table min-w-[560px]">
                             <thead>
-                                <tr className="border-b border-slate-50">
-                                    <th className="px-8 py-5 text-sm font-medium text-slate-500 tracking-normal">Employee</th>
-                                    <th className="px-8 py-5 text-sm font-medium text-slate-500 tracking-normal text-center">Leaves</th>
-                                    <th className="px-8 py-5 text-sm font-medium text-slate-500 tracking-normal text-center">Swaps</th>
-                                    <th className="px-8 py-5 text-sm font-medium text-slate-500 tracking-normal text-right">Index</th>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th className="text-right">Approved leaves</th>
+                                    <th className="text-right">Swaps</th>
+                                    <th className="text-right">Reliability score</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-50">
-                                {loading ? (
-                                    [1, 2, 3].map(i => (
-                                        <tr key={i} className="">
-                                            <td colSpan={4} className="px-8 py-8 bg-slate-50/30"></td>
-                                        </tr>
-                                    ))
-                                ) : (
-                                    filteredData.map((emp, i) => (
-                                        <tr key={i} className="hover:bg-slate-50/50 transition-colors">
-                                            <td className="px-8 py-5">
+                            <tbody>
+                                {filteredData.map((emp) => {
+                                    const score = Math.round(emp.reliability_score ?? 0);
+                                    const tone =
+                                        score >= 85
+                                            ? 'var(--store-positive)'
+                                            : score >= 70
+                                              ? 'var(--store-warning)'
+                                              : 'var(--store-negative)';
+                                    return (
+                                        <tr key={`${emp.username}-${emp.name}`}>
+                                            <td>
                                                 <div className="flex items-center gap-3">
-                                                    <div className="h-9 w-9 bg-indigo-50 rounded-xl flex items-center justify-center font-medium text-xs text-indigo-600">
-                                                        {emp.name?.charAt(0) || '?'}
+                                                    <div className="admin-staff-avatar" aria-hidden>
+                                                        {(emp.name || '?').charAt(0).toUpperCase()}
                                                     </div>
                                                     <div>
-                                                        <p className="font-medium text-slate-900 text-sm">{emp.name || 'Anonymous'}</p>
-                                                        <p className="text-xs font-medium text-slate-500">@{emp.username || 'unknown'}</p>
+                                                        <p className="text-sm font-medium" style={{ color: 'var(--store-ink)' }}>
+                                                            {emp.name || 'Unnamed'}
+                                                        </p>
+                                                        <p className="text-xs" style={{ color: 'var(--store-muted)' }}>
+                                                            @{emp.username || 'unknown'}
+                                                        </p>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="px-8 py-5 text-center">
-                                                <span className="text-xs font-medium text-slate-700">{emp.total_approved_leaves || 0}</span>
+                                            <td className="text-right text-sm" style={{ color: 'var(--store-secondary)' }}>
+                                                {emp.total_approved_leaves ?? 0}
                                             </td>
-                                            <td className="px-8 py-5 text-center">
-                                                <span className="text-xs font-medium text-slate-700">{emp.swap_frequency || 0}</span>
+                                            <td className="text-right text-sm" style={{ color: 'var(--store-secondary)' }}>
+                                                {emp.swap_frequency ?? 0}
                                             </td>
-                                            <td className="px-8 py-5">
-                                                <div className="flex flex-col items-end gap-1">
-                                                    <span className={`text-xs font-medium ${(emp.reliability_score || 0) > 80 ? 'text-emerald-500' :
-                                                            (emp.reliability_score || 0) > 60 ? 'text-amber-500' : 'text-rose-500'
-                                                        }`}>
-                                                        {Math.round(emp.reliability_score || 0)}%
+                                            <td className="text-right">
+                                                <div className="inline-flex flex-col items-end gap-1">
+                                                    <span className="text-sm font-semibold" style={{ color: tone }}>
+                                                        {score}%
                                                     </span>
-                                                    <div className="w-16 h-1 bg-slate-100 rounded-full overflow-hidden">
-                                                        <div
-                                                            className={`h-full rounded-full ${(emp.reliability_score || 0) > 80 ? 'bg-emerald-500' :
-                                                                    (emp.reliability_score || 0) > 60 ? 'bg-amber-500' : 'bg-rose-500'
-                                                                }`}
-                                                            style={{ width: `${emp.reliability_score || 0}%` }}
-                                                        />
+                                                    <div className="h-1.5 w-20 overflow-hidden rounded-full" style={{ background: 'var(--store-raised)' }}>
+                                                        <div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.max(0, score))}%`, background: tone }} />
                                                     </div>
                                                 </div>
                                             </td>
                                         </tr>
-                                    ))
-                                )}
+                                    );
+                                })}
                             </tbody>
                         </table>
                     </div>
                 )}
-            </div>
+            </section>
         </div>
     );
 }

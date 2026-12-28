@@ -1,6 +1,7 @@
 'use client';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import type { Database } from '@/lib/supabase/database.types';
 import { motion, type PanInfo } from 'framer-motion';
 import {
     Calendar as CalendarIcon, Loader2, ArrowRight,
@@ -8,16 +9,18 @@ import {
     UserCheck, Activity, ChevronLeft, ChevronRight
 } from 'lucide-react';
 
+type ActivityLogRow = Database['public']['Tables']['attendance']['Row'] & {
+    shifts: { shift_label: string | null; start_time: string; end_time: string | null } | null;
+};
+
 export default function ActivityLogView({ userId }: { userId: string }) {
-    const supabase = createClient();
-    const [logs, setLogs] = useState<any[]>([]);
+    const supabase = useMemo(() => createClient(), []);
+    const [logs, setLogs] = useState<ActivityLogRow[]>([]);
     const [loading, setLoading] = useState(true);
     const now = new Date();
     const [searchDate, setSearchDate] = useState(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`);
 
-    useEffect(() => { fetchLogs(); }, [userId, searchDate]);
-
-    const fetchLogs = async () => {
+    const fetchLogs = useCallback(async () => {
         setLoading(true);
         let query = supabase
             .from('attendance')
@@ -31,9 +34,11 @@ export default function ActivityLogView({ userId }: { userId: string }) {
         }
 
         const { data, error } = await query;
-        if (!error) setLogs(data || []);
+        if (!error) setLogs((data || []) as unknown as ActivityLogRow[]);
         setLoading(false);
-    };
+    }, [searchDate, supabase, userId]);
+
+    useEffect(() => { void fetchLogs(); }, [fetchLogs]);
 
     // --- NAVIGATION LOGIC ---
     const navigateDate = (days: number) => {
@@ -55,7 +60,7 @@ export default function ActivityLogView({ userId }: { userId: string }) {
     };
 
     // --- HELPERS ---
-    const getScheduledTime = (attendanceIn: string, shiftScheduled: string | null) => {
+    const getScheduledTime = (attendanceIn: string, shiftScheduled: string | null | undefined) => {
         if (!shiftScheduled) return null;
         const actualLogDate = new Date(attendanceIn);
         const dbShiftDate = new Date(shiftScheduled);
@@ -71,7 +76,7 @@ export default function ActivityLogView({ userId }: { userId: string }) {
         return h > 0 ? `${h}h ${m}m` : `${m}m`;
     };
 
-    const formatTimeDisplay = (dateString: string | null, useUTC = false) => {
+    const formatTimeDisplay = (dateString: string | null | undefined, useUTC = false) => {
         if (!dateString) return '--:--';
         const d = new Date(dateString);
         return d.toLocaleTimeString('en-US', {
@@ -249,7 +254,7 @@ export default function ActivityLogView({ userId }: { userId: string }) {
     );
 }
 
-function StatCard({ label, value, icon, color, bg }: any) {
+function StatCard({ label, value, icon, color, bg }: { label: string; value: string | number; icon: React.ReactNode; color: string; bg: string }) {
     return (
         <div className={`employee-stat ${bg} p-4 rounded-xl border border-black/5 shadow-sm`}>
             <div className={`flex items-center gap-2 ${color} mb-1`}>

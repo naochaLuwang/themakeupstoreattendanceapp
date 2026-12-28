@@ -1,275 +1,411 @@
 'use client';
 
-import { Fragment, useState, useEffect, useCallback } from 'react';
-import { createClient } from '@/lib/supabase/client';
-import { Calendar, Loader2, BarChart3, PieChart, TrendingUp, Grid3x3, Clock } from 'lucide-react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    BarChart, Bar, XAxis, YAxis, Tooltip, Legend, CartesianGrid,
-    ResponsiveContainer, PieChart as RePieChart, Pie, Cell,
-    LineChart, Line
+    AlertTriangle,
+    BarChart3,
+    Calendar,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
+    Grid3x3,
+    PieChart,
+    RefreshCw,
+    TrendingUp,
+} from 'lucide-react';
+import {
+    Bar,
+    BarChart,
+    CartesianGrid,
+    Cell,
+    Legend,
+    Line,
+    LineChart,
+    Pie,
+    PieChart as RePieChart,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
 } from 'recharts';
+import { createClient } from '@/lib/supabase/client';
+import { getAttendanceDate } from '@/lib/attendance/date';
+import {
+    MONTH_RE,
+    addMonth,
+    buildEmployeeMonthReport,
+    formatMonthLabel,
+    parseMonthBounds,
+    type ConsolidatedAttendanceRow,
+    type ConsolidatedLeaveRow,
+    type ConsolidatedShiftRow,
+} from '@/lib/admin/consolidated-report';
+import AdminPageHeader from '@/components/admin/AdminPageHeader';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+interface EmployeeOption {
+    id: string;
+    full_name: string | null;
+}
 
-const PUNCTUALLY_GRACE_MINUTES = 5;
+interface MonthlyTotalRow {
+    name: string;
+    hours: number;
+}
 
-const COLORS = [
-    '#8f596e', '#527a67', '#527791', '#a67c44', '#7d7591', '#657b85',
-    '#9b6d5d', '#697d4c', '#7f6b77', '#547f7c', '#9a805f', '#777c64',
+interface PunctualityRow {
+    name: string;
+    Early: number;
+    'On time': number;
+    Late: number;
+}
+
+interface DonutSlice {
+    name: string;
+    value: number;
+    color: string;
+}
+
+interface HeatmapRow {
+    id: string;
+    name: string;
+    cells: Array<{ day: number; hours: number }>;
+}
+
+const CHART_COLORS = [
+    '#704858', '#23734f', '#3d6287', '#8b5e17', '#6d5c8c', '#4f7a7d',
+    '#9a5c5c', '#5b7a44', '#7a6370', '#48798a', '#8d7355', '#687064',
 ];
 
 export default function AttendanceGraphs() {
-    const supabase = createClient();
-    const [selectedMonth, setSelectedMonth] = useState(new Date().toISOString().slice(0, 7));
-    const [loading, setLoading] = useState(false);
+    const supabase = useMemo(() => createClient(), []);
+    const currentMonth = useMemo(() => getAttendanceDate().slice(0, 7), []);
+    const todayIst = useMemo(() => getAttendanceDate(), []);
 
-    const [employees, setEmployees] = useState<any[]>([]);
-    const [monthlyTotals, setMonthlyTotals] = useState<any[]>([]);
-    const [dailyTrend, setDailyTrend] = useState<any[]>([]);
-    const [punctuality, setPunctuality] = useState<any[]>([]);
-    const [donut, setDonut] = useState<any[]>([]);
-    const [weeklyTrend, setWeeklyTrend] = useState<any[]>([]);
-    const [heatmap, setHeatmap] = useState<any[]>([]);
+    const [selectedMonth, setSelectedMonth] = useState(currentMonth);
+    const [loading, setLoading] = useState(true);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+    const [employees, setEmployees] = useState<EmployeeOption[]>([]);
+    const [monthlyTotals, setMonthlyTotals] = useState<MonthlyTotalRow[]>([]);
+    const [dailyTrend, setDailyTrend] = useState<Array<Record<string, number | string>>>([]);
+    const [punctuality, setPunctuality] = useState<PunctualityRow[]>([]);
+    const [donut, setDonut] = useState<DonutSlice[]>([]);
+    const [weeklyTrend, setWeeklyTrend] = useState<Array<Record<string, number | string>>>([]);
+    const [heatmap, setHeatmap] = useState<HeatmapRow[]>([]);
+    const [daysInMonth, setDaysInMonth] = useState<number>(30);
 
     const fetchAllData = useCallback(async () => {
         setLoading(true);
+        setErrorMessage(null);
+        const bounds = parseMonthBounds(selectedMonth);
+        setDaysInMonth(bounds.daysInMonth);
 
-        const [yearStr, monthStr] = selectedMonth.split('-');
-        const year = parseInt(yearStr);
-        const month = parseInt(monthStr);
-        const daysInMonth = new Date(year, month, 0).getDate();
-        const monthStart = `${selectedMonth}-01T00:00:00Z`;
-        const monthEnd = `${selectedMonth}-${String(daysInMonth).padStart(2, '0')}T23:59:59Z`;
-
-        const [profilesRes, shiftsRes, attRes] = await Promise.all([
+        const [profilesRes, shiftsRes, attRes, leavesRes] = await Promise.all([
             supabase.from('profiles').select('id, full_name').eq('role', 'employee').order('full_name'),
-            supabase.from('shifts').select('*').gte('start_time', monthStart).lte('start_time', monthEnd),
-            supabase.from('attendance').select('*').gte('check_in', monthStart).lte('check_in', monthEnd),
+            supabase
+                .from('shifts')
+                .select('id, employee_id, start_time, end_time, shift_label')
+                .gte('start_time', bounds.shiftStartIso)
+                .lt('start_time', bounds.shiftEndIso),
+            supabase
+                .from('attendance')
+                .select('id, employee_id, shift_id, check_in, check_out')
+                .gte('check_in', bounds.attendanceStartIso)
+                .lt('check_in', bounds.attendanceEndIso),
+            supabase
+                .from('leave_requests')
+                .select('id, employee_id, start_date, end_date, reason')
+                .eq('status', 'approved')
+                .lte('start_date', bounds.endDate)
+                .gte('end_date', bounds.startDate),
         ]);
 
-        const allEmployees = profilesRes.data || [];
-        const allShifts = shiftsRes.data || [];
-        const allAttendance = attRes.data || [];
-        setEmployees(allEmployees);
-
-        const empDailyMap: Record<string, Record<string, any>> = {};
-        for (const emp of allEmployees) {
-            empDailyMap[emp.id] = {};
+        const firstErr = profilesRes.error ?? shiftsRes.error ?? attRes.error ?? leavesRes.error;
+        if (firstErr) {
+            setErrorMessage(firstErr.message || 'Could not load attendance graph data.');
+            setLoading(false);
+            return;
         }
 
-        let presCount = 0, absCount = 0, offCount = 0;
+        const empList: EmployeeOption[] = (profilesRes.data ?? []).map((p) => ({
+            id: p.id,
+            full_name: p.full_name?.trim() || 'Unnamed staff',
+        }));
+        const allShifts = (shiftsRes.data ?? []) as ConsolidatedShiftRow[];
+        const allAttendance = (attRes.data ?? []) as ConsolidatedAttendanceRow[];
+        const allLeaves = (leavesRes.data ?? []) as ConsolidatedLeaveRow[];
 
-        for (let d = 1; d <= daysInMonth; d++) {
-            const dateStr = `${selectedMonth}-${String(d).padStart(2, '0')}`;
+        const shiftsByEmp = new Map<string, ConsolidatedShiftRow[]>();
+        for (const s of allShifts) {
+            if (!s.employee_id) continue;
+            const list = shiftsByEmp.get(s.employee_id) ?? [];
+            list.push(s);
+            shiftsByEmp.set(s.employee_id, list);
+        }
 
-            for (const emp of allEmployees) {
-                const shift = allShifts.find(
-                    (s: any) => s.employee_id === emp.id && s.start_time.startsWith(dateStr)
-                );
+        const attByEmp = new Map<string, ConsolidatedAttendanceRow[]>();
+        for (const a of allAttendance) {
+            const list = attByEmp.get(a.employee_id) ?? [];
+            list.push(a);
+            attByEmp.set(a.employee_id, list);
+        }
 
-                if (!shift) {
-                    offCount++;
-                    empDailyMap[emp.id][dateStr] = { hours: 0, punctuality: 'off' };
-                    continue;
+        const leavesByEmp = new Map<string, ConsolidatedLeaveRow[]>();
+        for (const l of allLeaves) {
+            const list = leavesByEmp.get(l.employee_id) ?? [];
+            list.push(l);
+            leavesByEmp.set(l.employee_id, list);
+        }
+
+        let presentTotal = 0;
+        let absentTotal = 0;
+        let leaveTotal = 0;
+        let offTotal = 0;
+
+        const totalsOut: MonthlyTotalRow[] = [];
+        const punctOut: PunctualityRow[] = [];
+        const heatOut: HeatmapRow[] = [];
+        const dailyByEmp: Array<Record<string, number | string>> = Array.from(
+            { length: bounds.daysInMonth },
+            (_, idx) => ({ day: String(idx + 1) }),
+        );
+        const weekCount = Math.ceil(bounds.daysInMonth / 7);
+        const weeklyByEmp: Array<Record<string, number | string>> = Array.from(
+            { length: weekCount },
+            (_, idx) => ({ week: `W${idx + 1}` }),
+        );
+
+        for (const emp of empList) {
+            const report = buildEmployeeMonthReport(
+                selectedMonth,
+                shiftsByEmp.get(emp.id) ?? [],
+                attByEmp.get(emp.id) ?? [],
+                leavesByEmp.get(emp.id) ?? [],
+                todayIst,
+            );
+            const name = emp.full_name || 'Staff';
+            totalsOut.push({
+                name,
+                hours: Math.round((report.summary.totalWorkedMin / 60) * 10) / 10,
+            });
+
+            let early = 0;
+            let onTime = 0;
+            let late = 0;
+            const cells: Array<{ day: number; hours: number }> = [];
+
+            report.rows.forEach((row, dayIdx) => {
+                const hrs = Math.round((row.workedMin / 60) * 100) / 100;
+                dailyByEmp[dayIdx][emp.id] = hrs;
+                const wkIdx = Math.floor(dayIdx / 7);
+                weeklyByEmp[wkIdx][emp.id] = Math.round((Number(weeklyByEmp[wkIdx][emp.id] ?? 0) + hrs) * 100) / 100;
+                cells.push({ day: dayIdx + 1, hours: hrs });
+
+                if (row.sessionsCount > 0) {
+                    presentTotal++;
+                    if (row.earlyInMin >= 5) early++;
+                    else if (row.lateInMin >= 1) late++;
+                    else onTime++;
+                } else if (row.status === 'absent') {
+                    absentTotal++;
+                } else if (row.status === 'leave') {
+                    leaveTotal++;
+                } else if (row.status === 'off') {
+                    offTotal++;
                 }
+            });
 
-                const att = allAttendance.find(
-                    (a: any) => (a.shift_id === shift.id) || (a.employee_id === emp.id && a.check_in.startsWith(dateStr))
-                );
-
-                if (!att || !att.check_in) {
-                    absCount++;
-                    empDailyMap[emp.id][dateStr] = { hours: 0, punctuality: 'absent' };
-                    continue;
-                }
-
-                presCount++;
-
-                const checkInTime = new Date(att.check_in).getTime();
-                const checkOutTime = att.check_out ? new Date(att.check_out).getTime() : Date.now();
-                const hours = Math.round(((checkOutTime - checkInTime) / (1000 * 60 * 60)) * 100) / 100;
-
-                const shiftStartMs = (() => {
-                    const d2 = new Date(dateStr + 'T00:00:00');
-                    const sD = new Date(shift.start_time);
-                    d2.setHours(sD.getUTCHours(), sD.getUTCMinutes(), 0, 0);
-                    return d2.getTime();
-                })();
-
-                const diffMin = (checkInTime - shiftStartMs) / (1000 * 60);
-                let punct = 'onTime';
-                if (diffMin < -PUNCTUALLY_GRACE_MINUTES) punct = 'early';
-                else if (diffMin > PUNCTUALLY_GRACE_MINUTES) punct = 'late';
-
-                empDailyMap[emp.id][dateStr] = { hours: Math.max(hours, 0), punctuality: punct };
-            }
+            punctOut.push({ name, Early: early, 'On time': onTime, Late: late });
+            heatOut.push({ id: emp.id, name, cells });
         }
 
-        // --- 1. Monthly Total Hours per Employee (simple bar) ---
-        const totalsData = allEmployees.map((emp) => {
-            let total = 0;
-            for (let d = 1; d <= daysInMonth; d++) {
-                const dateStr = `${selectedMonth}-${String(d).padStart(2, '0')}`;
-                total += empDailyMap[emp.id][dateStr]?.hours || 0;
-            }
-            return { name: emp.full_name, hours: Math.round(total * 100) / 100 };
-        });
-        setMonthlyTotals(totalsData);
-
-        // --- 2. Daily Hours Trend (lines per employee) ---
-        const trendData: any[] = [];
-        for (let d = 1; d <= daysInMonth; d++) {
-            const dateStr = `${selectedMonth}-${String(d).padStart(2, '0')}`;
-            const row: any = { day: `${d}` };
-            for (const emp of allEmployees) {
-                row[emp.id] = empDailyMap[emp.id][dateStr]?.hours || 0;
-            }
-            trendData.push(row);
-        }
-        setDailyTrend(trendData);
-
-        // --- 3. Punctuality per Employee ---
-        const punctData = allEmployees.map((emp) => {
-            let early = 0, onTime = 0, late = 0;
-            for (let d = 1; d <= daysInMonth; d++) {
-                const dateStr = `${selectedMonth}-${String(d).padStart(2, '0')}`;
-                const p = empDailyMap[emp.id][dateStr]?.punctuality;
-                if (p === 'early') early++;
-                else if (p === 'onTime') onTime++;
-                else if (p === 'late') late++;
-            }
-            return { name: emp.full_name, Early: early, 'On Time': onTime, Late: late };
-        });
-        setPunctuality(punctData);
-
-        // --- 4. Donut ---
-        setDonut([
-            { name: 'Present', value: presCount, color: 'var(--store-positive)' },
-            { name: 'Absent', value: absCount, color: 'var(--store-negative)' },
-            { name: 'Off', value: offCount, color: 'var(--store-border)' },
-        ].filter(d => d.value > 0));
-
-        // --- 5. Weekly Trend ---
-        const weeklyEmpMap: Record<string, Record<number, number>> = {};
-        for (const emp of allEmployees) weeklyEmpMap[emp.id] = {};
-        for (let d = 1; d <= daysInMonth; d++) {
-            const dateStr = `${selectedMonth}-${String(d).padStart(2, '0')}`;
-            const wk = Math.ceil(d / 7);
-            for (const emp of allEmployees) {
-                const hrs = empDailyMap[emp.id][dateStr]?.hours || 0;
-                weeklyEmpMap[emp.id][wk] = (weeklyEmpMap[emp.id][wk] || 0) + hrs;
-            }
-        }
-        const weekKeys = [...new Set(Object.values(weeklyEmpMap).flatMap(w => Object.keys(w)))].sort((a, b) => parseInt(a) - parseInt(b));
-        const weeklyData = weekKeys.map((wk) => {
-            const row: any = { week: `W${wk}` };
-            for (const emp of allEmployees) {
-                row[emp.id] = Math.round((weeklyEmpMap[emp.id][parseInt(wk)] || 0) * 100) / 100;
-            }
-            return row;
-        });
-        setWeeklyTrend(weeklyData);
-
-        // --- 6. Heatmap ---
-        const heatRows = allEmployees.map((emp) => {
-            const cells: any[] = [];
-            for (let d = 1; d <= daysInMonth; d++) {
-                const dateStr = `${selectedMonth}-${String(d).padStart(2, '0')}`;
-                cells.push({ day: d, hours: empDailyMap[emp.id][dateStr]?.hours ?? 0 });
-            }
-            return { id: emp.id, name: emp.full_name, cells };
-        });
-        setHeatmap(heatRows);
-
+        setEmployees(empList);
+        setMonthlyTotals(totalsOut.sort((a, b) => b.hours - a.hours));
+        setDailyTrend(dailyByEmp);
+        setWeeklyTrend(weeklyByEmp);
+        setPunctuality(punctOut);
+        setHeatmap(heatOut);
+        setDonut(
+            [
+                { name: 'Present', value: presentTotal, color: 'var(--store-positive)' },
+                { name: 'Absent', value: absentTotal, color: 'var(--store-negative)' },
+                { name: 'Leave', value: leaveTotal, color: 'var(--store-accent)' },
+                { name: 'Off', value: offTotal, color: 'var(--store-border)' },
+            ].filter((slice) => slice.value > 0),
+        );
         setLoading(false);
-    }, [selectedMonth, supabase]);
+    }, [selectedMonth, supabase, todayIst]);
 
     useEffect(() => {
-        fetchAllData();
+        void fetchAllData();
     }, [fetchAllData]);
 
-    const empKeys = employees.map(e => e.id);
-    const allHourVals = dailyTrend.flatMap(d => empKeys.map(k => d[k] || 0));
-    const maxHours = Math.max(...allHourVals, 1);
+    const maxHours = useMemo(() => {
+        let max = 1;
+        for (const row of heatmap) {
+            for (const cell of row.cells) {
+                if (cell.hours > max) max = cell.hours;
+            }
+        }
+        return max;
+    }, [heatmap]);
 
-    const heatIntensity = (hours: number) => {
-        if (hours === 0) return 'bg-slate-100 text-slate-500';
-        const r = Math.min(hours / (maxHours || 1), 1);
-        if (r < 0.25) return 'bg-indigo-200 text-slate-700';
-        if (r < 0.5) return 'bg-indigo-400 text-white';
-        if (r < 0.75) return 'bg-indigo-600 text-white';
-        return 'bg-indigo-800 text-white';
+    const totalHoursAll = useMemo(
+        () => Math.round(monthlyTotals.reduce((sum, row) => sum + row.hours, 0)),
+        [monthlyTotals],
+    );
+    const totalLateAll = useMemo(
+        () => punctuality.reduce((sum, row) => sum + row.Late, 0),
+        [punctuality],
+    );
+    const totalPresentSlice = donut.find((d) => d.name === 'Present')?.value ?? 0;
+
+    const heatIntensityClass = (hours: number) => {
+        if (hours <= 0) return 'bg-[var(--store-raised)] text-[var(--store-muted)]';
+        const r = Math.min(hours / maxHours, 1);
+        if (r < 0.25) return 'bg-indigo-200';
+        if (r < 0.5) return 'bg-indigo-400';
+        if (r < 0.75) return 'bg-indigo-600';
+        return 'bg-indigo-800';
     };
 
+    const monthLabel = formatMonthLabel(selectedMonth);
+
     return (
-        <div className="space-y-8">
-            <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                <div className="space-y-1">
-                    <h1 className="text-3xl font-medium tracking-normal text-slate-900">Attendance graphs</h1>
-                    <p className="text-sm font-medium text-slate-500 tracking-normal">
-                        Hours, punctuality, and attendance by employee
-                    </p>
+        <div className="space-y-6">
+            <AdminPageHeader
+                title="Attendance graphs"
+                description="Visual hours, punctuality, leave mix, and daily coverage trends (IST)."
+                meta={
+                    <span className="admin-status-chip admin-status-neutral">
+                        <Calendar size={13} aria-hidden />
+                        {monthLabel}
+                    </span>
+                }
+                actions={
+                    <div
+                        className="inline-flex items-center rounded-lg border"
+                        style={{ borderColor: 'var(--store-border)', background: 'var(--store-surface)' }}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setSelectedMonth((m) => addMonth(m, -1))}
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-l-lg hover:bg-[var(--store-raised)]"
+                            aria-label="Previous month"
+                        >
+                            <ChevronLeft size={16} />
+                        </button>
+                        <input
+                            type="month"
+                            value={selectedMonth}
+                            onChange={(e) => {
+                                if (MONTH_RE.test(e.target.value)) setSelectedMonth(e.target.value);
+                            }}
+                            aria-label="Select month"
+                            className="border-x px-3 text-sm font-medium outline-none"
+                            style={{
+                                borderColor: 'var(--store-border)',
+                                background: 'transparent',
+                                color: 'var(--store-ink)',
+                            }}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setSelectedMonth((m) => addMonth(m, 1))}
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-r-lg hover:bg-[var(--store-raised)]"
+                            aria-label="Next month"
+                        >
+                            <ChevronRight size={16} />
+                        </button>
+                    </div>
+                }
+            />
+
+            {errorMessage && (
+                <div
+                    role="alert"
+                    className="admin-surface-card flex flex-wrap items-center justify-between gap-3 p-4 text-sm"
+                    style={{
+                        borderColor: 'var(--store-negative)',
+                        background: 'var(--store-negative-soft)',
+                        color: 'var(--store-negative)',
+                    }}
+                >
+                    <span className="flex items-center gap-2">
+                        <AlertTriangle size={16} aria-hidden />
+                        {errorMessage}
+                    </span>
+                    <button type="button" onClick={() => void fetchAllData()} className="admin-btn-secondary">
+                        <RefreshCw size={14} aria-hidden />
+                        Retry
+                    </button>
                 </div>
-                <div className="flex items-center gap-3 px-3 py-2 bg-white rounded-xl shadow-sm border border-slate-100">
-                    <Calendar size={16} className="text-slate-500" />
-                    <input
-                        type="month"
-                        value={selectedMonth}
-                        onChange={(e) => setSelectedMonth(e.target.value)}
-                        className="bg-transparent text-xs font-medium text-slate-700 outline-none cursor-pointer"
-                    />
+            )}
+
+            {/* KPI Strip */}
+            <section className="admin-kpi-grid" aria-label="Monthly graph summary">
+                <div className="admin-kpi-card">
+                    <div className="admin-kpi-label"><span>Total team hours</span><Clock size={15} aria-hidden /></div>
+                    <div className="admin-kpi-value">{loading ? '—' : `${totalHoursAll}h`}</div>
+                    <div className="admin-kpi-meta">{monthLabel}</div>
                 </div>
-            </header>
+                <div className="admin-kpi-card">
+                    <div className="admin-kpi-label"><span>Active employees</span><BarChart3 size={15} aria-hidden /></div>
+                    <div className="admin-kpi-value">{loading ? '—' : employees.length}</div>
+                    <div className="admin-kpi-meta">Included in charts</div>
+                </div>
+                <div className="admin-kpi-card">
+                    <div className="admin-kpi-label"><span>Present days</span><TrendingUp size={15} aria-hidden /></div>
+                    <div className="admin-kpi-value" style={{ color: 'var(--store-positive)' }}>{loading ? '—' : totalPresentSlice}</div>
+                    <div className="admin-kpi-meta">Completed & active shifts</div>
+                </div>
+                <div className="admin-kpi-card">
+                    <div className="admin-kpi-label"><span>Late check-ins</span><AlertTriangle size={15} aria-hidden /></div>
+                    <div className="admin-kpi-value" style={{ color: totalLateAll > 0 ? 'var(--store-warning)' : 'var(--store-ink)' }}>
+                        {loading ? '—' : totalLateAll}
+                    </div>
+                    <div className="admin-kpi-meta">vs IST shift schedule</div>
+                </div>
+            </section>
 
             {loading ? (
-                <div className="py-32 flex flex-col items-center justify-center gap-4 ">
-                    <Loader2 className="animate-spin text-slate-900" size={32} />
-                    <p className="text-sm font-medium tracking-normal">Loading attendance reports</p>
+                <div className="space-y-4" aria-busy="true" aria-label="Loading attendance graphs">
+                    <div className="h-64 animate-pulse rounded-xl" style={{ background: 'var(--store-raised)' }} />
+                    <div className="h-64 animate-pulse rounded-xl" style={{ background: 'var(--store-raised)' }} />
                 </div>
             ) : (
-                <div className="space-y-6">
-
-                    {/* 1. Monthly Totals — Simple horizontal bar, one per employee */}
-                    <GraphCard icon={<BarChart3 size={18} />} title="Total Hours — This Month" subtitle="Compare hours worked by employee">
-                        <ResponsiveContainer width="100%" height={Math.max(200, employees.length * 40)}>
+                <div className="space-y-5">
+                    <GraphCard icon={<BarChart3 size={16} aria-hidden />} title="Total hours by employee" subtitle={`Completed & active hours across ${monthLabel}`}>
+                        <ResponsiveContainer width="100%" height={Math.max(220, employees.length * 38)}>
                             <BarChart data={monthlyTotals} layout="vertical" barCategoryGap={6}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" horizontal={false} />
-                                <XAxis type="number" tick={{ fontSize: 12, fill: '#94a3b8' }} tickFormatter={v => `${v}h`} />
-                                <YAxis type="category" dataKey="name" tick={{ fontSize: 12, fill: '#1e293b' }} width={140} />
-                                <Tooltip
-                                    formatter={(value: any) => [`${Number(value).toFixed(1)}h`, 'Total Hours']}
-                                    contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }}
-                                />
+                                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                                <XAxis type="number" tickFormatter={(v: number) => `${v}h`} />
+                                <YAxis type="category" dataKey="name" width={120} />
+                                <Tooltip formatter={(value) => [`${Number(value ?? 0).toFixed(1)}h`, 'Total hours']} />
                                 <Bar dataKey="hours" radius={[0, 6, 6, 0]}>
-                                    {monthlyTotals.map((_, idx) => (
-                                        <Cell key={idx} fill="var(--store-accent)" />
+                                    {monthlyTotals.map((entry) => (
+                                        <Cell key={entry.name} fill="var(--store-accent)" />
                                     ))}
                                 </Bar>
                             </BarChart>
                         </ResponsiveContainer>
                     </GraphCard>
 
-                    {/* 2. Daily Trend — Line chart, one line per employee */}
-                    <GraphCard icon={<TrendingUp size={18} />} title="Daily Hours Trend" subtitle="Hours per day — follow each employee&apos;s line across the month">
-                        <ResponsiveContainer width="100%" height={320}>
+                    <GraphCard icon={<TrendingUp size={16} aria-hidden />} title="Daily hours trend" subtitle="Hours worked per day for each employee">
+                        <ResponsiveContainer width="100%" height={300}>
                             <LineChart data={dailyTrend}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                                <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#94a3b8' }} interval={3} />
-                                <YAxis tick={{ fontSize: 12, fill: '#94a3b8' }} tickFormatter={v => `${v}h`} />
-                                <Tooltip
-                                    contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }}
-                                />
-                                <Legend
-                                    wrapperStyle={{ fontSize: 12 }}
-                                    formatter={(value: string) => employees.find(e => e.id === value)?.full_name || value}
-                                />
-                                {empKeys.map((key, idx) => (
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="day" interval={3} />
+                                <YAxis tickFormatter={(v: number) => `${v}h`} />
+                                <Tooltip />
+                                <Legend formatter={(value: string) => employees.find((e) => e.id === value)?.full_name ?? value} />
+                                {employees.map((emp, idx) => (
                                     <Line
-                                        key={key}
+                                        key={emp.id}
                                         type="monotone"
-                                        dataKey={key}
-                                        name={employees.find(e => e.id === key)?.full_name}
-                                        stroke={COLORS[idx % COLORS.length]}
+                                        dataKey={emp.id}
+                                        name={emp.full_name ?? emp.id}
+                                        stroke={CHART_COLORS[idx % CHART_COLORS.length]}
                                         strokeWidth={2}
                                         dot={false}
                                         activeDot={{ r: 4 }}
@@ -279,72 +415,36 @@ export default function AttendanceGraphs() {
                         </ResponsiveContainer>
                     </GraphCard>
 
-                    {/* 3. Punctuality per Employee */}
-                    <GraphCard icon={<Clock size={18} />} title="Punctuality per Employee" subtitle="How many days each person was Early / On Time / Late">
-                        <ResponsiveContainer width="100%" height={Math.max(200, employees.length * 36)}>
-                            <BarChart data={punctuality} layout="vertical" barCategoryGap={6}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" horizontal={false} />
-                                <XAxis type="number" tick={{ fontSize: 12, fill: '#94a3b8' }} />
-                                <YAxis type="category" dataKey="name" tick={{ fontSize: 12, fill: '#1e293b' }} width={140} />
-                                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }} />
-                                <Legend wrapperStyle={{ fontSize: 12 }} />
-                                <Bar dataKey="Early" fill="var(--store-positive)" radius={[0, 0, 0, 0]} />
-                                <Bar dataKey="On Time" fill="var(--store-accent)" />
-                                <Bar dataKey="Late" fill="var(--store-warning)" radius={[0, 4, 4, 0]} />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </GraphCard>
-
-                    {/* 4. Weekly Trend + Donut */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <GraphCard icon={<TrendingUp size={18} />} title="Weekly Trend" subtitle="Total hours per week, per employee">
-                            <ResponsiveContainer width="100%" height={280}>
-                                <LineChart data={weeklyTrend}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                                    <XAxis dataKey="week" tick={{ fontSize: 12, fill: '#94a3b8' }} />
-                                    <YAxis tick={{ fontSize: 12, fill: '#94a3b8' }} tickFormatter={v => `${v}h`} />
-                                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }} />
-                                    <Legend
-                                        wrapperStyle={{ fontSize: 12 }}
-                                        formatter={(value: string) => employees.find(e => e.id === value)?.full_name || value}
-                                    />
-                                    {empKeys.map((key, idx) => (
-                                        <Line
-                                            key={key}
-                                            type="monotone"
-                                            dataKey={key}
-                                            name={employees.find(e => e.id === key)?.full_name}
-                                            stroke={COLORS[idx % COLORS.length]}
-                                            strokeWidth={2}
-                                            dot={{ r: 3 }}
-                                            activeDot={{ r: 5 }}
-                                        />
-                                    ))}
-                                </LineChart>
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                        <GraphCard icon={<Clock size={16} aria-hidden />} title="Punctuality breakdown" subtitle="Early (≥5m), on time, and late days per employee">
+                            <ResponsiveContainer width="100%" height={Math.max(240, employees.length * 36)}>
+                                <BarChart data={punctuality} layout="vertical" barCategoryGap={6}>
+                                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                                    <XAxis type="number" />
+                                    <YAxis type="category" dataKey="name" width={110} />
+                                    <Tooltip />
+                                    <Legend />
+                                    <Bar dataKey="Early" fill="var(--store-positive)" />
+                                    <Bar dataKey="On time" fill="var(--store-accent)" />
+                                    <Bar dataKey="Late" fill="var(--store-warning)" radius={[0, 4, 4, 0]} />
+                                </BarChart>
                             </ResponsiveContainer>
                         </GraphCard>
 
-                        <GraphCard icon={<PieChart size={18} />} title="Attendance Breakdown" subtitle="Present vs Absent vs Off (all employees combined)">
+                        <GraphCard icon={<PieChart size={16} aria-hidden />} title="Attendance mix" subtitle="Present, absent, leave, and off days combined">
                             <ResponsiveContainer width="100%" height={280}>
                                 <RePieChart>
-                                    <Pie
-                                        data={donut}
-                                        cx="50%" cy="50%"
-                                        innerRadius={65} outerRadius={105}
-                                        paddingAngle={4}
-                                        dataKey="value"
-                                    >
-                                        {donut.map((entry, idx) => (
-                                            <Cell key={idx} fill={entry.color} />
+                                    <Pie data={donut} cx="50%" cy="50%" innerRadius={60} outerRadius={96} paddingAngle={3} dataKey="value">
+                                        {donut.map((entry) => (
+                                            <Cell key={entry.name} fill={entry.color} />
                                         ))}
                                     </Pie>
-                                    <Tooltip formatter={(value, name) => [value ?? 0, name]} contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }} />
+                                    <Tooltip />
                                     <Legend
-                                        wrapperStyle={{ fontSize: 12 }}
                                         formatter={(value: string) => {
-                                            const entry = donut.find(d => d.name === value);
-                                            const total = donut.reduce((s: number, d: any) => s + d.value, 0);
-                                            const pct = entry ? ((entry.value / total) * 100).toFixed(1) : '0';
+                                            const total = donut.reduce((sum, d) => sum + d.value, 0);
+                                            const entry = donut.find((d) => d.name === value);
+                                            const pct = entry && total > 0 ? ((entry.value / total) * 100).toFixed(1) : '0';
                                             return `${value} (${pct}%)`;
                                         }}
                                     />
@@ -353,27 +453,50 @@ export default function AttendanceGraphs() {
                         </GraphCard>
                     </div>
 
-                    {/* 5. Hours Heatmap */}
-                    <GraphCard icon={<Grid3x3 size={18} />} title="Hours Heatmap" subtitle="Rows = employees, Columns = days — darker cell = more hours worked">
-                        <div className="admin-hours-heatmap overflow-x-auto p-2">
-                            <div className="inline-grid gap-1" style={{
-                                gridTemplateColumns: `130px repeat(${dailyTrend.length}, 36px)`,
-                            }}>
-                                <div className="text-xs font-medium text-slate-500 tracking-normal pb-1 flex items-end" />
-                                {dailyTrend.map((d, ci) => (
-                                    <div key={ci} className="text-xs font-medium text-slate-500 tracking-normal text-center pb-1">
-                                        {d.day}
+                    <GraphCard icon={<TrendingUp size={16} aria-hidden />} title="Weekly hours trend" subtitle="Total hours per week for each employee">
+                        <ResponsiveContainer width="100%" height={260}>
+                            <LineChart data={weeklyTrend}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="week" />
+                                <YAxis tickFormatter={(v: number) => `${v}h`} />
+                                <Tooltip />
+                                <Legend formatter={(value: string) => employees.find((e) => e.id === value)?.full_name ?? value} />
+                                {employees.map((emp, idx) => (
+                                    <Line
+                                        key={emp.id}
+                                        type="monotone"
+                                        dataKey={emp.id}
+                                        name={emp.full_name ?? emp.id}
+                                        stroke={CHART_COLORS[idx % CHART_COLORS.length]}
+                                        strokeWidth={2}
+                                        dot={{ r: 3 }}
+                                    />
+                                ))}
+                            </LineChart>
+                        </ResponsiveContainer>
+                    </GraphCard>
+
+                    <GraphCard icon={<Grid3x3 size={16} aria-hidden />} title="Hours heatmap" subtitle="Darker cells indicate more hours worked that day">
+                        <div className="admin-hours-heatmap overflow-x-auto pb-2">
+                            <div
+                                className="inline-grid gap-1"
+                                style={{ gridTemplateColumns: `128px repeat(${daysInMonth}, 34px)` }}
+                            >
+                                <div />
+                                {Array.from({ length: daysInMonth }, (_, i) => (
+                                    <div key={i} className="pb-1 text-center text-[11px]" style={{ color: 'var(--store-muted)' }}>
+                                        {i + 1}
                                     </div>
                                 ))}
                                 {heatmap.map((row) => (
                                     <Fragment key={row.id}>
-                                        <div className="text-sm font-medium text-slate-600 truncate pr-2 flex items-center">
+                                        <div className="flex items-center truncate pr-2 text-xs font-medium" style={{ color: 'var(--store-secondary)' }}>
                                             {row.name}
                                         </div>
-                                        {row.cells.map((cell: any, ci: number) => (
+                                        {row.cells.map((cell) => (
                                             <div
-                                                key={ci}
-                                                className={`aspect-square rounded flex items-center justify-center text-xs font-medium ${heatIntensity(cell.hours)}`}
+                                                key={cell.day}
+                                                className={`flex aspect-square items-center justify-center rounded text-[10px] font-medium ${heatIntensityClass(cell.hours)}`}
                                                 title={`${row.name} — Day ${cell.day}: ${cell.hours.toFixed(1)}h`}
                                             >
                                                 {cell.hours > 0 ? cell.hours.toFixed(1) : ''}
@@ -382,39 +505,37 @@ export default function AttendanceGraphs() {
                                     </Fragment>
                                 ))}
                             </div>
-                            <div className="flex items-center gap-2 mt-3 text-xs font-medium text-slate-500 tracking-normal">
-                                <span>0h</span>
-                                <div className="w-4 h-4 rounded bg-slate-100" />
-                                <div className="w-4 h-4 rounded bg-indigo-200" />
-                                <div className="w-4 h-4 rounded bg-indigo-400" />
-                                <div className="w-4 h-4 rounded bg-indigo-600" />
-                                <div className="w-4 h-4 rounded bg-indigo-800" />
-                                <span>{maxHours.toFixed(1)}h</span>
-                            </div>
                         </div>
                     </GraphCard>
-
                 </div>
             )}
         </div>
     );
 }
 
-function GraphCard({ icon, title, subtitle, children }: { icon: React.ReactNode; title: string; subtitle: string; children: React.ReactNode }) {
+function GraphCard({
+    icon,
+    title,
+    subtitle,
+    children,
+}: {
+    icon: React.ReactNode;
+    title: string;
+    subtitle: string;
+    children: React.ReactNode;
+}) {
     return (
-        <div className="bg-white border border-slate-100 rounded-xl shadow-sm overflow-hidden">
-            <div className="flex items-center gap-3 p-6 pb-4 border-b border-slate-100 bg-slate-50/50">
-                <div className="p-2.5 bg-slate-900 text-white rounded-xl shadow-sm">
-                    {icon}
-                </div>
-                <div>
-                    <h3 className="text-sm font-medium tracking-normal text-slate-800">{title}</h3>
-                    <p className="text-xs font-medium text-slate-500 tracking-normal mt-0.5">{subtitle}</p>
+        <section className="admin-surface-card">
+            <div className="admin-surface-head">
+                <div className="flex items-center gap-3">
+                    <span className="admin-staff-avatar" aria-hidden>{icon}</span>
+                    <div>
+                        <h2 className="admin-section-title">{title}</h2>
+                        <p className="mt-0.5 text-xs" style={{ color: 'var(--store-muted)' }}>{subtitle}</p>
+                    </div>
                 </div>
             </div>
-            <div className="p-4">
-                {children}
-            </div>
-        </div>
+            <div className="p-4">{children}</div>
+        </section>
     );
 }

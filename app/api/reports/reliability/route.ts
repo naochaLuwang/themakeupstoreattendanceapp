@@ -53,7 +53,7 @@ export async function GET() {
       swap_requests!swap_requests_requestor_id_fkey (
         status
       )
-    `) as { data: EmployeeProfile[] | null; error: any };
+    `) as { data: EmployeeProfile[] | null; error: { message: string } | null };
 
     if (error) {
         return NextResponse.json({ error: error.message }, { status: 500 });

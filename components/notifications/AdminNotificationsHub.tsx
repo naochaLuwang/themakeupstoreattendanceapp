@@ -40,6 +40,7 @@ import type {
 } from '@/lib/notifications/types';
 import { defaultPreferences, defaultReminderTiming } from '@/lib/notifications/types';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
+import BiometricLockSettingsCard from '@/components/native/BiometricLockSettingsCard';
 import NotificationPanel from '@/components/store-ops/notifications/NotificationPanel';
 import './notifications.css';
 
@@ -832,6 +833,8 @@ export default function AdminNotificationsHub({
                             />
                         </div>
                     </details>
+
+                    <BiometricLockSettingsCard userId={userId} displayName="Administrator" />
                 </>
             )}
         </div>

@@ -14,8 +14,8 @@ const config: CapacitorConfig = {
     appId: app.appId,
     appName: app.appName,
     webDir: 'mobile/www',
-    backgroundColor: '#ffffff',
-    loggingBehavior: 'debug',
+    backgroundColor: '#f8f8f7',
+    loggingBehavior: 'production',
     server: {
         url: endpoint.origin,
         cleartext: false,
@@ -24,11 +24,11 @@ const config: CapacitorConfig = {
     android: {
         allowMixedContent: false,
         appendUserAgent: ' MakeupStoreHRM/Android',
-        backgroundColor: '#ffffff',
+        backgroundColor: '#f8f8f7',
     },
     ios: {
         contentInset: 'automatic',
-        backgroundColor: '#ffffff',
+        backgroundColor: '#f8f8f7',
         allowsLinkPreview: false,
         handleApplicationNotifications: true,
     },

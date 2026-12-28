@@ -889,11 +889,6 @@
     "ast_hash": "84f96f5d34b15b0d8c0861aec9dcbfbb",
     "semantic_hash": ""
   },
-  "/Users/somojitarambam/Desktop/attendance-app/app/(dashboard)/admin/employees/EmployeeRoleEditor.tsx": {
-    "mtime": 1795848144.6962638,
-    "ast_hash": "03e5379d962bd1c6a18171f1ba40c872",
-    "semantic_hash": ""
-  },
   "/Users/somojitarambam/Desktop/attendance-app/ios/App/App/AppDelegate.swift": {
     "mtime": 1795879380.061897,
     "ast_hash": "33862b86ed3f6eef535b6294fba4cb13",
@@ -957,6 +952,21 @@
   "/Users/somojitarambam/Desktop/attendance-app/components/native/NativeShellEnhancements.tsx": {
     "mtime": 1798432536.318962,
     "ast_hash": "29016d8aa22d563421493fdc613acafb",
+    "semantic_hash": ""
+  },
+  "/Users/somojitarambam/Desktop/attendance-app/components/native/BiometricLockGate.tsx": {
+    "mtime": 1798435077.9735184,
+    "ast_hash": "eee0f7e86ffd604d845d69ee77b95d21",
+    "semantic_hash": ""
+  },
+  "/Users/somojitarambam/Desktop/attendance-app/components/native/BiometricLockSettingsCard.tsx": {
+    "mtime": 1798435077.9903896,
+    "ast_hash": "fdcad350fedb56233cccc109139adacd",
+    "semantic_hash": ""
+  },
+  "/Users/somojitarambam/Desktop/attendance-app/app/global-error.tsx": {
+    "mtime": 1798435303.5811214,
+    "ast_hash": "6e8f17146960c409b3dcebdef4168903",
     "semantic_hash": ""
   }
 }

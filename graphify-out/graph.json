@@ -4,6 +4,24 @@
   "graph": {},
   "nodes": [
     {
+      "label": "global-error.tsx",
+      "file_type": "code",
+      "source_file": "app/global-error.tsx",
+      "source_location": "L1",
+      "id": "app_global_error_tsx",
+      "community": 27,
+      "norm_label": "global-error.tsx"
+    },
+    {
+      "label": "GlobalError()",
+      "file_type": "code",
+      "source_file": "app/global-error.tsx",
+      "source_location": "L5",
+      "id": "app_global_error_globalerror",
+      "community": 27,
+      "norm_label": "globalerror()"
+    },
+    {
       "label": "layout.tsx",
       "file_type": "code",
       "source_file": "app/(public-information)/layout.tsx",
@@ -144,7 +162,7 @@
       "source_file": "app/actions/store-ops/damage-reports.ts",
       "source_location": "L1",
       "id": "app_actions_store_ops_damage_reports_ts",
-      "community": 47,
+      "community": 23,
       "norm_label": "damage-reports.ts"
     },
     {
@@ -153,7 +171,7 @@
       "source_file": "app/actions/store-ops/damage-reports.ts",
       "source_location": "L6",
       "id": "store_ops_damage_reports_report",
-      "community": 47,
+      "community": 23,
       "norm_label": "report"
     },
     {
@@ -162,7 +180,7 @@
       "source_file": "app/actions/store-ops/damage-reports.ts",
       "source_location": "L8",
       "id": "store_ops_damage_reports_savereport",
-      "community": 47,
+      "community": 23,
       "norm_label": "savereport()"
     },
     {
@@ -171,7 +189,7 @@
       "source_file": "app/actions/store-ops/damage-reports.ts",
       "source_location": "L22",
       "id": "store_ops_damage_reports_createdamagereport",
-      "community": 47,
+      "community": 23,
       "norm_label": "createdamagereport()"
     },
     {
@@ -180,7 +198,7 @@
       "source_file": "app/actions/store-ops/damage-reports.ts",
       "source_location": "L23",
       "id": "store_ops_damage_reports_updatedamagereport",
-      "community": 47,
+      "community": 23,
       "norm_label": "updatedamagereport()"
     },
     {
@@ -189,7 +207,7 @@
       "source_file": "app/actions/store-ops/damage-reports.ts",
       "source_location": "L25",
       "id": "store_ops_damage_reports_review",
-      "community": 47,
+      "community": 23,
       "norm_label": "review()"
     },
     {
@@ -198,7 +216,7 @@
       "source_file": "app/actions/store-ops/damage-reports.ts",
       "source_location": "L36",
       "id": "store_ops_damage_reports_approvedamagereport",
-      "community": 47,
+      "community": 23,
       "norm_label": "approvedamagereport()"
     },
     {
@@ -207,7 +225,7 @@
       "source_file": "app/actions/store-ops/damage-reports.ts",
       "source_location": "L37",
       "id": "store_ops_damage_reports_rejectdamagereport",
-      "community": 47,
+      "community": 23,
       "norm_label": "rejectdamagereport()"
     },
     {
@@ -216,7 +234,7 @@
       "source_file": "app/actions/store-ops/damage-reports.ts",
       "source_location": "L38",
       "id": "store_ops_damage_reports_archivedamagereport",
-      "community": 47,
+      "community": 23,
       "norm_label": "archivedamagereport()"
     },
     {
@@ -225,7 +243,7 @@
       "source_file": "app/actions/store-ops/damage-reports.ts",
       "source_location": "L39",
       "id": "store_ops_damage_reports_uploaddamageimage",
-      "community": 47,
+      "community": 23,
       "norm_label": "uploaddamageimage()"
     },
     {
@@ -234,7 +252,7 @@
       "source_file": "app/actions/store-ops/damage-reports.ts",
       "source_location": "L41",
       "id": "store_ops_damage_reports_deletedamagereport",
-      "community": 54,
+      "community": 23,
       "norm_label": "deletedamagereport()"
     },
     {
@@ -243,7 +261,7 @@
       "source_file": "app/actions/store-ops/damage-reports.ts",
       "source_location": "L52",
       "id": "store_ops_damage_reports_adddamagecomment",
-      "community": 47,
+      "community": 23,
       "norm_label": "adddamagecomment()"
     },
     {
@@ -252,7 +270,7 @@
       "source_file": "app/actions/store-ops/damage-reports.ts",
       "source_location": "L61",
       "id": "store_ops_damage_reports_deletedamageimage",
-      "community": 54,
+      "community": 23,
       "norm_label": "deletedamageimage()"
     },
     {
@@ -261,7 +279,7 @@
       "source_file": "app/actions/store-ops/damage-reports.ts",
       "source_location": "L71",
       "id": "store_ops_damage_reports_getdamagereturnlist",
-      "community": 47,
+      "community": 23,
       "norm_label": "getdamagereturnlist()"
     },
     {
@@ -270,7 +288,7 @@
       "source_file": "app/actions/store-ops/daily-checklist.ts",
       "source_location": "L1",
       "id": "app_actions_store_ops_daily_checklist_ts",
-      "community": 0,
+      "community": 23,
       "norm_label": "daily-checklist.ts"
     },
     {
@@ -279,7 +297,7 @@
       "source_file": "app/actions/store-ops/daily-checklist.ts",
       "source_location": "L9",
       "id": "store_ops_daily_checklist_templateschema",
-      "community": 0,
+      "community": 23,
       "norm_label": "templateschema"
     },
     {
@@ -288,7 +306,7 @@
       "source_file": "app/actions/store-ops/daily-checklist.ts",
       "source_location": "L10",
       "id": "store_ops_daily_checklist_savetemplate",
-      "community": 0,
+      "community": 23,
       "norm_label": "savetemplate()"
     },
     {
@@ -297,7 +315,7 @@
       "source_file": "app/actions/store-ops/daily-checklist.ts",
       "source_location": "L19",
       "id": "store_ops_daily_checklist_createtemplate",
-      "community": 0,
+      "community": 23,
       "norm_label": "createtemplate()"
     },
     {
@@ -306,7 +324,7 @@
       "source_file": "app/actions/store-ops/daily-checklist.ts",
       "source_location": "L20",
       "id": "store_ops_daily_checklist_updatetemplate",
-      "community": 0,
+      "community": 23,
       "norm_label": "updatetemplate()"
     },
     {
@@ -315,7 +333,7 @@
       "source_file": "app/actions/store-ops/daily-checklist.ts",
       "source_location": "L34",
       "id": "store_ops_daily_checklist_deletetemplate",
-      "community": 54,
+      "community": 23,
       "norm_label": "deletetemplate()"
     },
     {
@@ -324,7 +342,7 @@
       "source_file": "app/actions/store-ops/daily-checklist.ts",
       "source_location": "L41",
       "id": "store_ops_daily_checklist_startdailychecklist",
-      "community": 0,
+      "community": 23,
       "norm_label": "startdailychecklist()"
     },
     {
@@ -333,7 +351,7 @@
       "source_file": "app/actions/store-ops/daily-checklist.ts",
       "source_location": "L49",
       "id": "store_ops_daily_checklist_completechecklistitem",
-      "community": 0,
+      "community": 23,
       "norm_label": "completechecklistitem()"
     },
     {
@@ -342,7 +360,7 @@
       "source_file": "app/actions/store-ops/daily-checklist.ts",
       "source_location": "L57",
       "id": "store_ops_daily_checklist_uploadchecklistphoto",
-      "community": 0,
+      "community": 23,
       "norm_label": "uploadchecklistphoto()"
     },
     {
@@ -351,7 +369,7 @@
       "source_file": "app/actions/store-ops/daily-checklist.ts",
       "source_location": "L58",
       "id": "store_ops_daily_checklist_completedailychecklist",
-      "community": 0,
+      "community": 23,
       "norm_label": "completedailychecklist()"
     },
     {
@@ -360,7 +378,7 @@
       "source_file": "app/actions/store-ops/daily-checklist.ts",
       "source_location": "L64",
       "id": "store_ops_daily_checklist_gettodaychecklist",
-      "community": 0,
+      "community": 23,
       "norm_label": "gettodaychecklist()"
     },
     {
@@ -369,7 +387,7 @@
       "source_file": "app/actions/store-ops/daily-checklist.ts",
       "source_location": "L71",
       "id": "store_ops_daily_checklist_gettemplates",
-      "community": 0,
+      "community": 23,
       "norm_label": "gettemplates()"
     },
     {
@@ -378,7 +396,7 @@
       "source_file": "app/actions/store-ops/daily-checklist.ts",
       "source_location": "L75",
       "id": "store_ops_daily_checklist_gettemplatewithitems",
-      "community": 0,
+      "community": 23,
       "norm_label": "gettemplatewithitems()"
     },
     {
@@ -387,7 +405,7 @@
       "source_file": "app/actions/store-ops/daily-checklist.ts",
       "source_location": "L81",
       "id": "store_ops_daily_checklist_getchecklisthistory",
-      "community": 0,
+      "community": 23,
       "norm_label": "getchecklisthistory()"
     },
     {
@@ -396,7 +414,7 @@
       "source_file": "app/actions/store-ops/incidents.ts",
       "source_location": "L1",
       "id": "app_actions_store_ops_incidents_ts",
-      "community": 31,
+      "community": 23,
       "norm_label": "incidents.ts"
     },
     {
@@ -405,7 +423,7 @@
       "source_file": "app/actions/store-ops/incidents.ts",
       "source_location": "L10",
       "id": "store_ops_incidents_uploadincidentvoice",
-      "community": 54,
+      "community": 23,
       "norm_label": "uploadincidentvoice()"
     },
     {
@@ -414,7 +432,7 @@
       "source_file": "app/actions/store-ops/incidents.ts",
       "source_location": "L27",
       "id": "store_ops_incidents_saveincident",
-      "community": 54,
+      "community": 23,
       "norm_label": "saveincident()"
     },
     {
@@ -423,7 +441,7 @@
       "source_file": "app/actions/store-ops/incidents.ts",
       "source_location": "L37",
       "id": "store_ops_incidents_createincident",
-      "community": 49,
+      "community": 23,
       "norm_label": "createincident()"
     },
     {
@@ -432,7 +450,7 @@
       "source_file": "app/actions/store-ops/incidents.ts",
       "source_location": "L38",
       "id": "store_ops_incidents_updateincident",
-      "community": 49,
+      "community": 23,
       "norm_label": "updateincident()"
     },
     {
@@ -441,7 +459,7 @@
       "source_file": "app/actions/store-ops/incidents.ts",
       "source_location": "L40",
       "id": "store_ops_incidents_deleteincident",
-      "community": 31,
+      "community": 23,
       "norm_label": "deleteincident()"
     },
     {
@@ -477,7 +495,7 @@
       "source_file": "app/actions/store-ops/incidents.ts",
       "source_location": "L148",
       "id": "store_ops_incidents_uploadincidentimage",
-      "community": 49,
+      "community": 23,
       "norm_label": "uploadincidentimage()"
     },
     {
@@ -576,7 +594,7 @@
       "source_file": "app/actions/store-ops/restocking.ts",
       "source_location": "L25",
       "id": "store_ops_restocking_deleterestockrequest",
-      "community": 14,
+      "community": 23,
       "norm_label": "deleterestockrequest()"
     },
     {
@@ -630,7 +648,7 @@
       "source_file": "app/actions/store-ops/notifications.ts",
       "source_location": "L20",
       "id": "store_ops_notifications_getnotifications",
-      "community": 54,
+      "community": 23,
       "norm_label": "getnotifications()"
     },
     {
@@ -639,7 +657,7 @@
       "source_file": "app/actions/store-ops/notifications.ts",
       "source_location": "L32",
       "id": "store_ops_notifications_markasread",
-      "community": 54,
+      "community": 42,
       "norm_label": "markasread()"
     },
     {
@@ -648,7 +666,7 @@
       "source_file": "app/actions/store-ops/notifications.ts",
       "source_location": "L43",
       "id": "store_ops_notifications_markallasread",
-      "community": 54,
+      "community": 42,
       "norm_label": "markallasread()"
     },
     {
@@ -666,7 +684,7 @@
       "source_file": "app/actions/store-ops/notifications.ts",
       "source_location": "L66",
       "id": "store_ops_notifications_getoperationsnotificationpreference",
-      "community": 42,
+      "community": 23,
       "norm_label": "getoperationsnotificationpreference()"
     },
     {
@@ -693,7 +711,7 @@
       "source_file": "app/actions/store-ops/notifications.ts",
       "source_location": "L204",
       "id": "store_ops_notifications_getoperationsqueuestatus",
-      "community": 54,
+      "community": 23,
       "norm_label": "getoperationsqueuestatus()"
     },
     {
@@ -711,7 +729,7 @@
       "source_file": "app/actions/store-ops/settings.ts",
       "source_location": "L1",
       "id": "app_actions_store_ops_settings_ts",
-      "community": 3,
+      "community": 23,
       "norm_label": "settings.ts"
     },
     {
@@ -720,7 +738,7 @@
       "source_file": "app/actions/store-ops/settings.ts",
       "source_location": "L6",
       "id": "store_ops_settings_saveoperationssettings",
-      "community": 3,
+      "community": 23,
       "norm_label": "saveoperationssettings()"
     },
     {
@@ -729,7 +747,7 @@
       "source_file": "app/actions/store-ops/testers.ts",
       "source_location": "L1",
       "id": "app_actions_store_ops_testers_ts",
-      "community": 31,
+      "community": 12,
       "norm_label": "testers.ts"
     },
     {
@@ -738,7 +756,7 @@
       "source_file": "app/actions/store-ops/testers.ts",
       "source_location": "L7",
       "id": "store_ops_testers_createtester",
-      "community": 9,
+      "community": 4,
       "norm_label": "createtester()"
     },
     {
@@ -747,7 +765,7 @@
       "source_file": "app/actions/store-ops/testers.ts",
       "source_location": "L57",
       "id": "store_ops_testers_updatetester",
-      "community": 9,
+      "community": 4,
       "norm_label": "updatetester()"
     },
     {
@@ -756,7 +774,7 @@
       "source_file": "app/actions/store-ops/testers.ts",
       "source_location": "L109",
       "id": "store_ops_testers_deletetester",
-      "community": 31,
+      "community": 12,
       "norm_label": "deletetester()"
     },
     {
@@ -765,7 +783,7 @@
       "source_file": "app/actions/store-ops/testers.ts",
       "source_location": "L133",
       "id": "store_ops_testers_logtesteraction",
-      "community": 31,
+      "community": 12,
       "norm_label": "logtesteraction()"
     },
     {
@@ -774,7 +792,7 @@
       "source_file": "app/actions/store-ops/testers.ts",
       "source_location": "L153",
       "id": "store_ops_testers_markneedsreplacement",
-      "community": 31,
+      "community": 12,
       "norm_label": "markneedsreplacement()"
     },
     {
@@ -783,7 +801,7 @@
       "source_file": "app/actions/store-ops/testers.ts",
       "source_location": "L180",
       "id": "store_ops_testers_updatetestercondition",
-      "community": 31,
+      "community": 12,
       "norm_label": "updatetestercondition()"
     },
     {
@@ -792,7 +810,7 @@
       "source_file": "app/actions/store-ops/shelf-inspection.ts",
       "source_location": "L1",
       "id": "app_actions_store_ops_shelf_inspection_ts",
-      "community": 6,
+      "community": 23,
       "norm_label": "shelf-inspection.ts"
     },
     {
@@ -801,7 +819,7 @@
       "source_file": "app/actions/store-ops/shelf-inspection.ts",
       "source_location": "L9",
       "id": "store_ops_shelf_inspection_createstoresection",
-      "community": 6,
+      "community": 23,
       "norm_label": "createstoresection()"
     },
     {
@@ -810,7 +828,7 @@
       "source_file": "app/actions/store-ops/shelf-inspection.ts",
       "source_location": "L22",
       "id": "store_ops_shelf_inspection_getstoresections",
-      "community": 6,
+      "community": 23,
       "norm_label": "getstoresections()"
     },
     {
@@ -819,7 +837,7 @@
       "source_file": "app/actions/store-ops/shelf-inspection.ts",
       "source_location": "L31",
       "id": "store_ops_shelf_inspection_updatestoresection",
-      "community": 6,
+      "community": 23,
       "norm_label": "updatestoresection()"
     },
     {
@@ -828,7 +846,7 @@
       "source_file": "app/actions/store-ops/shelf-inspection.ts",
       "source_location": "L41",
       "id": "store_ops_shelf_inspection_deletestoresection",
-      "community": 6,
+      "community": 23,
       "norm_label": "deletestoresection()"
     },
     {
@@ -837,7 +855,7 @@
       "source_file": "app/actions/store-ops/shelf-inspection.ts",
       "source_location": "L51",
       "id": "store_ops_shelf_inspection_saveinspection",
-      "community": 6,
+      "community": 23,
       "norm_label": "saveinspection()"
     },
     {
@@ -846,7 +864,7 @@
       "source_file": "app/actions/store-ops/shelf-inspection.ts",
       "source_location": "L66",
       "id": "store_ops_shelf_inspection_createshelfinspection",
-      "community": 6,
+      "community": 23,
       "norm_label": "createshelfinspection()"
     },
     {
@@ -855,7 +873,7 @@
       "source_file": "app/actions/store-ops/shelf-inspection.ts",
       "source_location": "L67",
       "id": "store_ops_shelf_inspection_updateshelfinspection",
-      "community": 6,
+      "community": 23,
       "norm_label": "updateshelfinspection()"
     },
     {
@@ -864,7 +882,7 @@
       "source_file": "app/actions/store-ops/shelf-inspection.ts",
       "source_location": "L69",
       "id": "store_ops_shelf_inspection_deleteshelfinspection",
-      "community": 54,
+      "community": 23,
       "norm_label": "deleteshelfinspection()"
     },
     {
@@ -873,7 +891,7 @@
       "source_file": "app/actions/store-ops/shelf-inspection.ts",
       "source_location": "L82",
       "id": "store_ops_shelf_inspection_approveshelfinspection",
-      "community": 6,
+      "community": 23,
       "norm_label": "approveshelfinspection()"
     },
     {
@@ -882,7 +900,7 @@
       "source_file": "app/actions/store-ops/shelf-inspection.ts",
       "source_location": "L92",
       "id": "store_ops_shelf_inspection_addinspectioncomment",
-      "community": 6,
+      "community": 23,
       "norm_label": "addinspectioncomment()"
     },
     {
@@ -891,7 +909,7 @@
       "source_file": "app/actions/store-ops/shelf-inspection.ts",
       "source_location": "L103",
       "id": "store_ops_shelf_inspection_uploadinspectionimage",
-      "community": 5,
+      "community": 23,
       "norm_label": "uploadinspectionimage()"
     },
     {
@@ -900,7 +918,7 @@
       "source_file": "app/actions/store-ops/shelf-inspection.ts",
       "source_location": "L105",
       "id": "store_ops_shelf_inspection_getshelfinspectionpage",
-      "community": 6,
+      "community": 23,
       "norm_label": "getshelfinspectionpage()"
     },
     {
@@ -927,7 +945,7 @@
       "source_file": "app/actions/store-ops/tasks.ts",
       "source_location": "L58",
       "id": "store_ops_tasks_updatetask",
-      "community": 4,
+      "community": 20,
       "norm_label": "updatetask()"
     },
     {
@@ -1008,7 +1026,7 @@
       "source_file": "app/actions/store-ops/tasks.ts",
       "source_location": "L298",
       "id": "store_ops_tasks_getemployees",
-      "community": 4,
+      "community": 20,
       "norm_label": "getemployees()"
     },
     {
@@ -1026,7 +1044,7 @@
       "source_file": "app/actions/store-ops/media.ts",
       "source_location": "L1",
       "id": "app_actions_store_ops_media_ts",
-      "community": 54,
+      "community": 23,
       "norm_label": "media.ts"
     },
     {
@@ -1035,7 +1053,7 @@
       "source_file": "app/actions/store-ops/media.ts",
       "source_location": "L5",
       "id": "store_ops_media_removedraftimage",
-      "community": 54,
+      "community": 23,
       "norm_label": "removedraftimage()"
     },
     {
@@ -1062,7 +1080,7 @@
       "source_file": "app/actions/store-ops/audits.ts",
       "source_location": "L19",
       "id": "store_ops_audits_deleteaudittemplate",
-      "community": 40,
+      "community": 3,
       "norm_label": "deleteaudittemplate()"
     },
     {
@@ -1098,7 +1116,7 @@
       "source_file": "app/actions/store-ops/audits.ts",
       "source_location": "L81",
       "id": "store_ops_audits_uploadauditimage",
-      "community": 5,
+      "community": 23,
       "norm_label": "uploadauditimage()"
     },
     {
@@ -1116,7 +1134,7 @@
       "source_file": "app/api/store-ops/media/route.ts",
       "source_location": "L1",
       "id": "app_api_store_ops_media_route_ts",
-      "community": 31,
+      "community": 33,
       "norm_label": "route.ts"
     },
     {
@@ -1125,7 +1143,7 @@
       "source_file": "app/api/store-ops/media/route.ts",
       "source_location": "L5",
       "id": "media_route_get",
-      "community": 31,
+      "community": 33,
       "norm_label": "get()"
     },
     {
@@ -1413,7 +1431,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/audits/TemplatesSection.tsx",
       "source_location": "L1",
       "id": "app_dashboard_admin_store_operations_audits_templatessection_tsx",
-      "community": 40,
+      "community": 3,
       "norm_label": "templatessection.tsx"
     },
     {
@@ -1422,7 +1440,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/audits/TemplatesSection.tsx",
       "source_location": "L11",
       "id": "audits_templatessection_templatessectionprops",
-      "community": 40,
+      "community": 3,
       "norm_label": "templatessectionprops"
     },
     {
@@ -1431,7 +1449,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/audits/TemplatesSection.tsx",
       "source_location": "L18",
       "id": "audits_templatessection_templatessection",
-      "community": 40,
+      "community": 3,
       "norm_label": "templatessection()"
     },
     {
@@ -1530,7 +1548,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/audits/[id]/AuditDetailView.tsx",
       "source_location": "L1",
       "id": "app_dashboard_admin_store_operations_audits_id_auditdetailview_tsx",
-      "community": 40,
+      "community": 1,
       "norm_label": "auditdetailview.tsx"
     },
     {
@@ -1539,7 +1557,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/audits/[id]/AuditDetailView.tsx",
       "source_location": "L12",
       "id": "id_auditdetailview_auditdetailviewprops",
-      "community": 40,
+      "community": 1,
       "norm_label": "auditdetailviewprops"
     },
     {
@@ -1548,7 +1566,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/audits/[id]/AuditDetailView.tsx",
       "source_location": "L18",
       "id": "id_auditdetailview_auditdetailview",
-      "community": 40,
+      "community": 1,
       "norm_label": "auditdetailview()"
     },
     {
@@ -1557,7 +1575,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/audits/[id]/AuditDetailView.tsx",
       "source_location": "L137",
       "id": "id_auditdetailview_detailrow",
-      "community": 40,
+      "community": 1,
       "norm_label": "detailrow()"
     },
     {
@@ -1665,7 +1683,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/restocking/page.tsx",
       "source_location": "L1",
       "id": "app_dashboard_admin_store_operations_restocking_page_tsx",
-      "community": 41,
+      "community": 21,
       "norm_label": "page.tsx"
     },
     {
@@ -1674,7 +1692,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/restocking/page.tsx",
       "source_location": "L7",
       "id": "restocking_page_restockingpage",
-      "community": 41,
+      "community": 21,
       "norm_label": "restockingpage()"
     },
     {
@@ -1701,7 +1719,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/restocking/[id]/page.tsx",
       "source_location": "L1",
       "id": "app_dashboard_admin_store_operations_restocking_id_page_tsx",
-      "community": 41,
+      "community": 17,
       "norm_label": "page.tsx"
     },
     {
@@ -1710,7 +1728,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/restocking/[id]/page.tsx",
       "source_location": "L6",
       "id": "app_dashboard_admin_store_operations_restocking_id_page_tsx_id_page_restockdetailpage",
-      "community": 41,
+      "community": 17,
       "norm_label": "restockdetailpage()"
     },
     {
@@ -1737,7 +1755,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/damage-reports/page.tsx",
       "source_location": "L1",
       "id": "app_dashboard_admin_store_operations_damage_reports_page_tsx",
-      "community": 1,
+      "community": 4,
       "norm_label": "page.tsx"
     },
     {
@@ -1746,7 +1764,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/damage-reports/page.tsx",
       "source_location": "L8",
       "id": "damage_reports_page_damagereportspage",
-      "community": 1,
+      "community": 4,
       "norm_label": "damagereportspage()"
     },
     {
@@ -1773,7 +1791,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/damage-reports/[id]/page.tsx",
       "source_location": "L1",
       "id": "app_dashboard_admin_store_operations_damage_reports_id_page_tsx",
-      "community": 1,
+      "community": 31,
       "norm_label": "page.tsx"
     },
     {
@@ -1782,7 +1800,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/damage-reports/[id]/page.tsx",
       "source_location": "L6",
       "id": "id_page_damagereportdetailpage",
-      "community": 1,
+      "community": 31,
       "norm_label": "damagereportdetailpage()"
     },
     {
@@ -1818,7 +1836,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/incidents/page.tsx",
       "source_location": "L1",
       "id": "app_dashboard_admin_store_operations_incidents_page_tsx",
-      "community": 2,
+      "community": 49,
       "norm_label": "page.tsx"
     },
     {
@@ -1827,7 +1845,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/incidents/page.tsx",
       "source_location": "L7",
       "id": "incidents_page_incidentspage",
-      "community": 2,
+      "community": 49,
       "norm_label": "incidentspage()"
     },
     {
@@ -1854,7 +1872,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/incidents/[id]/page.tsx",
       "source_location": "L1",
       "id": "app_dashboard_admin_store_operations_incidents_id_page_tsx",
-      "community": 2,
+      "community": 17,
       "norm_label": "page.tsx"
     },
     {
@@ -1863,7 +1881,7 @@
       "source_file": "app/(dashboard)/admin/store-operations/incidents/[id]/page.tsx",
       "source_location": "L6",
       "id": "id_page_incidentdetailpage",
-      "community": 2,
+      "community": 17,
       "norm_label": "incidentdetailpage()"
     },
     {
@@ -2128,42 +2146,6 @@
       "norm_label": "employeespage()"
     },
     {
-      "label": "EmployeeRoleEditor.tsx",
-      "file_type": "code",
-      "source_file": "app/(dashboard)/admin/employees/EmployeeRoleEditor.tsx",
-      "source_location": "L1",
-      "id": "app_dashboard_admin_employees_employeeroleeditor_tsx",
-      "community": 46,
-      "norm_label": "employeeroleeditor.tsx"
-    },
-    {
-      "label": "Role",
-      "file_type": "code",
-      "source_file": "app/(dashboard)/admin/employees/EmployeeRoleEditor.tsx",
-      "source_location": "L6",
-      "id": "employees_employeeroleeditor_role",
-      "community": 46,
-      "norm_label": "role"
-    },
-    {
-      "label": "labels",
-      "file_type": "code",
-      "source_file": "app/(dashboard)/admin/employees/EmployeeRoleEditor.tsx",
-      "source_location": "L7",
-      "id": "employees_employeeroleeditor_labels",
-      "community": 46,
-      "norm_label": "labels"
-    },
-    {
-      "label": "EmployeeRoleEditor()",
-      "file_type": "code",
-      "source_file": "app/(dashboard)/admin/employees/EmployeeRoleEditor.tsx",
-      "source_location": "L9",
-      "id": "employees_employeeroleeditor_employeeroleeditor",
-      "community": 46,
-      "norm_label": "employeeroleeditor()"
-    },
-    {
       "label": "AddEmployeeForm.tsx",
       "file_type": "code",
       "source_file": "app/(dashboard)/admin/employees/new/AddEmployeeForm.tsx",
@@ -2385,7 +2367,7 @@
       "source_file": "app/(dashboard)/employee/store-operations/restocking/page.tsx",
       "source_location": "L1",
       "id": "app_dashboard_employee_store_operations_restocking_page_tsx",
-      "community": 41,
+      "community": 21,
       "norm_label": "page.tsx"
     },
     {
@@ -2394,7 +2376,7 @@
       "source_file": "app/(dashboard)/employee/store-operations/restocking/page.tsx",
       "source_location": "L7",
       "id": "restocking_page_employeerestockingpage",
-      "community": 41,
+      "community": 21,
       "norm_label": "employeerestockingpage()"
     },
     {
@@ -2421,7 +2403,7 @@
       "source_file": "app/(dashboard)/employee/store-operations/restocking/[id]/page.tsx",
       "source_location": "L1",
       "id": "app_dashboard_employee_store_operations_restocking_id_page_tsx",
-      "community": 41,
+      "community": 17,
       "norm_label": "page.tsx"
     },
     {
@@ -2430,7 +2412,7 @@
       "source_file": "app/(dashboard)/employee/store-operations/restocking/[id]/page.tsx",
       "source_location": "L6",
       "id": "app_dashboard_employee_store_operations_restocking_id_page_tsx_id_page_restockdetailpage",
-      "community": 41,
+      "community": 17,
       "norm_label": "restockdetailpage()"
     },
     {
@@ -2439,7 +2421,7 @@
       "source_file": "app/(dashboard)/employee/store-operations/damage-reports/page.tsx",
       "source_location": "L1",
       "id": "app_dashboard_employee_store_operations_damage_reports_page_tsx",
-      "community": 1,
+      "community": 4,
       "norm_label": "page.tsx"
     },
     {
@@ -2448,7 +2430,7 @@
       "source_file": "app/(dashboard)/employee/store-operations/damage-reports/page.tsx",
       "source_location": "L7",
       "id": "damage_reports_page_employeedamagereportspage",
-      "community": 1,
+      "community": 4,
       "norm_label": "employeedamagereportspage()"
     },
     {
@@ -2475,7 +2457,7 @@
       "source_file": "app/(dashboard)/employee/store-operations/damage-reports/[id]/page.tsx",
       "source_location": "L1",
       "id": "app_dashboard_employee_store_operations_damage_reports_id_page_tsx",
-      "community": 17,
+      "community": 31,
       "norm_label": "page.tsx"
     },
     {
@@ -2484,7 +2466,7 @@
       "source_file": "app/(dashboard)/employee/store-operations/damage-reports/[id]/page.tsx",
       "source_location": "L6",
       "id": "id_page_employeedamagereportdetailpage",
-      "community": 17,
+      "community": 31,
       "norm_label": "employeedamagereportdetailpage()"
     },
     {
@@ -2511,7 +2493,7 @@
       "source_file": "app/(dashboard)/employee/store-operations/incidents/page.tsx",
       "source_location": "L1",
       "id": "app_dashboard_employee_store_operations_incidents_page_tsx",
-      "community": 2,
+      "community": 49,
       "norm_label": "page.tsx"
     },
     {
@@ -2520,7 +2502,7 @@
       "source_file": "app/(dashboard)/employee/store-operations/incidents/page.tsx",
       "source_location": "L7",
       "id": "incidents_page_employeeincidentspage",
-      "community": 2,
+      "community": 49,
       "norm_label": "employeeincidentspage()"
     },
     {
@@ -2979,7 +2961,7 @@
       "source_file": "components/store-ops/VoiceNote.tsx",
       "source_location": "L1",
       "id": "components_store_ops_voicenote_tsx",
-      "community": 31,
+      "community": 33,
       "norm_label": "voicenote.tsx"
     },
     {
@@ -2988,7 +2970,7 @@
       "source_file": "components/store-ops/VoiceNote.tsx",
       "source_location": "L6",
       "id": "store_ops_voicenote_voicenote",
-      "community": 31,
+      "community": 33,
       "norm_label": "voicenote()"
     },
     {
@@ -2997,7 +2979,7 @@
       "source_file": "components/store-ops/ImageUpload.tsx",
       "source_location": "L1",
       "id": "components_store_ops_imageupload_tsx",
-      "community": 54,
+      "community": 33,
       "norm_label": "imageupload.tsx"
     },
     {
@@ -3006,7 +2988,7 @@
       "source_file": "components/store-ops/ImageUpload.tsx",
       "source_location": "L9",
       "id": "store_ops_imageupload_imageuploadprops",
-      "community": 54,
+      "community": 33,
       "norm_label": "imageuploadprops"
     },
     {
@@ -3015,7 +2997,7 @@
       "source_file": "components/store-ops/ImageUpload.tsx",
       "source_location": "L16",
       "id": "store_ops_imageupload_imageupload",
-      "community": 54,
+      "community": 33,
       "norm_label": "imageupload()"
     },
     {
@@ -3024,7 +3006,7 @@
       "source_file": "components/store-ops/StoreImage.tsx",
       "source_location": "L1",
       "id": "components_store_ops_storeimage_tsx",
-      "community": 31,
+      "community": 33,
       "norm_label": "storeimage.tsx"
     },
     {
@@ -3033,7 +3015,7 @@
       "source_file": "components/store-ops/StoreImage.tsx",
       "source_location": "L7",
       "id": "store_ops_storeimage_storeimage",
-      "community": 31,
+      "community": 33,
       "norm_label": "storeimage()"
     },
     {
@@ -3042,7 +3024,7 @@
       "source_file": "components/store-ops/OperationsTimingSettings.tsx",
       "source_location": "L1",
       "id": "components_store_ops_operationstimingsettings_tsx",
-      "community": 3,
+      "community": 23,
       "norm_label": "operationstimingsettings.tsx"
     },
     {
@@ -3051,7 +3033,7 @@
       "source_file": "components/store-ops/OperationsTimingSettings.tsx",
       "source_location": "L7",
       "id": "store_ops_operationstimingsettings_operationstimingsettings",
-      "community": 3,
+      "community": 23,
       "norm_label": "operationstimingsettings()"
     },
     {
@@ -3060,7 +3042,7 @@
       "source_file": "components/store-ops/StorePicker.tsx",
       "source_location": "L1",
       "id": "components_store_ops_storepicker_tsx",
-      "community": 21,
+      "community": 22,
       "norm_label": "storepicker.tsx"
     },
     {
@@ -3069,7 +3051,7 @@
       "source_file": "components/store-ops/StorePicker.tsx",
       "source_location": "L10",
       "id": "store_ops_storepicker_storepicker",
-      "community": 21,
+      "community": 22,
       "norm_label": "storepicker()"
     },
     {
@@ -3114,7 +3096,7 @@
       "source_file": "components/store-ops/tasks/TaskCard.tsx",
       "source_location": "L1",
       "id": "components_store_ops_tasks_taskcard_tsx",
-      "community": 27,
+      "community": 10,
       "norm_label": "taskcard.tsx"
     },
     {
@@ -3123,7 +3105,7 @@
       "source_file": "components/store-ops/tasks/TaskCard.tsx",
       "source_location": "L6",
       "id": "tasks_taskcard_taskcardprops",
-      "community": 27,
+      "community": 10,
       "norm_label": "taskcardprops"
     },
     {
@@ -3132,7 +3114,7 @@
       "source_file": "components/store-ops/tasks/TaskCard.tsx",
       "source_location": "L17",
       "id": "tasks_taskcard_prioritystyles",
-      "community": 27,
+      "community": 10,
       "norm_label": "prioritystyles"
     },
     {
@@ -3141,7 +3123,7 @@
       "source_file": "components/store-ops/tasks/TaskCard.tsx",
       "source_location": "L24",
       "id": "tasks_taskcard_statusstyles",
-      "community": 27,
+      "community": 10,
       "norm_label": "statusstyles"
     },
     {
@@ -3150,7 +3132,7 @@
       "source_file": "components/store-ops/tasks/TaskCard.tsx",
       "source_location": "L31",
       "id": "tasks_taskcard_taskcard",
-      "community": 27,
+      "community": 10,
       "norm_label": "taskcard()"
     },
     {
@@ -3276,7 +3258,7 @@
       "source_file": "components/store-ops/tasks/TaskForm.tsx",
       "source_location": "L1",
       "id": "components_store_ops_tasks_taskform_tsx",
-      "community": 4,
+      "community": 20,
       "norm_label": "taskform.tsx"
     },
     {
@@ -3285,7 +3267,7 @@
       "source_file": "components/store-ops/tasks/TaskForm.tsx",
       "source_location": "L12",
       "id": "tasks_taskform_taskformprops",
-      "community": 4,
+      "community": 20,
       "norm_label": "taskformprops"
     },
     {
@@ -3303,7 +3285,7 @@
       "source_file": "components/store-ops/daily-checklist/ChecklistTemplateList.tsx",
       "source_location": "L1",
       "id": "components_store_ops_daily_checklist_checklisttemplatelist_tsx",
-      "community": 40,
+      "community": 31,
       "norm_label": "checklisttemplatelist.tsx"
     },
     {
@@ -3312,7 +3294,7 @@
       "source_file": "components/store-ops/daily-checklist/ChecklistTemplateList.tsx",
       "source_location": "L9",
       "id": "daily_checklist_checklisttemplatelist_templatelistprops",
-      "community": 40,
+      "community": 31,
       "norm_label": "templatelistprops"
     },
     {
@@ -3321,7 +3303,7 @@
       "source_file": "components/store-ops/daily-checklist/ChecklistTemplateList.tsx",
       "source_location": "L19",
       "id": "daily_checklist_checklisttemplatelist_checklisttemplatelist",
-      "community": 40,
+      "community": 31,
       "norm_label": "checklisttemplatelist()"
     },
     {
@@ -3330,7 +3312,7 @@
       "source_file": "components/store-ops/daily-checklist/ChecklistTemplateList.tsx",
       "source_location": "L63",
       "id": "daily_checklist_checklisttemplatelist_templategroup",
-      "community": 40,
+      "community": 31,
       "norm_label": "templategroup()"
     },
     {
@@ -3339,7 +3321,7 @@
       "source_file": "components/store-ops/daily-checklist/DailyChecklistView.tsx",
       "source_location": "L1",
       "id": "components_store_ops_daily_checklist_dailychecklistview_tsx",
-      "community": 0,
+      "community": 23,
       "norm_label": "dailychecklistview.tsx"
     },
     {
@@ -3348,7 +3330,7 @@
       "source_file": "components/store-ops/daily-checklist/DailyChecklistView.tsx",
       "source_location": "L32",
       "id": "daily_checklist_dailychecklistview_checklisttype",
-      "community": 0,
+      "community": 23,
       "norm_label": "checklisttype"
     },
     {
@@ -3357,7 +3339,7 @@
       "source_file": "components/store-ops/daily-checklist/DailyChecklistView.tsx",
       "source_location": "L34",
       "id": "daily_checklist_dailychecklistview_template",
-      "community": 0,
+      "community": 23,
       "norm_label": "template"
     },
     {
@@ -3366,7 +3348,7 @@
       "source_file": "components/store-ops/daily-checklist/DailyChecklistView.tsx",
       "source_location": "L42",
       "id": "daily_checklist_dailychecklistview_checklistitem",
-      "community": 0,
+      "community": 23,
       "norm_label": "checklistitem"
     },
     {
@@ -3375,7 +3357,7 @@
       "source_file": "components/store-ops/daily-checklist/DailyChecklistView.tsx",
       "source_location": "L53",
       "id": "daily_checklist_dailychecklistview_checklist",
-      "community": 0,
+      "community": 23,
       "norm_label": "checklist"
     },
     {
@@ -3384,7 +3366,7 @@
       "source_file": "components/store-ops/daily-checklist/DailyChecklistView.tsx",
       "source_location": "L67",
       "id": "daily_checklist_dailychecklistview_dailychecklistviewprops",
-      "community": 0,
+      "community": 23,
       "norm_label": "dailychecklistviewprops"
     },
     {
@@ -3393,7 +3375,7 @@
       "source_file": "components/store-ops/daily-checklist/DailyChecklistView.tsx",
       "source_location": "L73",
       "id": "daily_checklist_dailychecklistview_formatisttime",
-      "community": 0,
+      "community": 23,
       "norm_label": "formatisttime()"
     },
     {
@@ -3402,7 +3384,7 @@
       "source_file": "components/store-ops/daily-checklist/DailyChecklistView.tsx",
       "source_location": "L83",
       "id": "daily_checklist_dailychecklistview_dailychecklistview",
-      "community": 0,
+      "community": 23,
       "norm_label": "dailychecklistview()"
     },
     {
@@ -3411,7 +3393,7 @@
       "source_file": "components/store-ops/daily-checklist/DailyChecklistHistory.tsx",
       "source_location": "L1",
       "id": "components_store_ops_daily_checklist_dailychecklisthistory_tsx",
-      "community": 0,
+      "community": 23,
       "norm_label": "dailychecklisthistory.tsx"
     },
     {
@@ -3420,7 +3402,7 @@
       "source_file": "components/store-ops/daily-checklist/DailyChecklistHistory.tsx",
       "source_location": "L7",
       "id": "daily_checklist_dailychecklisthistory_historyitem",
-      "community": 0,
+      "community": 23,
       "norm_label": "historyitem"
     },
     {
@@ -3429,7 +3411,7 @@
       "source_file": "components/store-ops/daily-checklist/DailyChecklistHistory.tsx",
       "source_location": "L21",
       "id": "daily_checklist_dailychecklisthistory_dailychecklisthistory",
-      "community": 0,
+      "community": 23,
       "norm_label": "dailychecklisthistory()"
     },
     {
@@ -3438,7 +3420,7 @@
       "source_file": "components/store-ops/daily-checklist/ChecklistTemplateForm.tsx",
       "source_location": "L1",
       "id": "components_store_ops_daily_checklist_checklisttemplateform_tsx",
-      "community": 10,
+      "community": 15,
       "norm_label": "checklisttemplateform.tsx"
     },
     {
@@ -3447,7 +3429,7 @@
       "source_file": "components/store-ops/daily-checklist/ChecklistTemplateForm.tsx",
       "source_location": "L12",
       "id": "daily_checklist_checklisttemplateform_checklisttemplateformprops",
-      "community": 10,
+      "community": 15,
       "norm_label": "checklisttemplateformprops"
     },
     {
@@ -3519,7 +3501,7 @@
       "source_file": "components/store-ops/audits/AuditRunner.tsx",
       "source_location": "L1",
       "id": "components_store_ops_audits_auditrunner_tsx",
-      "community": 40,
+      "community": 33,
       "norm_label": "auditrunner.tsx"
     },
     {
@@ -3528,7 +3510,7 @@
       "source_file": "components/store-ops/audits/AuditRunner.tsx",
       "source_location": "L15",
       "id": "audits_auditrunner_auditrunnerprops",
-      "community": 40,
+      "community": 1,
       "norm_label": "auditrunnerprops"
     },
     {
@@ -3537,7 +3519,7 @@
       "source_file": "components/store-ops/audits/AuditRunner.tsx",
       "source_location": "L19",
       "id": "audits_auditrunner_auditrunner",
-      "community": 40,
+      "community": 33,
       "norm_label": "auditrunner()"
     },
     {
@@ -3555,7 +3537,7 @@
       "source_file": "components/store-ops/audits/AuditList.tsx",
       "source_location": "L11",
       "id": "audits_auditlist_auditlistprops",
-      "community": 40,
+      "community": 1,
       "norm_label": "auditlistprops"
     },
     {
@@ -3618,7 +3600,7 @@
       "source_file": "components/store-ops/testers/TesterCard.tsx",
       "source_location": "L1",
       "id": "components_store_ops_testers_testercard_tsx",
-      "community": 22,
+      "community": 6,
       "norm_label": "testercard.tsx"
     },
     {
@@ -3627,7 +3609,7 @@
       "source_file": "components/store-ops/testers/TesterCard.tsx",
       "source_location": "L6",
       "id": "testers_testercard_testercardprops",
-      "community": 22,
+      "community": 6,
       "norm_label": "testercardprops"
     },
     {
@@ -3636,7 +3618,7 @@
       "source_file": "components/store-ops/testers/TesterCard.tsx",
       "source_location": "L18",
       "id": "testers_testercard_expirybadge",
-      "community": 22,
+      "community": 6,
       "norm_label": "expirybadge()"
     },
     {
@@ -3645,7 +3627,7 @@
       "source_file": "components/store-ops/testers/TesterCard.tsx",
       "source_location": "L26",
       "id": "testers_testercard_conditionstyles",
-      "community": 22,
+      "community": 6,
       "norm_label": "conditionstyles"
     },
     {
@@ -3654,7 +3636,7 @@
       "source_file": "components/store-ops/testers/TesterCard.tsx",
       "source_location": "L33",
       "id": "testers_testercard_testercard",
-      "community": 22,
+      "community": 6,
       "norm_label": "testercard()"
     },
     {
@@ -3663,7 +3645,7 @@
       "source_file": "components/store-ops/testers/TesterForm.tsx",
       "source_location": "L1",
       "id": "components_store_ops_testers_testerform_tsx",
-      "community": 9,
+      "community": 22,
       "norm_label": "testerform.tsx"
     },
     {
@@ -3672,7 +3654,7 @@
       "source_file": "components/store-ops/testers/TesterForm.tsx",
       "source_location": "L12",
       "id": "testers_testerform_testerformprops",
-      "community": 9,
+      "community": 22,
       "norm_label": "testerformprops"
     },
     {
@@ -3681,7 +3663,7 @@
       "source_file": "components/store-ops/testers/TesterForm.tsx",
       "source_location": "L25",
       "id": "testers_testerform_testerform",
-      "community": 9,
+      "community": 22,
       "norm_label": "testerform()"
     },
     {
@@ -3690,7 +3672,7 @@
       "source_file": "components/store-ops/testers/TesterDetail.tsx",
       "source_location": "L1",
       "id": "components_store_ops_testers_testerdetail_tsx",
-      "community": 31,
+      "community": 12,
       "norm_label": "testerdetail.tsx"
     },
     {
@@ -3699,7 +3681,7 @@
       "source_file": "components/store-ops/testers/TesterDetail.tsx",
       "source_location": "L18",
       "id": "testers_testerdetail_testerdetailprops",
-      "community": 31,
+      "community": 12,
       "norm_label": "testerdetailprops"
     },
     {
@@ -3708,7 +3690,7 @@
       "source_file": "components/store-ops/testers/TesterDetail.tsx",
       "source_location": "L25",
       "id": "testers_testerdetail_conditionstyles",
-      "community": 31,
+      "community": 12,
       "norm_label": "conditionstyles"
     },
     {
@@ -3726,7 +3708,7 @@
       "source_file": "components/store-ops/testers/TesterDetail.tsx",
       "source_location": "L296",
       "id": "testers_testerdetail_detailitem",
-      "community": 31,
+      "community": 12,
       "norm_label": "detailitem()"
     },
     {
@@ -3735,7 +3717,7 @@
       "source_file": "components/store-ops/testers/TesterDetail.tsx",
       "source_location": "L308",
       "id": "testers_testerdetail_timelineitem",
-      "community": 31,
+      "community": 12,
       "norm_label": "timelineitem()"
     },
     {
@@ -3744,7 +3726,7 @@
       "source_file": "components/store-ops/testers/TesterDetail.tsx",
       "source_location": "L322",
       "id": "testers_testerdetail_statrow",
-      "community": 31,
+      "community": 12,
       "norm_label": "statrow()"
     },
     {
@@ -3789,7 +3771,7 @@
       "source_file": "components/store-ops/restocking/RestockDetail.tsx",
       "source_location": "L1",
       "id": "components_store_ops_restocking_restockdetail_tsx",
-      "community": 14,
+      "community": 31,
       "norm_label": "restockdetail.tsx"
     },
     {
@@ -3798,7 +3780,7 @@
       "source_file": "components/store-ops/restocking/RestockDetail.tsx",
       "source_location": "L19",
       "id": "restocking_restockdetail_restockdetailprops",
-      "community": 14,
+      "community": 31,
       "norm_label": "restockdetailprops"
     },
     {
@@ -3807,7 +3789,7 @@
       "source_file": "components/store-ops/restocking/RestockDetail.tsx",
       "source_location": "L25",
       "id": "restocking_restockdetail_statusstyles",
-      "community": 14,
+      "community": 31,
       "norm_label": "statusstyles"
     },
     {
@@ -3825,7 +3807,7 @@
       "source_file": "components/store-ops/restocking/RestockDetail.tsx",
       "source_location": "L252",
       "id": "restocking_restockdetail_timelineitem",
-      "community": 14,
+      "community": 31,
       "norm_label": "timelineitem()"
     },
     {
@@ -3834,7 +3816,7 @@
       "source_file": "components/store-ops/restocking/RestockDetail.tsx",
       "source_location": "L267",
       "id": "restocking_restockdetail_statrow",
-      "community": 14,
+      "community": 31,
       "norm_label": "statrow()"
     },
     {
@@ -3843,7 +3825,7 @@
       "source_file": "components/store-ops/restocking/RestockCard.tsx",
       "source_location": "L1",
       "id": "components_store_ops_restocking_restockcard_tsx",
-      "community": 16,
+      "community": 21,
       "norm_label": "restockcard.tsx"
     },
     {
@@ -3852,7 +3834,7 @@
       "source_file": "components/store-ops/restocking/RestockCard.tsx",
       "source_location": "L6",
       "id": "restocking_restockcard_restockcardprops",
-      "community": 16,
+      "community": 21,
       "norm_label": "restockcardprops"
     },
     {
@@ -3861,7 +3843,7 @@
       "source_file": "components/store-ops/restocking/RestockCard.tsx",
       "source_location": "L16",
       "id": "restocking_restockcard_statusstyles",
-      "community": 16,
+      "community": 21,
       "norm_label": "statusstyles"
     },
     {
@@ -3870,7 +3852,7 @@
       "source_file": "components/store-ops/restocking/RestockCard.tsx",
       "source_location": "L23",
       "id": "restocking_restockcard_restockcard",
-      "community": 16,
+      "community": 21,
       "norm_label": "restockcard()"
     },
     {
@@ -3906,7 +3888,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportForm.tsx",
       "source_location": "L1",
       "id": "components_store_ops_damage_reports_damagereportform_tsx",
-      "community": 47,
+      "community": 0,
       "norm_label": "damagereportform.tsx"
     },
     {
@@ -3915,7 +3897,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportForm.tsx",
       "source_location": "L14",
       "id": "damage_reports_damagereportform_damagereportformprops",
-      "community": 47,
+      "community": 0,
       "norm_label": "damagereportformprops"
     },
     {
@@ -3924,7 +3906,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportForm.tsx",
       "source_location": "L30",
       "id": "damage_reports_damagereportform_damagereportform",
-      "community": 9,
+      "community": 0,
       "norm_label": "damagereportform()"
     },
     {
@@ -3933,7 +3915,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportDetail.tsx",
       "source_location": "L1",
       "id": "components_store_ops_damage_reports_damagereportdetail_tsx",
-      "community": 39,
+      "community": 31,
       "norm_label": "damagereportdetail.tsx"
     },
     {
@@ -3942,7 +3924,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportDetail.tsx",
       "source_location": "L21",
       "id": "damage_reports_damagereportdetail_damagereportdetailprops",
-      "community": 39,
+      "community": 31,
       "norm_label": "damagereportdetailprops"
     },
     {
@@ -3951,7 +3933,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportDetail.tsx",
       "source_location": "L27",
       "id": "damage_reports_damagereportdetail_statusstyles",
-      "community": 39,
+      "community": 31,
       "norm_label": "statusstyles"
     },
     {
@@ -3969,7 +3951,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportDetail.tsx",
       "source_location": "L351",
       "id": "damage_reports_damagereportdetail_detailitem",
-      "community": 39,
+      "community": 31,
       "norm_label": "detailitem()"
     },
     {
@@ -3978,7 +3960,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportDetail.tsx",
       "source_location": "L363",
       "id": "damage_reports_damagereportdetail_timelineitem",
-      "community": 39,
+      "community": 31,
       "norm_label": "timelineitem()"
     },
     {
@@ -3987,7 +3969,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportDetail.tsx",
       "source_location": "L378",
       "id": "damage_reports_damagereportdetail_statrow",
-      "community": 39,
+      "community": 31,
       "norm_label": "statrow()"
     },
     {
@@ -4014,7 +3996,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportList.tsx",
       "source_location": "L1",
       "id": "components_store_ops_damage_reports_damagereportlist_tsx",
-      "community": 15,
+      "community": 0,
       "norm_label": "damagereportlist.tsx"
     },
     {
@@ -4023,7 +4005,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportList.tsx",
       "source_location": "L13",
       "id": "damage_reports_damagereportlist_damagereportlistprops",
-      "community": 15,
+      "community": 0,
       "norm_label": "damagereportlistprops"
     },
     {
@@ -4032,7 +4014,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportList.tsx",
       "source_location": "L22",
       "id": "damage_reports_damagereportlist_statusstyles",
-      "community": 15,
+      "community": 0,
       "norm_label": "statusstyles"
     },
     {
@@ -4041,7 +4023,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportList.tsx",
       "source_location": "L29",
       "id": "damage_reports_damagereportlist_damagereportlist",
-      "community": 15,
+      "community": 0,
       "norm_label": "damagereportlist()"
     },
     {
@@ -4050,7 +4032,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportCard.tsx",
       "source_location": "L1",
       "id": "components_store_ops_damage_reports_damagereportcard_tsx",
-      "community": 31,
+      "community": 33,
       "norm_label": "damagereportcard.tsx"
     },
     {
@@ -4059,7 +4041,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportCard.tsx",
       "source_location": "L8",
       "id": "damage_reports_damagereportcard_damagereportcardprops",
-      "community": 31,
+      "community": 33,
       "norm_label": "damagereportcardprops"
     },
     {
@@ -4068,7 +4050,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportCard.tsx",
       "source_location": "L22",
       "id": "damage_reports_damagereportcard_statusstyles",
-      "community": 31,
+      "community": 33,
       "norm_label": "statusstyles"
     },
     {
@@ -4077,7 +4059,7 @@
       "source_file": "components/store-ops/damage-reports/DamageReportCard.tsx",
       "source_location": "L29",
       "id": "damage_reports_damagereportcard_damagereportcard",
-      "community": 31,
+      "community": 33,
       "norm_label": "damagereportcard()"
     },
     {
@@ -4221,7 +4203,7 @@
       "source_file": "components/store-ops/incidents/IncidentForm.tsx",
       "source_location": "L1",
       "id": "components_store_ops_incidents_incidentform_tsx",
-      "community": 49,
+      "community": 9,
       "norm_label": "incidentform.tsx"
     },
     {
@@ -4230,7 +4212,7 @@
       "source_file": "components/store-ops/incidents/IncidentForm.tsx",
       "source_location": "L14",
       "id": "incidents_incidentform_incidentformprops",
-      "community": 49,
+      "community": 9,
       "norm_label": "incidentformprops"
     },
     {
@@ -4239,7 +4221,7 @@
       "source_file": "components/store-ops/incidents/IncidentForm.tsx",
       "source_location": "L26",
       "id": "incidents_incidentform_typelabels",
-      "community": 49,
+      "community": 9,
       "norm_label": "typelabels"
     },
     {
@@ -4374,7 +4356,7 @@
       "source_file": "components/store-ops/incidents/IncidentCard.tsx",
       "source_location": "L1",
       "id": "components_store_ops_incidents_incidentcard_tsx",
-      "community": 31,
+      "community": 33,
       "norm_label": "incidentcard.tsx"
     },
     {
@@ -4383,7 +4365,7 @@
       "source_file": "components/store-ops/incidents/IncidentCard.tsx",
       "source_location": "L8",
       "id": "incidents_incidentcard_incidentcardprops",
-      "community": 31,
+      "community": 33,
       "norm_label": "incidentcardprops"
     },
     {
@@ -4392,7 +4374,7 @@
       "source_file": "components/store-ops/incidents/IncidentCard.tsx",
       "source_location": "L20",
       "id": "incidents_incidentcard_statusstyles",
-      "community": 31,
+      "community": 33,
       "norm_label": "statusstyles"
     },
     {
@@ -4401,7 +4383,7 @@
       "source_file": "components/store-ops/incidents/IncidentCard.tsx",
       "source_location": "L27",
       "id": "incidents_incidentcard_prioritystyles",
-      "community": 31,
+      "community": 33,
       "norm_label": "prioritystyles"
     },
     {
@@ -4410,7 +4392,7 @@
       "source_file": "components/store-ops/incidents/IncidentCard.tsx",
       "source_location": "L34",
       "id": "incidents_incidentcard_typelabels",
-      "community": 31,
+      "community": 33,
       "norm_label": "typelabels"
     },
     {
@@ -4419,7 +4401,7 @@
       "source_file": "components/store-ops/incidents/IncidentCard.tsx",
       "source_location": "L45",
       "id": "incidents_incidentcard_incidentcard",
-      "community": 31,
+      "community": 33,
       "norm_label": "incidentcard()"
     },
     {
@@ -4428,7 +4410,7 @@
       "source_file": "components/store-ops/shelf-inspection/ShelfInspectionCard.tsx",
       "source_location": "L1",
       "id": "components_store_ops_shelf_inspection_shelfinspectioncard_tsx",
-      "community": 31,
+      "community": 33,
       "norm_label": "shelfinspectioncard.tsx"
     },
     {
@@ -4437,7 +4419,7 @@
       "source_file": "components/store-ops/shelf-inspection/ShelfInspectionCard.tsx",
       "source_location": "L9",
       "id": "shelf_inspection_shelfinspectioncard_shelfinspectioncardprops",
-      "community": 31,
+      "community": 33,
       "norm_label": "shelfinspectioncardprops"
     },
     {
@@ -4446,7 +4428,7 @@
       "source_file": "components/store-ops/shelf-inspection/ShelfInspectionCard.tsx",
       "source_location": "L20",
       "id": "shelf_inspection_shelfinspectioncard_statusstyles",
-      "community": 31,
+      "community": 33,
       "norm_label": "statusstyles"
     },
     {
@@ -4455,7 +4437,7 @@
       "source_file": "components/store-ops/shelf-inspection/ShelfInspectionCard.tsx",
       "source_location": "L30",
       "id": "shelf_inspection_shelfinspectioncard_shelfinspectioncard",
-      "community": 31,
+      "community": 33,
       "norm_label": "shelfinspectioncard()"
     },
     {
@@ -4527,7 +4509,7 @@
       "source_file": "components/store-ops/shelf-inspection/ShelfInspectionList.tsx",
       "source_location": "L1",
       "id": "components_store_ops_shelf_inspection_shelfinspectionlist_tsx",
-      "community": 26,
+      "community": 5,
       "norm_label": "shelfinspectionlist.tsx"
     },
     {
@@ -4536,7 +4518,7 @@
       "source_file": "components/store-ops/shelf-inspection/ShelfInspectionList.tsx",
       "source_location": "L14",
       "id": "shelf_inspection_shelfinspectionlist_shelfinspectionlistprops",
-      "community": 26,
+      "community": 5,
       "norm_label": "shelfinspectionlistprops"
     },
     {
@@ -4545,7 +4527,7 @@
       "source_file": "components/store-ops/shelf-inspection/ShelfInspectionList.tsx",
       "source_location": "L24",
       "id": "shelf_inspection_shelfinspectionlist_statusstyles",
-      "community": 26,
+      "community": 5,
       "norm_label": "statusstyles"
     },
     {
@@ -4554,7 +4536,7 @@
       "source_file": "components/store-ops/shelf-inspection/ShelfInspectionList.tsx",
       "source_location": "L34",
       "id": "shelf_inspection_shelfinspectionlist_statuslabels",
-      "community": 26,
+      "community": 5,
       "norm_label": "statuslabels"
     },
     {
@@ -4563,7 +4545,7 @@
       "source_file": "components/store-ops/shelf-inspection/ShelfInspectionList.tsx",
       "source_location": "L44",
       "id": "shelf_inspection_shelfinspectionlist_shelfinspectionlist",
-      "community": 26,
+      "community": 5,
       "norm_label": "shelfinspectionlist()"
     },
     {
@@ -4572,7 +4554,7 @@
       "source_file": "components/store-ops/shelf-inspection/SectionSettings.tsx",
       "source_location": "L1",
       "id": "components_store_ops_shelf_inspection_sectionsettings_tsx",
-      "community": 6,
+      "community": 23,
       "norm_label": "sectionsettings.tsx"
     },
     {
@@ -4581,7 +4563,7 @@
       "source_file": "components/store-ops/shelf-inspection/SectionSettings.tsx",
       "source_location": "L6",
       "id": "shelf_inspection_sectionsettings_sectionsettings",
-      "community": 6,
+      "community": 23,
       "norm_label": "sectionsettings()"
     },
     {
@@ -4590,7 +4572,7 @@
       "source_file": "components/store-ops/shelf-inspection/ShelfInspectionForm.tsx",
       "source_location": "L1",
       "id": "components_store_ops_shelf_inspection_shelfinspectionform_tsx",
-      "community": 6,
+      "community": 26,
       "norm_label": "shelfinspectionform.tsx"
     },
     {
@@ -4599,7 +4581,7 @@
       "source_file": "components/store-ops/shelf-inspection/ShelfInspectionForm.tsx",
       "source_location": "L16",
       "id": "shelf_inspection_shelfinspectionform_props",
-      "community": 6,
+      "community": 26,
       "norm_label": "props"
     },
     {
@@ -4608,7 +4590,7 @@
       "source_file": "components/store-ops/shelf-inspection/ShelfInspectionForm.tsx",
       "source_location": "L17",
       "id": "shelf_inspection_shelfinspectionform_values",
-      "community": 6,
+      "community": 26,
       "norm_label": "values"
     },
     {
@@ -4617,8 +4599,53 @@
       "source_file": "components/store-ops/shelf-inspection/ShelfInspectionForm.tsx",
       "source_location": "L19",
       "id": "shelf_inspection_shelfinspectionform_shelfinspectionform",
-      "community": 6,
+      "community": 26,
       "norm_label": "shelfinspectionform()"
+    },
+    {
+      "label": "BiometricLockGate.tsx",
+      "file_type": "code",
+      "source_file": "components/native/BiometricLockGate.tsx",
+      "source_location": "L1",
+      "id": "components_native_biometriclockgate_tsx",
+      "community": 25,
+      "norm_label": "biometriclockgate.tsx"
+    },
+    {
+      "label": "BiometricLockGate()",
+      "file_type": "code",
+      "source_file": "components/native/BiometricLockGate.tsx",
+      "source_location": "L17",
+      "id": "native_biometriclockgate_biometriclockgate",
+      "community": 25,
+      "norm_label": "biometriclockgate()"
+    },
+    {
+      "label": "BiometricLockSettingsCard.tsx",
+      "file_type": "code",
+      "source_file": "components/native/BiometricLockSettingsCard.tsx",
+      "source_location": "L1",
+      "id": "components_native_biometriclocksettingscard_tsx",
+      "community": 53,
+      "norm_label": "biometriclocksettingscard.tsx"
+    },
+    {
+      "label": "BiometricLockSettingsCardProps",
+      "file_type": "code",
+      "source_file": "components/native/BiometricLockSettingsCard.tsx",
+      "source_location": "L14",
+      "id": "native_biometriclocksettingscard_biometriclocksettingscardprops",
+      "community": 53,
+      "norm_label": "biometriclocksettingscardprops"
+    },
+    {
+      "label": "BiometricLockSettingsCard()",
+      "file_type": "code",
+      "source_file": "components/native/BiometricLockSettingsCard.tsx",
+      "source_location": "L19",
+      "id": "native_biometriclocksettingscard_biometriclocksettingscard",
+      "community": 53,
+      "norm_label": "biometriclocksettingscard()"
     },
     {
       "label": "NativeShellEnhancements.tsx",
@@ -4842,7 +4869,7 @@
       "source_file": "lib/store-ops/client-action.ts",
       "source_location": "L1",
       "id": "lib_store_ops_client_action_ts",
-      "community": 40,
+      "community": 31,
       "norm_label": "client-action.ts"
     },
     {
@@ -4851,7 +4878,7 @@
       "source_file": "lib/store-ops/client-action.ts",
       "source_location": "L4",
       "id": "store_ops_client_action_runoperation",
-      "community": 40,
+      "community": 31,
       "norm_label": "runoperation()"
     },
     {
@@ -4860,7 +4887,7 @@
       "source_file": "lib/store-ops/damage-reports.ts",
       "source_location": "L1",
       "id": "lib_store_ops_damage_reports_ts",
-      "community": 18,
+      "community": 16,
       "norm_label": "damage-reports.ts"
     },
     {
@@ -4869,7 +4896,7 @@
       "source_file": "lib/store-ops/damage-reports.ts",
       "source_location": "L4",
       "id": "store_ops_damage_reports_getdamagereports",
-      "community": 18,
+      "community": 16,
       "norm_label": "getdamagereports()"
     },
     {
@@ -4878,7 +4905,7 @@
       "source_file": "lib/store-ops/damage-reports.ts",
       "source_location": "L58",
       "id": "store_ops_damage_reports_getdamagereportbyid",
-      "community": 18,
+      "community": 16,
       "norm_label": "getdamagereportbyid()"
     },
     {
@@ -4887,7 +4914,7 @@
       "source_file": "lib/store-ops/validation.ts",
       "source_location": "L1",
       "id": "lib_store_ops_validation_ts",
-      "community": 6,
+      "community": 26,
       "norm_label": "validation.ts"
     },
     {
@@ -4896,7 +4923,7 @@
       "source_file": "lib/store-ops/validation.ts",
       "source_location": "L5",
       "id": "store_ops_validation_uuid",
-      "community": 3,
+      "community": 23,
       "norm_label": "uuid"
     },
     {
@@ -4905,7 +4932,7 @@
       "source_file": "lib/store-ops/validation.ts",
       "source_location": "L6",
       "id": "store_ops_validation_optionaltext",
-      "community": 6,
+      "community": 26,
       "norm_label": "optionaltext"
     },
     {
@@ -4914,7 +4941,7 @@
       "source_file": "lib/store-ops/validation.ts",
       "source_location": "L7",
       "id": "store_ops_validation_imageurls",
-      "community": 6,
+      "community": 26,
       "norm_label": "imageurls"
     },
     {
@@ -4923,7 +4950,7 @@
       "source_file": "lib/store-ops/validation.ts",
       "source_location": "L8",
       "id": "store_ops_validation_shelfschema",
-      "community": 6,
+      "community": 26,
       "norm_label": "shelfschema"
     },
     {
@@ -4932,7 +4959,7 @@
       "source_file": "lib/store-ops/validation.ts",
       "source_location": "L9",
       "id": "store_ops_validation_damageschema",
-      "community": 6,
+      "community": 26,
       "norm_label": "damageschema"
     },
     {
@@ -4941,7 +4968,7 @@
       "source_file": "lib/store-ops/validation.ts",
       "source_location": "L10",
       "id": "store_ops_validation_taskschema",
-      "community": 6,
+      "community": 26,
       "norm_label": "taskschema"
     },
     {
@@ -4950,7 +4977,7 @@
       "source_file": "lib/store-ops/validation.ts",
       "source_location": "L11",
       "id": "store_ops_validation_incidentschema",
-      "community": 6,
+      "community": 26,
       "norm_label": "incidentschema"
     },
     {
@@ -4959,7 +4986,7 @@
       "source_file": "lib/store-ops/validation.ts",
       "source_location": "L12",
       "id": "store_ops_validation_testerschema",
-      "community": 6,
+      "community": 12,
       "norm_label": "testerschema"
     },
     {
@@ -4968,7 +4995,7 @@
       "source_file": "lib/store-ops/validation.ts",
       "source_location": "L14",
       "id": "store_ops_validation_validationmessage",
-      "community": 6,
+      "community": 4,
       "norm_label": "validationmessage()"
     },
     {
@@ -4977,7 +5004,7 @@
       "source_file": "lib/store-ops/use-form-draft.ts",
       "source_location": "L1",
       "id": "lib_store_ops_use_form_draft_ts",
-      "community": 21,
+      "community": 22,
       "norm_label": "use-form-draft.ts"
     },
     {
@@ -4986,7 +5013,7 @@
       "source_file": "lib/store-ops/use-form-draft.ts",
       "source_location": "L6",
       "id": "store_ops_use_form_draft_useformdraft",
-      "community": 6,
+      "community": 26,
       "norm_label": "useformdraft()"
     },
     {
@@ -4995,7 +5022,7 @@
       "source_file": "lib/store-ops/incidents.ts",
       "source_location": "L1",
       "id": "lib_store_ops_incidents_ts",
-      "community": 18,
+      "community": 2,
       "norm_label": "incidents.ts"
     },
     {
@@ -5004,7 +5031,7 @@
       "source_file": "lib/store-ops/incidents.ts",
       "source_location": "L4",
       "id": "store_ops_incidents_getincidents",
-      "community": 18,
+      "community": 2,
       "norm_label": "getincidents()"
     },
     {
@@ -5013,7 +5040,7 @@
       "source_file": "lib/store-ops/incidents.ts",
       "source_location": "L55",
       "id": "store_ops_incidents_getincidentbyid",
-      "community": 18,
+      "community": 2,
       "norm_label": "getincidentbyid()"
     },
     {
@@ -5022,7 +5049,7 @@
       "source_file": "lib/store-ops/use-draft.ts",
       "source_location": "L1",
       "id": "lib_store_ops_use_draft_ts",
-      "community": 21,
+      "community": 22,
       "norm_label": "use-draft.ts"
     },
     {
@@ -5040,7 +5067,7 @@
       "source_file": "lib/store-ops/uploads.ts",
       "source_location": "L1",
       "id": "lib_store_ops_uploads_ts",
-      "community": 5,
+      "community": 23,
       "norm_label": "uploads.ts"
     },
     {
@@ -5049,7 +5076,7 @@
       "source_file": "lib/store-ops/uploads.ts",
       "source_location": "L5",
       "id": "store_ops_uploads_validimage",
-      "community": 5,
+      "community": 23,
       "norm_label": "validimage()"
     },
     {
@@ -5058,7 +5085,7 @@
       "source_file": "lib/store-ops/uploads.ts",
       "source_location": "L15",
       "id": "store_ops_uploads_uploadoperationsimage",
-      "community": 5,
+      "community": 23,
       "norm_label": "uploadoperationsimage()"
     },
     {
@@ -5067,7 +5094,7 @@
       "source_file": "lib/store-ops/uploads.ts",
       "source_location": "L34",
       "id": "store_ops_uploads_removeoperationsimages",
-      "community": 54,
+      "community": 23,
       "norm_label": "removeoperationsimages()"
     },
     {
@@ -5220,7 +5247,7 @@
       "source_file": "lib/store-ops/context.ts",
       "source_location": "L16",
       "id": "store_ops_context_operationerror",
-      "community": 54,
+      "community": 23,
       "norm_label": "operationerror()"
     },
     {
@@ -5346,7 +5373,7 @@
       "source_file": "lib/store-ops/types.ts",
       "source_location": "L8",
       "id": "store_ops_types_damagereportwithrelations",
-      "community": 1,
+      "community": 31,
       "norm_label": "damagereportwithrelations"
     },
     {
@@ -5373,7 +5400,7 @@
       "source_file": "lib/store-ops/types.ts",
       "source_location": "L29",
       "id": "store_ops_types_damagereportfilters",
-      "community": 18,
+      "community": 16,
       "norm_label": "damagereportfilters"
     },
     {
@@ -5400,7 +5427,7 @@
       "source_file": "lib/store-ops/types.ts",
       "source_location": "L55",
       "id": "store_ops_types_audittemplatewithquestions",
-      "community": 40,
+      "community": 3,
       "norm_label": "audittemplatewithquestions"
     },
     {
@@ -5409,7 +5436,7 @@
       "source_file": "lib/store-ops/types.ts",
       "source_location": "L60",
       "id": "store_ops_types_auditwithrelations",
-      "community": 40,
+      "community": 1,
       "norm_label": "auditwithrelations"
     },
     {
@@ -5445,7 +5472,7 @@
       "source_file": "lib/store-ops/types.ts",
       "source_location": "L91",
       "id": "store_ops_types_restockrequestwithrelations",
-      "community": 41,
+      "community": 21,
       "norm_label": "restockrequestwithrelations"
     },
     {
@@ -5463,7 +5490,7 @@
       "source_file": "lib/store-ops/types.ts",
       "source_location": "L103",
       "id": "store_ops_types_incidentwithrelations",
-      "community": 2,
+      "community": 49,
       "norm_label": "incidentwithrelations"
     },
     {
@@ -5472,7 +5499,7 @@
       "source_file": "lib/store-ops/types.ts",
       "source_location": "L110",
       "id": "store_ops_types_incidentfilters",
-      "community": 18,
+      "community": 2,
       "norm_label": "incidentfilters"
     },
     {
@@ -5517,7 +5544,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L1",
       "id": "lib_store_ops_constants_ts",
-      "community": 10,
+      "community": 15,
       "norm_label": "constants.ts"
     },
     {
@@ -5526,7 +5553,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L1",
       "id": "store_ops_constants_damage_types",
-      "community": 15,
+      "community": 0,
       "norm_label": "damage_types"
     },
     {
@@ -5535,7 +5562,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L6",
       "id": "store_ops_constants_damage_report_statuses",
-      "community": 15,
+      "community": 0,
       "norm_label": "damage_report_statuses"
     },
     {
@@ -5544,7 +5571,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L8",
       "id": "store_ops_constants_checklist_types",
-      "community": 10,
+      "community": 15,
       "norm_label": "checklist_types"
     },
     {
@@ -5553,7 +5580,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L10",
       "id": "store_ops_constants_checklist_statuses",
-      "community": 10,
+      "community": 15,
       "norm_label": "checklist_statuses"
     },
     {
@@ -5562,7 +5589,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L12",
       "id": "store_ops_constants_default_opening_items",
-      "community": 10,
+      "community": 15,
       "norm_label": "default_opening_items"
     },
     {
@@ -5571,7 +5598,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L25",
       "id": "store_ops_constants_default_closing_items",
-      "community": 10,
+      "community": 15,
       "norm_label": "default_closing_items"
     },
     {
@@ -5580,7 +5607,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L37",
       "id": "store_ops_constants_inspection_statuses",
-      "community": 26,
+      "community": 5,
       "norm_label": "inspection_statuses"
     },
     {
@@ -5616,7 +5643,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L43",
       "id": "store_ops_constants_task_categories",
-      "community": 10,
+      "community": 26,
       "norm_label": "task_categories"
     },
     {
@@ -5643,7 +5670,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L48",
       "id": "store_ops_constants_incident_types",
-      "community": 49,
+      "community": 9,
       "norm_label": "incident_types"
     },
     {
@@ -5661,7 +5688,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L50",
       "id": "store_ops_constants_incident_statuses",
-      "community": 49,
+      "community": 31,
       "norm_label": "incident_statuses"
     },
     {
@@ -5670,7 +5697,7 @@
       "source_file": "lib/store-ops/constants.ts",
       "source_location": "L52",
       "id": "store_ops_constants_restock_statuses",
-      "community": 21,
+      "community": 15,
       "norm_label": "restock_statuses"
     },
     {
@@ -5778,7 +5805,7 @@
       "source_file": "lib/store-ops/database.types.ts",
       "source_location": "L13",
       "id": "store_ops_database_types_auditquestion",
-      "community": 18,
+      "community": 3,
       "norm_label": "auditquestion"
     },
     {
@@ -5796,7 +5823,7 @@
       "source_file": "lib/store-ops/database.types.ts",
       "source_location": "L15",
       "id": "store_ops_database_types_auditanswer",
-      "community": 18,
+      "community": 1,
       "norm_label": "auditanswer"
     },
     {
@@ -5859,7 +5886,7 @@
       "source_file": "lib/store-ops/image-compression.ts",
       "source_location": "L1",
       "id": "lib_store_ops_image_compression_ts",
-      "community": 40,
+      "community": 33,
       "norm_label": "image-compression.ts"
     },
     {
@@ -5868,7 +5895,7 @@
       "source_file": "lib/store-ops/image-compression.ts",
       "source_location": "L3",
       "id": "store_ops_image_compression_encode",
-      "community": 40,
+      "community": 33,
       "norm_label": "encode()"
     },
     {
@@ -5877,7 +5904,7 @@
       "source_file": "lib/store-ops/image-compression.ts",
       "source_location": "L7",
       "id": "store_ops_image_compression_prepareimage",
-      "community": 40,
+      "community": 33,
       "norm_label": "prepareimage()"
     },
     {
@@ -5886,7 +5913,7 @@
       "source_file": "lib/store-ops/media.ts",
       "source_location": "L1",
       "id": "lib_store_ops_media_ts",
-      "community": 31,
+      "community": 33,
       "norm_label": "media.ts"
     },
     {
@@ -5895,7 +5922,7 @@
       "source_file": "lib/store-ops/media.ts",
       "source_location": "L4",
       "id": "store_ops_media_mediapath",
-      "community": 31,
+      "community": 33,
       "norm_label": "mediapath()"
     },
     {
@@ -5904,7 +5931,7 @@
       "source_file": "lib/store-ops/media.ts",
       "source_location": "L14",
       "id": "store_ops_media_mediaurl",
-      "community": 31,
+      "community": 33,
       "norm_label": "mediaurl()"
     },
     {
@@ -5994,7 +6021,7 @@
       "source_file": "lib/store-ops/schema.types.ts",
       "source_location": "L1",
       "id": "lib_store_ops_schema_types_ts",
-      "community": 18,
+      "community": 47,
       "norm_label": "schema.types.ts"
     },
     {
@@ -6003,7 +6030,7 @@
       "source_file": "lib/store-ops/schema.types.ts",
       "source_location": "L1",
       "id": "store_ops_schema_types_templateitem",
-      "community": 18,
+      "community": 47,
       "norm_label": "templateitem"
     },
     {
@@ -6012,7 +6039,7 @@
       "source_file": "lib/store-ops/schema.types.ts",
       "source_location": "L2",
       "id": "store_ops_schema_types_table",
-      "community": 18,
+      "community": 47,
       "norm_label": "table"
     },
     {
@@ -6021,7 +6048,7 @@
       "source_file": "lib/store-ops/schema.types.ts",
       "source_location": "L3",
       "id": "store_ops_schema_types_metadata",
-      "community": 18,
+      "community": 47,
       "norm_label": "metadata"
     },
     {
@@ -6030,7 +6057,7 @@
       "source_file": "lib/store-ops/schema.types.ts",
       "source_location": "L4",
       "id": "store_ops_schema_types_operationstables",
-      "community": 18,
+      "community": 47,
       "norm_label": "operationstables"
     },
     {
@@ -6606,7 +6633,7 @@
       "source_file": "lib/supabase/database.types.ts",
       "source_location": "L1",
       "id": "lib_supabase_database_types_ts",
-      "community": 18,
+      "community": 47,
       "norm_label": "database.types.ts"
     },
     {
@@ -6615,7 +6642,7 @@
       "source_file": "lib/supabase/database.types.ts",
       "source_location": "L4",
       "id": "supabase_database_types_json",
-      "community": 47,
+      "community": 23,
       "norm_label": "json"
     },
     {
@@ -6624,7 +6651,7 @@
       "source_file": "lib/supabase/database.types.ts",
       "source_location": "L6",
       "id": "supabase_database_types_database",
-      "community": 18,
+      "community": 47,
       "norm_label": "database"
     },
     {
@@ -6633,7 +6660,7 @@
       "source_file": "lib/supabase/client.ts",
       "source_location": "L1",
       "id": "lib_supabase_client_ts",
-      "community": 21,
+      "community": 22,
       "norm_label": "client.ts"
     },
     {
@@ -6642,7 +6669,7 @@
       "source_file": "lib/supabase/client.ts",
       "source_location": "L4",
       "id": "supabase_client_createclient",
-      "community": 21,
+      "community": 22,
       "norm_label": "createclient()"
     },
     {
@@ -7313,6 +7340,16 @@
     }
   ],
   "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "app/global-error.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "app_global_error_tsx",
+      "target": "app_global_error_globalerror",
+      "confidence_score": 1.0
+    },
     {
       "relation": "imports_from",
       "context": "import",
@@ -15966,28 +16003,6 @@
       "target": "lib_admin_client_ts"
     },
     {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "app/(dashboard)/admin/employees/EmployeeRoleEditor.tsx",
-      "source_location": "L4",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_dashboard_admin_employees_employeeroleeditor_tsx",
-      "target": "app_dashboard_admin_employees_actions_ts"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "app/(dashboard)/admin/employees/EmployeeRoleEditor.tsx",
-      "source_location": "L4",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_dashboard_admin_employees_employeeroleeditor_tsx",
-      "target": "employees_actions_changeemployeerole"
-    },
-    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -16030,17 +16045,6 @@
       "confidence_score": 1.0,
       "source": "app_dashboard_admin_employees_page_tsx",
       "target": "admin_payroll_ismissingschemaerror"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "app/(dashboard)/admin/employees/page.tsx",
-      "source_location": "L4",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_dashboard_admin_employees_page_tsx",
-      "target": "app_dashboard_admin_employees_employeeroleeditor_tsx"
     },
     {
       "relation": "contains",
@@ -16127,36 +16131,6 @@
       "weight": 1.0,
       "source": "employees_page_employeespage",
       "target": "lib_admin_client_getstaffaccess"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "app/(dashboard)/admin/employees/EmployeeRoleEditor.tsx",
-      "source_location": "L9",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_dashboard_admin_employees_employeeroleeditor_tsx",
-      "target": "employees_employeeroleeditor_employeeroleeditor"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "app/(dashboard)/admin/employees/EmployeeRoleEditor.tsx",
-      "source_location": "L7",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_dashboard_admin_employees_employeeroleeditor_tsx",
-      "target": "employees_employeeroleeditor_labels"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "app/(dashboard)/admin/employees/EmployeeRoleEditor.tsx",
-      "source_location": "L6",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_dashboard_admin_employees_employeeroleeditor_tsx",
-      "target": "employees_employeeroleeditor_role"
     },
     {
       "relation": "imports_from",
@@ -22567,12 +22541,75 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "components/native/BiometricLockGate.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "components_native_biometriclockgate_tsx",
+      "target": "lib_public_information_routes_ispublicinformationpath"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "components/native/BiometricLockGate.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "components_native_biometriclockgate_tsx",
+      "target": "lib_public_information_routes_ts"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "components/native/BiometricLockGate.tsx",
+      "source_location": "L17",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "components_native_biometriclockgate_tsx",
+      "target": "native_biometriclockgate_biometriclockgate"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "components/native/BiometricLockGate.tsx",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "native_biometriclockgate_biometriclockgate",
+      "target": "lib_public_information_routes_ispublicinformationpath"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "components/native/BiometricLockSettingsCard.tsx",
+      "source_location": "L19",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "components_native_biometriclocksettingscard_tsx",
+      "target": "native_biometriclocksettingscard_biometriclocksettingscard"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "components/native/BiometricLockSettingsCard.tsx",
+      "source_location": "L14",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "components_native_biometriclocksettingscard_tsx",
+      "target": "native_biometriclocksettingscard_biometriclocksettingscardprops"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "components/native/NativeShellEnhancements.tsx",
       "source_location": "L7",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "components_native_nativeshellenhancements_tsx",
-      "target": "lib_public_information_routes_ispublicinformationpath",
-      "confidence_score": 1.0
+      "target": "lib_public_information_routes_ispublicinformationpath"
     },
     {
       "relation": "imports_from",
@@ -22581,9 +22618,9 @@
       "source_file": "components/native/NativeShellEnhancements.tsx",
       "source_location": "L7",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "components_native_nativeshellenhancements_tsx",
-      "target": "lib_public_information_routes_ts",
-      "confidence_score": 1.0
+      "target": "lib_public_information_routes_ts"
     },
     {
       "relation": "contains",
@@ -22591,9 +22628,9 @@
       "source_file": "components/native/NativeShellEnhancements.tsx",
       "source_location": "L12",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "components_native_nativeshellenhancements_tsx",
-      "target": "native_nativeshellenhancements_isscrollableancestor",
-      "confidence_score": 1.0
+      "target": "native_nativeshellenhancements_isscrollableancestor"
     },
     {
       "relation": "contains",
@@ -22601,9 +22638,9 @@
       "source_file": "components/native/NativeShellEnhancements.tsx",
       "source_location": "L32",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "components_native_nativeshellenhancements_tsx",
-      "target": "native_nativeshellenhancements_nativeshellenhancements",
-      "confidence_score": 1.0
+      "target": "native_nativeshellenhancements_nativeshellenhancements"
     },
     {
       "relation": "calls",
