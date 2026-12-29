@@ -23,7 +23,14 @@ import { downloadCsv } from '@/lib/store-ops/export';
 import type { Database } from '@/lib/supabase/database.types';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import AdminPageSkeleton from '@/components/admin/AdminPageSkeleton';
-import { LEAVE_LABELS, LEAVE_TYPES, type LeaveType } from '@/lib/leave/allowances';
+import {
+    LEAVE_LABELS,
+    LEAVE_TYPES,
+    buildRosterIndex,
+    computeLeaveBreakdown,
+    type LeaveType,
+    type RosterIndex,
+} from '@/lib/leave/allowances';
 
 interface EmployeeOption {
     id: string;
@@ -48,14 +55,6 @@ interface LeaveRequestsWorkspaceProps {
     stores: StoreOption[];
     todayDate: string;
     canManageAllowances: boolean;
-}
-
-function dayCountInclusive(startDate: string, endDate: string): number {
-    const start = new Date(`${startDate.slice(0, 10)}T12:00:00+05:30`);
-    const end = new Date(`${endDate.slice(0, 10)}T12:00:00+05:30`);
-    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 1;
-    const diff = Math.round((end.getTime() - start.getTime()) / 86400_000) + 1;
-    return Math.max(1, diff);
 }
 
 function formatDateRange(startDate: string, endDate: string): string {
@@ -92,6 +91,7 @@ export default function LeaveRequestsWorkspace({
     const supabase = useMemo(() => createClient(), []);
     const [activeTab, setActiveTab] = useState<LeaveTab>('pending');
     const [rows, setRows] = useState<LeaveRow[]>([]);
+    const [rosterByEmployee, setRosterByEmployee] = useState<Map<string, RosterIndex>>(() => new Map());
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [page, setPage] = useState(1);
@@ -130,10 +130,39 @@ export default function LeaveRequestsWorkspace({
         } else {
             setError(null);
             setRows(allRows);
+
+            const employeeIds = [...new Set(allRows.map(r => r.employee_id).filter(Boolean))];
+            if (employeeIds.length > 0) {
+                const startYears = allRows.map(r => r.start_date.slice(0, 4)).sort();
+                const endYears = allRows.map(r => r.end_date.slice(0, 4)).sort();
+                const minYear = startYears[0] || todayDate.slice(0, 4);
+                const maxYear = String(Number(endYears[endYears.length - 1] || todayDate.slice(0, 4)) + 1);
+                const shiftsRes = await supabase
+                    .from('shifts')
+                    .select('employee_id, start_time')
+                    .in('employee_id', employeeIds)
+                    .gte('start_time', `${minYear}-01-01T00:00:00Z`)
+                    .lt('start_time', `${maxYear}-01-01T00:00:00Z`);
+
+                if (!shiftsRes.error && shiftsRes.data) {
+                    const grouped = new Map<string, string[]>();
+                    for (const shift of shiftsRes.data) {
+                        if (!shift.employee_id) continue;
+                        const list = grouped.get(shift.employee_id) ?? [];
+                        list.push(shift.start_time);
+                        grouped.set(shift.employee_id, list);
+                    }
+                    const nextMap = new Map<string, RosterIndex>();
+                    for (const [empId, times] of grouped.entries()) {
+                        nextMap.set(empId, buildRosterIndex(times));
+                    }
+                    setRosterByEmployee(nextMap);
+                }
+            }
         }
         setLoading(false);
         setRefreshing(false);
-    }, [supabase]);
+    }, [supabase, todayDate]);
 
     useEffect(() => {
         void fetchLeaves();
@@ -164,6 +193,11 @@ export default function LeaveRequestsWorkspace({
 
     const currentMonthPrefix = todayDate.slice(0, 7);
 
+    const getLeaveBreakdown = useCallback((row: LeaveRow) => {
+        const roster = rosterByEmployee.get(row.employee_id);
+        return computeLeaveBreakdown(row.start_date, row.end_date, roster);
+    }, [rosterByEmployee]);
+
     const stats = useMemo(() => {
         let pending = 0;
         let pendingDays = 0;
@@ -174,7 +208,7 @@ export default function LeaveRequestsWorkspace({
         let onLeaveToday = 0;
 
         for (const row of scopedRows) {
-            const days = dayCountInclusive(row.start_date, row.end_date);
+            const days = getLeaveBreakdown(row).leaveDays;
             if (row.status === 'pending') {
                 pending++;
                 pendingDays += days;
@@ -202,7 +236,7 @@ export default function LeaveRequestsWorkspace({
             history: approved + declined,
             onLeaveToday,
         };
-    }, [scopedRows, currentMonthPrefix, todayDate]);
+    }, [scopedRows, currentMonthPrefix, todayDate, getLeaveBreakdown]);
 
     const filteredRows = useMemo(() => {
         const subset = scopedRows.filter(row => {
@@ -278,17 +312,21 @@ export default function LeaveRequestsWorkspace({
     };
 
     const handleExportCsv = () => {
-        const headers = ['Employee', 'Branch', 'Start Date', 'End Date', 'Days', 'Leave Type', 'Status', 'Reason'];
-        const csvRows = filteredRows.map(row => [
-            row.profiles?.full_name || 'Staff member',
-            row.profiles?.store_id ? (storeNames.get(row.profiles.store_id) ?? '') : '',
-            row.start_date.slice(0, 10),
-            row.end_date.slice(0, 10),
-            dayCountInclusive(row.start_date, row.end_date),
-            row.leave_type ? LEAVE_LABELS[row.leave_type] : 'Legacy untyped',
-            row.status,
-            row.reason ?? '',
-        ]);
+        const headers = ['Employee', 'Branch', 'Start Date', 'End Date', 'Leave Days', 'Week Offs Excluded', 'Leave Type', 'Status', 'Reason'];
+        const csvRows = filteredRows.map(row => {
+            const breakdown = getLeaveBreakdown(row);
+            return [
+                row.profiles?.full_name || 'Staff member',
+                row.profiles?.store_id ? (storeNames.get(row.profiles.store_id) ?? '') : '',
+                row.start_date.slice(0, 10),
+                row.end_date.slice(0, 10),
+                breakdown.leaveDays,
+                breakdown.weekOffDates.length,
+                row.leave_type ? LEAVE_LABELS[row.leave_type] : 'Legacy untyped',
+                row.status,
+                row.reason ?? '',
+            ];
+        });
         downloadCsv(`leave-requests-${activeTab}-${todayDate}.csv`, headers, csvRows);
     };
 
@@ -490,7 +528,9 @@ export default function LeaveRequestsWorkspace({
                         {pageRows.map(row => {
                             const name = row.profiles?.full_name || 'Staff member';
                             const branchName = row.profiles?.store_id ? storeNames.get(row.profiles.store_id) : null;
-                            const days = dayCountInclusive(row.start_date, row.end_date);
+                            const breakdown = getLeaveBreakdown(row);
+                            const days = breakdown.leaveDays;
+                            const weekOffCount = breakdown.weekOffDates.length;
                             const overlaps = overlapCounts.get(row.id) ?? 0;
                             const isBusy = actingId === row.id;
 
@@ -510,8 +550,13 @@ export default function LeaveRequestsWorkspace({
                                             </p>
                                             <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                                                 <span className="admin-status-chip admin-status-neutral">
-                                                    {days} day{days === 1 ? '' : 's'}
+                                                    {days} leave day{days === 1 ? '' : 's'}
                                                 </span>
+                                                {weekOffCount > 0 && (
+                                                    <span className="admin-status-chip admin-status-neutral">
+                                                        {weekOffCount} week off excl.
+                                                    </span>
+                                                )}
                                                 {row.leave_type && <span className="admin-status-chip admin-status-neutral">{LEAVE_LABELS[row.leave_type]}</span>}
                                                 {stores.length > 1 && branchName && (
                                                     <span className="text-[11.5px] text-[var(--store-muted)]">{branchName}</span>

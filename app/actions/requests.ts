@@ -33,7 +33,13 @@ export async function createLeaveRequestAction(userId: string, startDate: string
     return { success: true, data };
 }
 
-export async function createSwapRequestAction(userId: string, shiftId: string, message: string, note: string | null) {
+export async function createSwapRequestAction(
+    userId: string,
+    shiftId: string,
+    message: string,
+    note: string | null,
+    receiverId?: string | null,
+) {
     const supabase = await createClient();
 
     // 1. Security Check: Verify Session
@@ -45,7 +51,7 @@ export async function createSwapRequestAction(userId: string, shiftId: string, m
     // 2. Insert swap request
     let data;
     try {
-        data = await submitShiftRequest(supabase, userId, shiftId, message, note);
+        data = await submitShiftRequest(supabase, userId, shiftId, message, note, receiverId);
     } catch (error: unknown) {
         return { error: error instanceof Error ? error.message : 'Could not submit the shift request.' };
     }

@@ -25,8 +25,84 @@ export interface LeaveDates {
     status: 'pending' | 'approved' | 'declined';
 }
 
+export interface RosterIndex {
+    workingDates: Set<string>;
+    publishedMonths: Set<string>;
+}
+
+export interface LeaveBreakdown {
+    calendarDays: number;
+    leaveDays: number;
+    weekOffDates: string[];
+    hasUnpublishedMonth: boolean;
+}
+
 function utcDay(value: string): number {
     return Date.parse(`${value.slice(0, 10)}T00:00:00Z`) / 86_400_000;
+}
+
+function isoFromUtcDay(dayNumber: number): string {
+    return new Date(dayNumber * 86_400_000).toISOString().slice(0, 10);
+}
+
+export function buildRosterIndex(shiftStartTimes: readonly string[]): RosterIndex {
+    const workingDates = new Set<string>();
+    const publishedMonths = new Set<string>();
+    for (const raw of shiftStartTimes) {
+        if (!raw || raw.length < 10) continue;
+        const date = raw.slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+        workingDates.add(date);
+        publishedMonths.add(date.slice(0, 7));
+    }
+    return { workingDates, publishedMonths };
+}
+
+/**
+ * Counts leave days between start and end, excluding any date inside a published
+ * roster month where the employee has no scheduled shift (week off).
+ * Unpublished months fall back to counting calendar days so future leave isn't zeroed out.
+ */
+export function computeLeaveBreakdown(
+    start: string,
+    end: string,
+    roster?: RosterIndex | null,
+    year?: number,
+): LeaveBreakdown {
+    const rawFrom = utcDay(start);
+    const rawThrough = utcDay(end);
+    if (!Number.isFinite(rawFrom) || !Number.isFinite(rawThrough) || rawThrough < rawFrom) {
+        return { calendarDays: 0, leaveDays: 0, weekOffDates: [], hasUnpublishedMonth: false };
+    }
+    const from = year !== undefined ? Math.max(rawFrom, utcDay(`${year}-01-01`)) : rawFrom;
+    const through = year !== undefined ? Math.min(rawThrough, utcDay(`${year}-12-31`)) : rawThrough;
+    if (through < from) {
+        return { calendarDays: 0, leaveDays: 0, weekOffDates: [], hasUnpublishedMonth: false };
+    }
+
+    const calendarDays = through - from + 1;
+    if (!roster) {
+        return { calendarDays, leaveDays: calendarDays, weekOffDates: [], hasUnpublishedMonth: false };
+    }
+
+    const weekOffDates: string[] = [];
+    let hasUnpublishedMonth = false;
+    for (let day = from; day <= through; day += 1) {
+        const iso = isoFromUtcDay(day);
+        const month = iso.slice(0, 7);
+        if (!roster.publishedMonths.has(month)) {
+            hasUnpublishedMonth = true;
+        } else if (!roster.workingDates.has(iso)) {
+            weekOffDates.push(iso);
+        }
+    }
+
+    return {
+        calendarDays,
+        leaveDays: Math.max(0, calendarDays - weekOffDates.length),
+        weekOffDates,
+        hasUnpublishedMonth,
+    };
 }
 
 export function daysInYear(start: string, end: string, year: number): number {
@@ -35,10 +111,17 @@ export function daysInYear(start: string, end: string, year: number): number {
     return Number.isFinite(from) && Number.isFinite(through) ? Math.max(0, through - from + 1) : 0;
 }
 
-export function leaveUsage(rows: LeaveDates[], year: number, type: LeaveType): { approved: number; pending: number } {
+export function leaveUsage(
+    rows: LeaveDates[],
+    year: number,
+    type: LeaveType,
+    roster?: RosterIndex | null,
+): { approved: number; pending: number } {
     return rows.reduce((total, row) => {
         if (row.leave_type !== type) return total;
-        const days = daysInYear(row.start_date, row.end_date, year);
+        const days = roster
+            ? computeLeaveBreakdown(row.start_date, row.end_date, roster, year).leaveDays
+            : daysInYear(row.start_date, row.end_date, year);
         if (row.status === 'approved') total.approved += days;
         if (row.status === 'pending') total.pending += days;
         return total;

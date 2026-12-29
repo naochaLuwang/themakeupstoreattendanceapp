@@ -24,7 +24,8 @@ export default function WorkspaceDialog({ open, onClose, labelledBy, children }:
 
     return (
         <dialog ref={dialogRef} aria-labelledby={labelledBy} className="workspace-dialog"
-            onCancel={onClose} onClose={onClose}
+            onCancel={event => { if (event.target === event.currentTarget) onClose(); }}
+            onClose={event => { if (event.target === event.currentTarget) onClose(); }}
             onClick={event => { if (event.target === event.currentTarget) onClose(); }}
             onKeyDown={event => {
                 if (event.key !== 'Tab') return;

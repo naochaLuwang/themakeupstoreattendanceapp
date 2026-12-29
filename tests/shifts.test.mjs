@@ -171,6 +171,48 @@ test('peer approval sends both employee assignments in the same transaction', as
     assert.equal(payload.p_changes[1].employee_id, EMP);
 });
 
+test('peer approval transfers a single shift when receiver is off', async () => {
+    const db = client({ shifts: [source], swap_requests: [{ ...request, receiver_id: OTHER, message: 'Peer swap' }] });
+    await load('lib/shifts/service.ts').reviewShiftRequest(db, request.id, 'approved');
+    const payload = db.calls.find(call => call.operation === 'rpc').payload;
+    assert.equal(payload.p_changes.length, 1);
+    assert.equal(payload.p_changes[0].id, source.id);
+    assert.equal(payload.p_changes[0].employee_id, OTHER);
+});
+
+test('peer submission accepts same-store colleague and rejects cross-store colleague', async () => {
+    const service = load('lib/shifts/service.ts');
+    const peerShift = { ...target, employee_id: OTHER, start_time: '2026-11-24T12:00:00Z', end_time: '2026-11-24T20:00:00Z' };
+    const sameStore = client({
+        shifts: [source, peerShift],
+        profiles: [
+            { id: EMP, store_id: 'store-a' },
+            { id: OTHER, store_id: 'store-a' },
+        ],
+    });
+    const inserted = await service.submitShiftRequest(sameStore, EMP, source.id, 'Peer swap', 'Please cover', OTHER);
+    assert.equal(inserted.receiver_id, OTHER);
+
+    const crossStore = client({
+        shifts: [source, peerShift],
+        profiles: [
+            { id: EMP, store_id: 'store-a' },
+            { id: OTHER, store_id: 'store-b' },
+        ],
+    });
+    await assert.rejects(
+        service.submitShiftRequest(crossStore, EMP, source.id, 'Peer swap', null, OTHER),
+        /same store/,
+    );
+});
+
+test('peer submission rejects empty message and missing colleague profile', async () => {
+    const service = load('lib/shifts/service.ts');
+    const db = client({ profiles: [{ id: EMP, store_id: 'store-a' }] });
+    await assert.rejects(service.submitShiftRequest(db, EMP, source.id, '   ', null, OTHER), /Invalid shift request/);
+    await assert.rejects(service.submitShiftRequest(db, EMP, source.id, 'Peer swap', null, OTHER), /could not be verified/);
+});
+
 test('cancelled requests cannot be approved and database conflicts are shown clearly', async () => {
     const service = load('lib/shifts/service.ts');
     const cancelled = client({ swap_requests: [{ ...request, status: 'cancelled' }] });

@@ -1,277 +1,463 @@
 'use client';
+
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { createClient } from '@/lib/supabase/client';
-import type { Database } from '@/lib/supabase/database.types';
 import { motion, type PanInfo } from 'framer-motion';
 import {
-    Calendar as CalendarIcon, Loader2, ArrowRight,
-    AlertCircle, ArrowUpRight, ArrowDownRight,
-    UserCheck, Activity, ChevronLeft, ChevronRight
+    Activity,
+    AlertCircle,
+    ArrowRight,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
 } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+import { getAttendanceDate } from '@/lib/attendance/date';
+import DatePicker from '@/components/ui/DatePicker';
+import type { Database } from '@/lib/supabase/database.types';
 
 type ActivityLogRow = Database['public']['Tables']['attendance']['Row'] & {
     shifts: { shift_label: string | null; start_time: string; end_time: string | null } | null;
 };
 
+const IST_TIME_ZONE = 'Asia/Kolkata';
+
+function parseIstDay(iso: string): Date {
+    return new Date(`${iso.slice(0, 10)}T00:00:00+05:30`);
+}
+
+function addIstDays(iso: string, days: number): string {
+    const base = parseIstDay(iso);
+    base.setUTCDate(base.getUTCDate() + days);
+    return getAttendanceDate(base);
+}
+
+function formatDateHeaderIst(iso: string): string {
+    const parsed = parseIstDay(iso);
+    if (!Number.isFinite(parsed.getTime())) return iso;
+    return parsed.toLocaleDateString('en-IN', {
+        timeZone: IST_TIME_ZONE,
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    });
+}
+
+function formatDuration(totalMinutes: number): string {
+    const absMins = Math.abs(Math.round(totalMinutes));
+    const h = Math.floor(absMins / 60);
+    const m = absMins % 60;
+    if (h === 0) return `${m}m`;
+    if (m === 0) return `${h}h`;
+    return `${h}h ${m}m`;
+}
+
+function formatTimeIst(iso: string | null | undefined): string {
+    if (!iso) return '--:--';
+    const parsed = new Date(iso);
+    if (!Number.isFinite(parsed.getTime())) return '--:--';
+    return parsed.toLocaleTimeString('en-IN', {
+        timeZone: IST_TIME_ZONE,
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+    });
+}
+
+/** Existing roster timestamps store IST wall times in their UTC components. */
+function formatScheduledWallTime(raw: string | null | undefined): string {
+    if (!raw || !raw.includes('T')) return '--:--';
+    const hhmm = raw.split('T')[1]?.slice(0, 5);
+    if (!hhmm || !hhmm.includes(':')) return '--:--';
+    const [h, m] = hhmm.split(':').map(Number);
+    if (!Number.isFinite(h) || !Number.isFinite(m)) return '--:--';
+    return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+}
+
+function getScheduledIstInstant(dateIso: string, rawShiftTime: string | null | undefined): Date | null {
+    if (!rawShiftTime || !rawShiftTime.includes('T')) return null;
+    const timePart = rawShiftTime.split('T')[1]?.slice(0, 8);
+    if (!timePart) return null;
+    const parsed = new Date(`${dateIso.slice(0, 10)}T${timePart}+05:30`);
+    return Number.isFinite(parsed.getTime()) ? parsed : null;
+}
+
+function shiftToneStyle(label: string | null | undefined): { color: string; bg: string } {
+    const l = (label ?? '').toLowerCase();
+    if (l.includes('morning')) {
+        return { color: '#059669', bg: 'color-mix(in srgb, #10b981 14%, transparent)' };
+    }
+    if (l.includes('evening')) {
+        return { color: '#2563eb', bg: 'color-mix(in srgb, #3b82f6 14%, transparent)' };
+    }
+    if (l.includes('day') || l.includes('full')) {
+        return { color: '#c2410c', bg: 'color-mix(in srgb, #f97316 14%, transparent)' };
+    }
+    if (l.includes('sale')) {
+        return { color: '#a21caf', bg: 'color-mix(in srgb, #d946ef 14%, transparent)' };
+    }
+    return { color: 'var(--store-secondary)', bg: 'var(--store-raised)' };
+}
+
 export default function ActivityLogView({ userId }: { userId: string }) {
     const supabase = useMemo(() => createClient(), []);
+    const todayIst = getAttendanceDate();
+    const [searchDate, setSearchDate] = useState(() => getAttendanceDate());
     const [logs, setLogs] = useState<ActivityLogRow[]>([]);
     const [loading, setLoading] = useState(true);
-    const now = new Date();
-    const [searchDate, setSearchDate] = useState(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`);
+    const [loadError, setLoadError] = useState(false);
 
     const fetchLogs = useCallback(async () => {
         setLoading(true);
-        let query = supabase
+        setLoadError(false);
+        const startIst = `${searchDate}T00:00:00+05:30`;
+        const nextDay = addIstDays(searchDate, 1);
+        const endIst = `${nextDay}T00:00:00+05:30`;
+
+        const { data, error } = await supabase
             .from('attendance')
-            .select(`*, shifts(shift_label, start_time, end_time)`)
+            .select('*, shifts(shift_label, start_time, end_time)')
             .eq('employee_id', userId)
+            .gte('check_in', startIst)
+            .lt('check_in', endIst)
             .order('check_in', { ascending: false });
 
-        if (searchDate) {
-            query = query.gte('check_in', `${searchDate}T00:00:00Z`)
-                .lte('check_in', `${searchDate}T23:59:59Z`);
+        if (error) {
+            setLoadError(true);
+            setLogs([]);
+        } else {
+            setLogs((data || []) as unknown as ActivityLogRow[]);
         }
-
-        const { data, error } = await query;
-        if (!error) setLogs((data || []) as unknown as ActivityLogRow[]);
         setLoading(false);
     }, [searchDate, supabase, userId]);
 
-    useEffect(() => { void fetchLogs(); }, [fetchLogs]);
-
-    // --- NAVIGATION LOGIC ---
-    const navigateDate = (days: number) => {
-        const current = new Date(searchDate);
-        current.setDate(current.getDate() + days);
-        const year = current.getFullYear();
-        const month = String(current.getMonth() + 1).padStart(2, '0');
-        const day = String(current.getDate()).padStart(2, '0');
-        setSearchDate(`${year}-${month}-${day}`);
-    };
+    useEffect(() => {
+        void fetchLogs();
+    }, [fetchLogs]);
 
     const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-        const swipeThreshold = 50;
-        if (info.offset.x > swipeThreshold) {
-            navigateDate(-1);
-        } else if (info.offset.x < -swipeThreshold) {
-            navigateDate(1);
-        }
-    };
-
-    // --- HELPERS ---
-    const getScheduledTime = (attendanceIn: string, shiftScheduled: string | null | undefined) => {
-        if (!shiftScheduled) return null;
-        const actualLogDate = new Date(attendanceIn);
-        const dbShiftDate = new Date(shiftScheduled);
-        const combined = new Date(actualLogDate);
-        combined.setHours(dbShiftDate.getUTCHours(), dbShiftDate.getUTCMinutes(), 0, 0);
-        return combined;
-    };
-
-    const formatDuration = (totalMinutes: number) => {
-        const absMins = Math.abs(totalMinutes);
-        const h = Math.floor(absMins / 60);
-        const m = absMins % 60;
-        return h > 0 ? `${h}h ${m}m` : `${m}m`;
-    };
-
-    const formatTimeDisplay = (dateString: string | null | undefined, useUTC = false) => {
-        if (!dateString) return '--:--';
-        const d = new Date(dateString);
-        return d.toLocaleTimeString('en-US', {
-            hour: '2-digit', minute: '2-digit', hour12: true,
-            ...(useUTC && { timeZone: 'UTC' })
-        });
+        if (info.offset.x > 55) setSearchDate(current => addIstDays(current, -1));
+        else if (info.offset.x < -55) setSearchDate(current => addIstDays(current, 1));
     };
 
     const dayStats = useMemo(() => {
-        const totals = { lateIn: 0, earlyIn: 0, earlyOut: 0, lateOut: 0, totalWork: 0 };
-        logs.forEach(log => {
+        const totals = { lateIn: 0, earlyIn: 0, earlyOut: 0, lateOut: 0, totalWork: 0, active: false };
+        for (const log of logs) {
             const actualIn = new Date(log.check_in);
             const actualOut = log.check_out ? new Date(log.check_out) : null;
-            const schedStart = getScheduledTime(log.check_in, log.shifts?.start_time);
-            const schedEnd = getScheduledTime(log.check_in, log.shifts?.end_time);
+            if (!actualOut) totals.active = true;
+            const logDateIst = getAttendanceDate(actualIn);
+            const schedStart = getScheduledIstInstant(logDateIst, log.shifts?.start_time);
+            let schedEnd = getScheduledIstInstant(logDateIst, log.shifts?.end_time);
+            if (schedStart && schedEnd && schedEnd.getTime() <= schedStart.getTime()) {
+                schedEnd = new Date(schedEnd.getTime() + 86_400_000);
+            }
 
             if (schedStart) {
-                const diff = Math.floor((actualIn.getTime() - schedStart.getTime()) / 60000);
+                const diff = Math.floor((actualIn.getTime() - schedStart.getTime()) / 60_000);
                 if (diff > 0) totals.lateIn += diff;
                 else totals.earlyIn += Math.abs(diff);
             }
             if (schedEnd && actualOut) {
-                const diff = Math.floor((actualOut.getTime() - schedEnd.getTime()) / 60000);
+                const diff = Math.floor((actualOut.getTime() - schedEnd.getTime()) / 60_000);
                 if (diff < 0) totals.earlyOut += Math.abs(diff);
                 else totals.lateOut += diff;
             }
             if (actualOut) {
-                const workMins = Math.floor((actualOut.getTime() - actualIn.getTime()) / 60000);
-                totals.totalWork += workMins;
+                totals.totalWork += Math.max(0, Math.floor((actualOut.getTime() - actualIn.getTime()) / 60_000));
             }
-        });
+        }
         return totals;
     }, [logs]);
+
+    const isToday = searchDate === todayIst;
 
     return (
         <motion.div
             drag="x"
             dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.08}
             onDragEnd={handleDragEnd}
-            className="employee-screen employee-attendance-screen space-y-6"
+            className="employee-screen employee-logs-screen space-y-3.5"
         >
-            <header className="employee-page-heading mb-8">
-                <div className="flex items-center justify-between mb-4">
-                    <div>
-                        <p className="text-sm font-medium text-slate-500 tracking-normal mb-1">Attendance history</p>
-                        <h1 className="text-3xl font-medium text-slate-900">My attendance</h1>
-                    </div>
-                    <div className="relative group">
-                        <input
-                            aria-label="Attendance date" type="date"
-                            value={searchDate}
-                            onChange={(e) => setSearchDate(e.target.value)}
-                            className="opacity-0 absolute inset-0 w-full h-full cursor-pointer z-10"
-                        />
-                        <div className="bg-black p-3 rounded-xl text-white transition-colors">
-                            <CalendarIcon size={20} />
-                        </div>
-                    </div>
+            {/* Compact Header */}
+            <header className="flex items-center justify-between gap-3 pt-1">
+                <div className="min-w-0">
+                    <h1 className="text-2xl font-medium leading-tight tracking-tight" style={{ color: 'var(--store-ink)' }}>
+                        Logs
+                    </h1>
+                    <p className="text-xs" style={{ color: 'var(--store-muted)' }}>
+                        Attendance history · IST
+                    </p>
                 </div>
-
-                <div className="flex items-center gap-3 bg-white p-2 rounded-xl border border-slate-100 shadow-sm">
-                    <button aria-label="Previous day" onClick={() => navigateDate(-1)} className="p-2 hover:bg-slate-50 rounded-xl transition-colors">
-                        <ChevronLeft size={16} className="text-slate-900" />
-                    </button>
-                    <div className="flex-1 text-center text-sm font-medium tracking-normal text-slate-900">
-                        {new Date(searchDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
-                    </div>
-                    <button aria-label="Next day" onClick={() => navigateDate(1)} className="p-2 hover:bg-slate-50 rounded-xl transition-colors">
-                        <ChevronRight size={16} className="text-slate-900" />
-                    </button>
+                <div className="flex shrink-0 items-center gap-1.5">
+                    {!isToday && (
+                        <button
+                            type="button"
+                            onClick={() => setSearchDate(todayIst)}
+                            className="h-9 rounded-xl border px-3 text-xs font-medium transition-colors"
+                            style={{
+                                borderColor: 'var(--store-border)',
+                                background: 'var(--store-surface)',
+                                color: 'var(--store-ink)',
+                            }}
+                        >
+                            Today
+                        </button>
+                    )}
+                    <DatePicker
+                        id="attendance-logs-date"
+                        variant="icon"
+                        label="Jump to date"
+                        ariaLabel="Attendance date (IST)"
+                        value={searchDate}
+                        onChange={next => { if (next) setSearchDate(next); }}
+                    />
                 </div>
             </header>
 
-            {/* DASHBOARD */}
-            <>
-                <div
-                    key={searchDate}
-                    className="employee-attendance-overview space-y-3 mb-8"
+            {/* Compact Date Stepper */}
+            <div
+                className="flex items-center justify-between rounded-2xl border p-1"
+                style={{ borderColor: 'var(--store-border)', background: 'var(--store-surface)' }}
+            >
+                <button
+                    type="button"
+                    aria-label="Previous day"
+                    onClick={() => setSearchDate(current => addIstDays(current, -1))}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl transition-colors"
+                    style={{ color: 'var(--store-ink)' }}
                 >
-                    {/* TOTAL WORKING HOURS CARD */}
-                    <div className="employee-hours-summary bg-white border border-slate-200 p-6 rounded-xl text-slate-900">
-                        <div className="relative z-10">
-                            <p className="text-sm font-medium tracking-normal mb-1">Total work hours</p>
-                            <h3 className="text-3xl font-medium tracking-normal">
-                                {formatDuration(dayStats.totalWork)}
-                            </h3>
-                        </div>
-                    </div>
+                    <ChevronLeft size={16} aria-hidden="true" />
+                </button>
+                <span className="text-sm font-medium" style={{ color: 'var(--store-ink)' }}>
+                    {isToday ? `Today · ${formatDateHeaderIst(searchDate)}` : formatDateHeaderIst(searchDate)}
+                </span>
+                <button
+                    type="button"
+                    aria-label="Next day"
+                    onClick={() => setSearchDate(current => addIstDays(current, 1))}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl transition-colors"
+                    style={{ color: 'var(--store-ink)' }}
+                >
+                    <ChevronRight size={16} aria-hidden="true" />
+                </button>
+            </div>
 
-                    <div className="employee-stat-grid grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <StatCard label="Late arrival" value={formatDuration(dayStats.lateIn)} icon={<AlertCircle size={14} />} color="text-amber-600" bg="bg-amber-50" />
-                        <StatCard label="Early arrival" value={formatDuration(dayStats.earlyIn)} icon={<UserCheck size={14} />} color="text-emerald-600" bg="bg-emerald-50" />
-                        <StatCard label="Early departure" value={formatDuration(dayStats.earlyOut)} icon={<ArrowDownRight size={14} />} color="text-rose-600" bg="bg-rose-50" />
-                        <StatCard label="Overtime" value={formatDuration(dayStats.lateOut)} icon={<ArrowUpRight size={14} />} color="text-blue-600" bg="bg-blue-50" />
+            {/* Unified Compact Hours + Variance Card */}
+            <section
+                aria-label="Daily attendance summary"
+                className="overflow-hidden rounded-2xl border"
+                style={{ borderColor: 'var(--store-border)', background: 'var(--store-surface)' }}
+            >
+                <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+                    <div>
+                        <p className="text-[11px] font-medium" style={{ color: 'var(--store-muted)' }}>
+                            Total worked
+                        </p>
+                        <p
+                            className="mt-0.5 text-3xl font-semibold leading-none tracking-tight"
+                            style={{ color: 'var(--store-ink)', fontFamily: 'var(--employee-display)' }}
+                        >
+                            {formatDuration(dayStats.totalWork)}
+                        </p>
                     </div>
+                    {dayStats.active ? (
+                        <span
+                            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium"
+                            style={{
+                                background: 'color-mix(in srgb, var(--store-positive) 14%, transparent)',
+                                color: 'var(--store-positive)',
+                            }}
+                        >
+                            <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+                            On duty
+                        </span>
+                    ) : logs.length > 0 ? (
+                        <span
+                            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium"
+                            style={{ background: 'var(--store-raised)', color: 'var(--store-secondary)' }}
+                        >
+                            <Clock size={11} aria-hidden="true" />
+                            {logs.length} {logs.length === 1 ? 'session' : 'sessions'}
+                        </span>
+                    ) : null}
                 </div>
-            </>
 
-            {/* LOGS LIST */}
-            <div className="employee-log-list space-y-4">
-                {loading ? (
-                    <div className="flex justify-center py-20"><Loader2 className="animate-spin" size={30} /></div>
-                ) : logs.length > 0 ? (
-                    logs.map((log) => {
+                <div
+                    className="grid grid-cols-4 divide-x border-t"
+                    style={{ borderColor: 'var(--store-border)', background: 'var(--store-canvas)' }}
+                >
+                    {([
+                        ['Late in', dayStats.lateIn, dayStats.lateIn > 0 ? 'var(--store-warning)' : 'var(--store-ink)'],
+                        ['Early in', dayStats.earlyIn, dayStats.earlyIn > 0 ? 'var(--store-positive)' : 'var(--store-ink)'],
+                        ['Early out', dayStats.earlyOut, dayStats.earlyOut > 0 ? 'var(--store-negative)' : 'var(--store-ink)'],
+                        ['Overtime', dayStats.lateOut, dayStats.lateOut > 0 ? '#2563eb' : 'var(--store-ink)'],
+                    ] as const).map(([label, mins, color]) => (
+                        <div key={label} className="px-2 py-2.5 text-center" style={{ borderColor: 'var(--store-border)' }}>
+                            <p className="text-[10px] font-medium" style={{ color: 'var(--store-muted)' }}>
+                                {label}
+                            </p>
+                            <p className="mt-0.5 text-xs font-semibold" style={{ color }}>
+                                {formatDuration(mins)}
+                            </p>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            {/* Sessions List */}
+            <section aria-label="Attendance sessions" className="space-y-2.5">
+                {loadError ? (
+                    <div
+                        role="alert"
+                        className="flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-xs"
+                        style={{
+                            borderColor: 'color-mix(in srgb, var(--store-negative) 30%, var(--store-border))',
+                            background: 'var(--store-surface)',
+                            color: 'var(--store-negative)',
+                        }}
+                    >
+                        <span className="flex items-center gap-2">
+                            <AlertCircle size={14} aria-hidden="true" />
+                            Could not load attendance logs.
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => void fetchLogs()}
+                            className="rounded-lg border px-2.5 py-1 font-medium"
+                            style={{ borderColor: 'var(--store-border)', color: 'var(--store-ink)' }}
+                        >
+                            Retry
+                        </button>
+                    </div>
+                ) : loading ? (
+                    <div className="space-y-2.5" aria-busy="true" aria-label="Loading logs">
+                        {[1, 2].map(i => (
+                            <div key={i} className="h-24 animate-pulse rounded-2xl" style={{ background: 'var(--store-raised)' }} />
+                        ))}
+                    </div>
+                ) : logs.length === 0 ? (
+                    <div
+                        className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border px-5 py-10 text-center"
+                        style={{ borderColor: 'var(--store-border)', background: 'var(--store-surface)' }}
+                    >
+                        <Activity size={20} style={{ color: 'var(--store-muted)' }} aria-hidden="true" />
+                        <p className="text-sm font-medium" style={{ color: 'var(--store-ink)' }}>
+                            No check-ins recorded
+                        </p>
+                        <p className="text-xs" style={{ color: 'var(--store-muted)' }}>
+                            Swipe left or right to check another day.
+                        </p>
+                    </div>
+                ) : (
+                    logs.map(log => {
                         const actualIn = new Date(log.check_in);
                         const actualOut = log.check_out ? new Date(log.check_out) : null;
-                        const schedStart = getScheduledTime(log.check_in, log.shifts?.start_time);
-                        const schedEnd = getScheduledTime(log.check_in, log.shifts?.end_time);
+                        const logDateIst = getAttendanceDate(actualIn);
+                        const schedStart = getScheduledIstInstant(logDateIst, log.shifts?.start_time);
+                        let schedEnd = getScheduledIstInstant(logDateIst, log.shifts?.end_time);
+                        if (schedStart && schedEnd && schedEnd.getTime() <= schedStart.getTime()) {
+                            schedEnd = new Date(schedEnd.getTime() + 86_400_000);
+                        }
 
-                        const diffIn = schedStart ? Math.floor((actualIn.getTime() - schedStart.getTime()) / 60000) : 0;
-                        const diffOut = (schedEnd && actualOut) ? Math.floor((actualOut.getTime() - schedEnd.getTime()) / 60000) : 0;
-
-                        // Session Work Calculation
+                        const diffIn = schedStart ? Math.floor((actualIn.getTime() - schedStart.getTime()) / 60_000) : 0;
+                        const diffOut = schedEnd && actualOut ? Math.floor((actualOut.getTime() - schedEnd.getTime()) / 60_000) : 0;
                         const sessionMins = actualOut
-                            ? Math.floor((actualOut.getTime() - actualIn.getTime()) / 60000)
+                            ? Math.max(0, Math.floor((actualOut.getTime() - actualIn.getTime()) / 60_000))
                             : 0;
+                        const tone = shiftToneStyle(log.shifts?.shift_label);
 
                         return (
-                            <div
+                            <article
                                 key={log.id}
-                                className="employee-log-record bg-white border border-slate-100 p-6 rounded-xl shadow-sm"
+                                className="rounded-2xl border p-3.5 sm:p-4"
+                                style={{ borderColor: 'var(--store-border)', background: 'var(--store-surface)' }}
                             >
-                                <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div className="employee-record-date w-12 h-14 bg-black rounded-xl flex flex-col items-center justify-center text-white">
-                                            <span className="text-xs font-medium">{actualIn.toLocaleDateString('en-US', { month: 'short' })}</span>
-                                            <span className="text-sm font-medium mt-1">{actualIn.getDate()}</span>
-                                        </div>
-                                        <div>
-                                            <p className="text-sm font-medium text-slate-900 tracking-normal leading-none">{log.shifts?.shift_label || 'Shift'}</p>
-                                            <p className="text-xs font-medium text-slate-500 mt-2">
-                                                Sched: {formatTimeDisplay(log.shifts?.start_time, true)} - {formatTimeDisplay(log.shifts?.end_time, true)}
-                                            </p>
-                                        </div>
+                                <div className="flex items-start justify-between gap-2">
+                                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                                        <span
+                                            className="rounded-md px-2 py-0.5 text-xs font-semibold"
+                                            style={{ color: tone.color, background: tone.bg }}
+                                        >
+                                            {log.shifts?.shift_label || 'Shift'}
+                                        </span>
+                                        {log.shifts?.start_time && (
+                                            <span className="text-[11px]" style={{ color: 'var(--store-muted)' }}>
+                                                {formatScheduledWallTime(log.shifts.start_time)} – {formatScheduledWallTime(log.shifts.end_time)}
+                                            </span>
+                                        )}
                                     </div>
-
-                                    <div className="flex flex-col items-end gap-1">
-                                        {diffIn > 0 ? <Badge text={`Late ${formatDuration(diffIn)}`} color="amber" /> : <Badge text={`Early ${formatDuration(diffIn)}`} color="emerald" />}
-                                        {actualOut && (diffOut < 0 ? <Badge text={`Early ${formatDuration(diffOut)}`} color="rose" /> : <Badge text={`OT ${formatDuration(diffOut)}`} color="blue" />)}
+                                    <div className="flex shrink-0 flex-wrap justify-end gap-1">
+                                        {schedStart && diffIn !== 0 && (
+                                            <span
+                                                className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                                                style={{
+                                                    color: diffIn > 0 ? 'var(--store-warning)' : 'var(--store-positive)',
+                                                    background: diffIn > 0
+                                                        ? 'color-mix(in srgb, var(--store-warning) 14%, transparent)'
+                                                        : 'color-mix(in srgb, var(--store-positive) 12%, transparent)',
+                                                }}
+                                            >
+                                                {diffIn > 0 ? `Late ${formatDuration(diffIn)}` : `Early ${formatDuration(diffIn)}`}
+                                            </span>
+                                        )}
+                                        {actualOut && schedEnd && diffOut !== 0 && (
+                                            <span
+                                                className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                                                style={{
+                                                    color: diffOut < 0 ? 'var(--store-negative)' : '#2563eb',
+                                                    background: diffOut < 0
+                                                        ? 'color-mix(in srgb, var(--store-negative) 12%, transparent)'
+                                                        : 'color-mix(in srgb, #3b82f6 14%, transparent)',
+                                                }}
+                                            >
+                                                {diffOut < 0 ? `Early out ${formatDuration(diffOut)}` : `OT ${formatDuration(diffOut)}`}
+                                            </span>
+                                        )}
                                     </div>
                                 </div>
 
-                                <div className="flex items-center justify-between bg-slate-50/80 rounded-xl p-4 border border-slate-100 relative">
-                                    <div className="space-y-1">
-                                        <p className="text-xs font-medium text-slate-500 tracking-normal">In</p>
-                                        <p className="text-xs font-medium text-slate-900">{formatTimeDisplay(log.check_in)}</p>
+                                <div
+                                    className="mt-3 flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5"
+                                    style={{ borderColor: 'var(--store-border)', background: 'var(--store-canvas)' }}
+                                >
+                                    <div>
+                                        <p className="text-[10px] font-medium uppercase tracking-wide" style={{ color: 'var(--store-muted)' }}>
+                                            In
+                                        </p>
+                                        <p className="text-sm font-semibold" style={{ color: 'var(--store-ink)' }}>
+                                            {formatTimeIst(log.check_in)}
+                                        </p>
                                     </div>
 
-                                    {/* Duration above Arrow */}
-                                    <div className="flex flex-col items-center justify-center">
-                                        <span className="text-xs font-medium text-indigo-600 mb-0.5">
-                                            {log.check_out ? formatDuration(sessionMins) : 'Active'}
+                                    <div className="flex flex-col items-center">
+                                        <span
+                                            className="text-[11px] font-semibold"
+                                            style={{ color: actualOut ? 'var(--store-accent-ink)' : 'var(--store-positive)' }}
+                                        >
+                                            {actualOut ? formatDuration(sessionMins) : 'Active'}
                                         </span>
-                                        <ArrowRight size={14} className="text-slate-500" />
+                                        <ArrowRight size={13} style={{ color: 'var(--store-muted)' }} aria-hidden="true" />
                                     </div>
 
-                                    <div className="text-right space-y-1">
-                                        <p className="text-xs font-medium text-slate-500 tracking-normal">Out</p>
-                                        <p className={`text-xs font-medium ${log.check_out ? 'text-slate-900' : 'text-emerald-500 '}`}>
-                                            {log.check_out ? formatTimeDisplay(log.check_out) : 'On Duty'}
+                                    <div className="text-right">
+                                        <p className="text-[10px] font-medium uppercase tracking-wide" style={{ color: 'var(--store-muted)' }}>
+                                            Out
+                                        </p>
+                                        <p
+                                            className="text-sm font-semibold"
+                                            style={{ color: actualOut ? 'var(--store-ink)' : 'var(--store-positive)' }}
+                                        >
+                                            {actualOut ? formatTimeIst(log.check_out) : 'On duty'}
                                         </p>
                                     </div>
                                 </div>
-                            </div>
+                            </article>
                         );
                     })
-                ) : (
-                    <div className="text-center py-20 bg-white rounded-xl border border-dashed border-slate-200">
-                        <Activity size={32} className="mx-auto text-slate-200 mb-2" />
-                        <p className="text-sm font-medium text-slate-500 tracking-normal">No attendance records for this day</p>
-                    </div>
                 )}
-            </div>
+            </section>
         </motion.div>
     );
-}
-
-function StatCard({ label, value, icon, color, bg }: { label: string; value: string | number; icon: React.ReactNode; color: string; bg: string }) {
-    return (
-        <div className={`employee-stat ${bg} p-4 rounded-xl border border-black/5 shadow-sm`}>
-            <div className={`flex items-center gap-2 ${color} mb-1`}>
-                {icon}
-                <span className="text-xs font-medium tracking-normal">{label}</span>
-            </div>
-            <p className="text-lg font-medium text-slate-900">{value}</p>
-        </div>
-    );
-}
-
-function Badge({ text, color }: { text: string, color: 'amber' | 'emerald' | 'rose' | 'blue' }) {
-    const colors = {
-        amber: 'text-amber-600 bg-amber-50 border-amber-100',
-        emerald: 'text-emerald-600 bg-emerald-50 border-emerald-100',
-        rose: 'text-rose-600 bg-rose-50 border-rose-100',
-        blue: 'text-blue-600 bg-blue-50 border-blue-100'
-    };
-    return <span className={`text-xs font-medium  px-2 py-0.5 rounded-md border ${colors[color]}`}>{text}</span>;
 }

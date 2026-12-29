@@ -9,19 +9,21 @@ type RequestRow = Database['public']['Tables']['swap_requests']['Row'];
 
 export async function getRequestShifts(client: Client, request: Pick<RequestRow, 'shift_id' | 'requestor_id' | 'receiver_id' | 'message'>) {
     if (!request.shift_id) throw new Error('No scheduled shift is linked to this request.');
+    const isPeer = Boolean(request.receiver_id && request.receiver_id !== request.requestor_id);
     const { data: source, error } = await client.from('shifts').select('*').eq('id', request.shift_id).single();
     if (error || !source) throw new Error('The requested shift could not be loaded. Refresh and try again.');
     if (source.employee_id !== request.requestor_id) throw new Error('This shift no longer belongs to the employee who requested it.');
     const date = shiftDate(source);
-    const change = parseShiftRequest(request.message || '', date, Boolean(request.receiver_id && request.receiver_id !== request.requestor_id));
+    const change = parseShiftRequest(request.message || '', date, isPeer);
     const targetDate = change.kind === 'date' ? change.targetDate : date;
     if (date < getAttendanceDate() || targetDate < getAttendanceDate()) throw new Error('Past shifts cannot be changed through an ordinary shift request.');
 
     let target: ShiftState | null = null;
     if (change.kind !== 'time') {
         const targetEmployee = change.kind === 'peer' ? request.receiver_id : request.requestor_id;
+        if (!targetEmployee) throw new Error('This request is missing the target employee.');
         const nextDate = new Date(Date.parse(`${targetDate}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
-        const result = await client.from('shifts').select('*').eq('employee_id', targetEmployee!)
+        const result = await client.from('shifts').select('*').eq('employee_id', targetEmployee)
             .gte('start_time', `${targetDate}T00:00:00Z`).lt('start_time', `${nextDate}T00:00:00Z`).neq('id', source.id);
         if (result.error) throw new Error('Could not verify the other date. Refresh and try again.');
         if (result.data.length > 1) throw new Error('More than one shift exists on the other date. Ask an administrator to review the schedule.');
@@ -40,19 +42,46 @@ export async function getRequestShifts(client: Client, request: Pick<RequestRow,
     if (linked.error || dated.error) throw new Error('Could not verify attendance. No changes were made; please retry.');
     const attendance = [...linked.data, ...dated.data];
     if (affected.some(row => isShiftLocked(row, attendance)) || attendance.some(row =>
-        !row.shift_id && getAttendanceDate(new Date(row.check_in)) === targetDate
+        !row.shift_id && employeeIds.includes(row.employee_id) && getAttendanceDate(new Date(row.check_in)) === targetDate
     )) throw new Error(SHIFT_LOCK_MESSAGE);
     return { source, target, change, affected };
 }
 
-export async function submitShiftRequest(client: Client, userId: string, shiftId: string, message: string, note: string | null) {
-    if (typeof shiftId !== 'string' || typeof message !== 'string' || message.length > 1000 || (note !== null && (typeof note !== 'string' || note.length > 2000))) {
+export async function submitShiftRequest(
+    client: Client,
+    userId: string,
+    shiftId: string,
+    message: string,
+    note: string | null,
+    receiverId?: string | null,
+) {
+    const trimmedMessage = typeof message === 'string' ? message.trim() : '';
+    const targetReceiverId = receiverId?.trim() || userId;
+    if (typeof shiftId !== 'string' || !shiftId.trim() || !trimmedMessage || trimmedMessage.length > 1000
+        || (note !== null && (typeof note !== 'string' || note.length > 2000))) {
         throw new Error('Invalid shift request.');
     }
-    await getRequestShifts(client, { shift_id: shiftId, requestor_id: userId, receiver_id: userId, message });
+    if (targetReceiverId !== userId) {
+        const { data: profiles, error: profileError } = await client
+            .from('profiles')
+            .select('id, store_id')
+            .in('id', [userId, targetReceiverId]);
+        if (profileError || !profiles || profiles.length !== 2) {
+            throw new Error('Selected colleague could not be verified.');
+        }
+        const requestorProfile = profiles.find(p => p.id === userId);
+        const receiverProfile = profiles.find(p => p.id === targetReceiverId);
+        if (!requestorProfile || !receiverProfile) {
+            throw new Error('Selected colleague could not be verified.');
+        }
+        if (requestorProfile.store_id && receiverProfile.store_id && requestorProfile.store_id !== receiverProfile.store_id) {
+            throw new Error('Peer swaps are only allowed between colleagues assigned to the same store.');
+        }
+    }
+    await getRequestShifts(client, { shift_id: shiftId, requestor_id: userId, receiver_id: targetReceiverId, message: trimmedMessage });
     const { data, error } = await client.from('swap_requests').insert({
-        requestor_id: userId, receiver_id: userId, shift_id: shiftId,
-        message, note: note?.trim() || null, status: 'pending',
+        requestor_id: userId, receiver_id: targetReceiverId, shift_id: shiftId,
+        message: trimmedMessage, note: note?.trim() || null, status: 'pending',
     }).select().single();
     if (error) throw new Error(scheduleError(error));
     return data;
@@ -81,6 +110,7 @@ export async function reviewShiftRequest(client: Client, id: string, decision: '
         if (Date.parse(end) <= Date.parse(start)) end = new Date(Date.parse(end) + 86400000).toISOString();
         changes = [{ ...shiftSnapshot(source), start_time: start, end_time: end, shift_label: preset.label }];
     } else if (change.kind === 'peer') {
+        if (!request.receiver_id) throw new Error('This peer swap is missing the receiving employee.');
         changes = [{ ...shiftSnapshot(source), employee_id: request.receiver_id }];
         if (target) changes.push({ ...shiftSnapshot(target), employee_id: request.requestor_id });
     } else if (target) {

@@ -93,6 +93,7 @@ export default function AdminRequestManager() {
     const [loadError, setLoadError] = useState<string | null>(null);
     const [processingId, setProcessingId] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
+    const [isAdmin, setIsAdmin] = useState(true);
 
     const fetchRequests = useCallback(
         async (silent = false) => {
@@ -117,6 +118,12 @@ export default function AdminRequestManager() {
     );
 
     useEffect(() => {
+        void (async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) return;
+            const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
+            if (profile) setIsAdmin(profile.role === 'admin');
+        })();
         void fetchRequests();
         const channel = supabase
             .channel('admin_request_sync')
@@ -349,7 +356,9 @@ export default function AdminRequestManager() {
                         {filtered.map((req) => {
                             const kind = requestKind(req);
                             const KindIcon = kind.Icon;
-                            const isLocked = Boolean(req.shifts?.attendance_started_at && !isOverrideRequest(req));
+                            const isOverride = isOverrideRequest(req);
+                            const isLocked = Boolean(req.shifts?.attendance_started_at && !isOverride);
+                            const overrideRestricted = isOverride && !isAdmin;
                             const busy = processingId === req.id;
 
                             return (
@@ -408,6 +417,11 @@ export default function AdminRequestManager() {
                                                         {SHIFT_LOCK_MESSAGE}
                                                     </p>
                                                 )}
+                                                {overrideRestricted && req.status === 'pending' && (
+                                                    <p className="text-xs" style={{ color: 'var(--store-warning)' }}>
+                                                        Administrator approval is required for re-entry overrides.
+                                                    </p>
+                                                )}
                                             </div>
                                         </div>
 
@@ -426,8 +440,8 @@ export default function AdminRequestManager() {
                                                     </button>
                                                     <button
                                                         type="button"
-                                                        disabled={Boolean(processingId) || isLocked}
-                                                        title={isLocked ? SHIFT_LOCK_MESSAGE : undefined}
+                                                        disabled={Boolean(processingId) || isLocked || overrideRestricted}
+                                                        title={isLocked ? SHIFT_LOCK_MESSAGE : overrideRestricted ? 'Administrator approval is required for re-entry overrides.' : undefined}
                                                         aria-label={`Approve request from ${req.requestor?.full_name || 'staff'}`}
                                                         onClick={() => void handleAction(req, 'approved')}
                                                         className="admin-btn-primary flex-1 sm:flex-none disabled:opacity-50"

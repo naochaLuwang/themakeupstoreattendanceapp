@@ -17,11 +17,18 @@ import type { Database } from '@/lib/supabase/database.types';
 import {
     ChevronLeft, ChevronRight, ChevronDown, CheckCircle2, X,
     AlertCircle, LockKeyhole,
-    RefreshCcw, ArrowLeftRight, XCircle
+    RefreshCcw, XCircle, Users, Loader2
 } from 'lucide-react';
 
 type Store = Database['public']['Tables']['stores']['Row'];
 type ShiftPreset = Database['public']['Tables']['shift_presets']['Row'];
+type ColleagueOption = {
+    id: string;
+    full_name: string | null;
+    shift_label: string | null;
+    has_shift: boolean;
+    locked: boolean;
+};
 export default function EmployeeShiftView({ userId, firstName = 'there' }: { userId: string; firstName?: string }) {
     const [supabase] = useState(() => createClient());
     const [todayStr, setTodayStr] = useState(() => getAttendanceDate());
@@ -48,13 +55,16 @@ export default function EmployeeShiftView({ userId, firstName = 'there' }: { use
     // Interchange & Request States
     const [isInterchangeModalOpen, setIsInterchangeModalOpen] = useState(false);
     const [sourceDay, setSourceDay] = useState<CalendarDay | null>(null);
-    const [targetDay, setTargetDay] = useState<CalendarDay | null>(null);
     const [shiftPresets, setShiftPresets] = useState<ShiftPreset[]>([]);
     const [selectedNewShift, setSelectedNewShift] = useState<ShiftPreset | null>(null);
     const [cancellingRequestId, setCancellingRequestId] = useState<string | null>(null);
-    const [interchangeMode, setInterchangeMode] = useState<'shift_type' | 'swap_date'>('shift_type');
+    const [interchangeMode, setInterchangeMode] = useState<'shift_type' | 'peer'>('shift_type');
     const [interchangeNote, setInterchangeNote] = useState('');
     const [sendingRequest, setSendingRequest] = useState(false);
+    const [colleagues, setColleagues] = useState<ColleagueOption[]>([]);
+    const [colleaguesLoading, setColleaguesLoading] = useState(false);
+    const [colleaguesError, setColleaguesError] = useState<string | null>(null);
+    const [selectedColleague, setSelectedColleague] = useState<ColleagueOption | null>(null);
 
     const [locationPolicy, setLocationPolicy] = useState<{ maxAccuracyMeters: number; maxLocationAgeSeconds: number } | undefined>();
     const [smartQrEnabled, setSmartQrEnabled] = useState(false);
@@ -367,33 +377,54 @@ export default function EmployeeShiftView({ userId, firstName = 'there' }: { use
         }
     };
 
+    const loadColleagues = useCallback(async (date: string) => {
+        setColleaguesLoading(true);
+        setColleaguesError(null);
+        try {
+            const response = await fetch(`/api/requests/swap/colleagues?date=${encodeURIComponent(date)}`, { cache: 'no-store' });
+            const result = await response.json().catch(() => null) as { colleagues?: ColleagueOption[]; error?: string } | null;
+            if (!response.ok || !result?.colleagues) {
+                throw new Error(result?.error || 'Could not load colleagues.');
+            }
+            setColleagues(result.colleagues);
+        } catch (error: unknown) {
+            setColleagues([]);
+            setColleaguesError(error instanceof Error ? error.message : 'Could not load colleagues.');
+        } finally {
+            setColleaguesLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (isInterchangeModalOpen && interchangeMode === 'peer' && sourceDay?.fullDate) {
+            void loadColleagues(sourceDay.fullDate);
+        }
+    }, [isInterchangeModalOpen, interchangeMode, sourceDay?.fullDate, loadColleagues]);
+
     const handleInterchangeRequest = async () => {
         if (sendingRequest) return;
-        if (isDayLocked(sourceDay) || (interchangeMode === 'swap_date' && isDayLocked(targetDay))) {
+        if (isDayLocked(sourceDay)) {
             showToast(SHIFT_LOCK_MESSAGE);
             return;
         }
         let message = "";
         let shiftIdToUpdate: string | null = null;
+        let receiverId: string | undefined;
 
         if (interchangeMode === 'shift_type' && sourceDay?.active && selectedNewShift) {
             message = `Shift Change: Move from ${sourceDay.label} to ${selectedNewShift.label} for ${sourceDay.fullDate}`;
             shiftIdToUpdate = sourceDay.id || null;
-        }
-        else if (interchangeMode === 'swap_date' && sourceDay && targetDay) {
-            if (sourceDay.active && !targetDay.active) {
-                message = `Request day off on ${sourceDay.fullDate} (working day) and instead work on my off day ${targetDay.fullDate}.`;
-                shiftIdToUpdate = sourceDay.id || null;
-            } else if (!sourceDay.active && targetDay.active) {
-                message = `Request to work on my off day ${sourceDay.fullDate} and take ${targetDay.fullDate} off instead.`;
-                shiftIdToUpdate = targetDay.id || null;
-            } else if (sourceDay.active && targetDay.active) {
-                message = `Swap my shift on ${sourceDay.fullDate} with shift on ${targetDay.fullDate}.`;
-                shiftIdToUpdate = sourceDay.id || null;
-            } else {
-                showToast("Invalid swap: both days are off.", "error");
+        } else if (interchangeMode === 'peer' && sourceDay?.active && selectedColleague) {
+            if (selectedColleague.locked) {
+                showToast(SHIFT_LOCK_MESSAGE);
                 return;
             }
+            const colleagueName = selectedColleague.full_name || 'colleague';
+            message = selectedColleague.has_shift
+                ? `Peer swap with ${colleagueName} on ${sourceDay.fullDate} (${sourceDay.label || 'Shift'} ↔ ${selectedColleague.shift_label || 'Shift'}).`
+                : `Peer swap: transfer my ${sourceDay.label || 'shift'} on ${sourceDay.fullDate} to ${colleagueName}.`;
+            shiftIdToUpdate = sourceDay.id || null;
+            receiverId = selectedColleague.id;
         } else {
             showToast("Please complete the selection.", "error");
             return;
@@ -413,7 +444,8 @@ export default function EmployeeShiftView({ userId, firstName = 'there' }: { use
                     userId,
                     shiftId: shiftIdToUpdate,
                     message,
-                    note: interchangeNote.trim() || null
+                    note: interchangeNote.trim() || null,
+                    receiverId,
                 })
             });
 
@@ -422,8 +454,8 @@ export default function EmployeeShiftView({ userId, firstName = 'there' }: { use
             if (response.ok && result.success) {
                 showToast("Sent to Admin", "success");
                 setIsInterchangeModalOpen(false);
-                setTargetDay(null);
                 setSelectedNewShift(null);
+                setSelectedColleague(null);
                 setInterchangeNote('');
                 fetchEverything();
             } else {
@@ -437,6 +469,7 @@ export default function EmployeeShiftView({ userId, firstName = 'there' }: { use
     };
 
     const handleCancelRequest = async (requestId: string) => {
+        if (cancellingRequestId) return;
         setCancellingRequestId(requestId);
         const { data, error } = await supabase.from('swap_requests').update({ status: 'cancelled' }).eq('id', requestId).eq('status', 'pending').select('id');
         if (!error && data?.length) {
@@ -460,8 +493,41 @@ export default function EmployeeShiftView({ userId, firstName = 'there' }: { use
         return { bg: 'bg-slate-50', text: 'text-slate-700', label: d.label || 'Regular', dot: 'bg-slate-400' };
     };
 
+    const getScheduleKind = (d: CalendarDay | null | undefined): { kind: 'morning' | 'evening' | 'day' | 'sale' | 'work' | 'off' | 'leave'; code: string; name: string } => {
+        if (!d) return { kind: 'off', code: '', name: 'Loading' };
+        if (d.isLeave) return { kind: 'leave', code: 'LV', name: 'Leave' };
+        if (!d.active) return { kind: 'off', code: 'OFF', name: 'Off' };
+        const label = (d.label || '').toLowerCase();
+        if (label.includes('morning')) return { kind: 'morning', code: 'AM', name: 'Morning' };
+        if (label.includes('evening')) return { kind: 'evening', code: 'PM', name: 'Evening' };
+        if (label.includes('sale')) return { kind: 'sale', code: 'SL', name: d.label || 'Sale' };
+        if (label.includes('day') || label.includes('full')) return { kind: 'day', code: 'DAY', name: d.label || 'Day' };
+        return { kind: 'work', code: 'WRK', name: d.label || 'Working' };
+    };
+
     const activeDayData = schedule.find(day => day.fullDate === selectedDate);
     const visibleDates = monthExpanded ? schedule.map(day => day.fullDate) : weekDates(selectedDate);
+    const visibleSummary = visibleDates.reduce(
+        (acc, date) => {
+            const day = schedule.find(value => value.fullDate === date);
+            if (!day) return acc;
+            const info = getScheduleKind(day);
+            acc[info.kind] = (acc[info.kind] || 0) + 1;
+            if (day.request) acc.pending += 1;
+            return acc;
+        },
+        { morning: 0, evening: 0, day: 0, sale: 0, work: 0, off: 0, leave: 0, pending: 0 }
+    );
+    const summaryParts = [
+        visibleSummary.morning > 0 ? `${visibleSummary.morning} Morning` : null,
+        visibleSummary.evening > 0 ? `${visibleSummary.evening} Evening` : null,
+        visibleSummary.day > 0 ? `${visibleSummary.day} Day` : null,
+        visibleSummary.sale > 0 ? `${visibleSummary.sale} Sale` : null,
+        visibleSummary.work > 0 ? `${visibleSummary.work} Work` : null,
+        visibleSummary.off > 0 ? `${visibleSummary.off} Off` : null,
+        visibleSummary.leave > 0 ? `${visibleSummary.leave} Leave` : null,
+    ].filter(Boolean) as string[];
+    const activeDayKind = getScheduleKind(activeDayData);
     const isDayLocked = (day: CalendarDay | null | undefined) => Boolean(day && (
         day.locked || schedule.find(current => current.fullDate === day.fullDate)?.locked ||
         ((attendanceStatus === 'active' || attendanceStatus === 'completed') && attendanceRecord &&
@@ -521,28 +587,76 @@ export default function EmployeeShiftView({ userId, firstName = 'there' }: { use
                             {visibleDates.map((date, index) => {
                                 const day = schedule.find(value => value.fullDate === date);
                                 const unavailable = calendarLoading || !day;
-                                const state = day?.isLeave ? 'leave' : day?.active ? 'work' : 'off';
+                                const info = getScheduleKind(day);
                                 return <button type="button" key={date} disabled={unavailable} onClick={() => selectDate(date)}
-                                    className={`employee-home-date ${unavailable ? 'is-loading' : `is-${state}`} ${new Date(`${date}T12:00Z`).getUTCMonth() !== currentMonth ? 'is-adjacent' : ''}`}
+                                    className={`employee-home-date ${unavailable ? 'is-loading' : `is-${info.kind}`} ${new Date(`${date}T12:00Z`).getUTCMonth() !== currentMonth ? 'is-adjacent' : ''}`}
                                     aria-label={`${scheduleDateLabel(date)}, ${unavailable ? 'Loading' : day?.isLeave ? 'Leave' : day?.active ? day.label || 'Working day' : 'Day off'}${day?.request ? ', change requested' : ''}`}
                                     aria-pressed={date === selectedDate} aria-current={date === todayStr ? 'date' : undefined}>
+                                    {!unavailable && day?.request && <span className="employee-date-pending" aria-hidden="true" />}
                                     {!monthExpanded && <span className="employee-date-weekday">{weekDays[index].slice(0, 3)}</span>}
-                                    <span>{Number(date.slice(8, 10))}</span><i aria-hidden="true" />
+                                    <span>{Number(date.slice(8, 10))}</span>
+                                    {!monthExpanded ? (
+                                        <span className={`employee-date-code is-${unavailable ? 'loading' : info.kind}`} aria-hidden="true">
+                                            {unavailable ? '·' : info.code}
+                                        </span>
+                                    ) : (
+                                        <i aria-hidden="true" />
+                                    )}
                                 </button>;
                             })}
                         </div>
                     )}
-                    <div className="employee-home-legend"><span><i className="is-work" />Working</span><span><i className="is-off" />Off</span><span><i className="is-leave" />Leave</span></div>
+                    <div className="employee-home-legend" aria-label="Schedule legend">
+                        <span><i className="is-morning" />Morning</span>
+                        <span><i className="is-evening" />Evening</span>
+                        {visibleSummary.day > 0 && <span><i className="is-day" />Day</span>}
+                        {visibleSummary.sale > 0 && <span><i className="is-sale" />Sale</span>}
+                        <span><i className="is-off" />Off</span>
+                        <span><i className="is-leave" />Leave</span>
+                        {visibleSummary.pending > 0 && <span><i className="is-pending" />Pending</span>}
+                    </div>
+                    {!calendarError && !calendarLoading && summaryParts.length > 0 && (
+                        <p className="employee-schedule-summary">
+                            {monthExpanded ? 'This month:' : 'This week:'} {summaryParts.join(' · ')}
+                        </p>
+                    )}
                     {!calendarError && !calendarLoading && activeDayData && <div className="employee-selected-shift">
                         <div className="employee-selected-heading"><h3>{scheduleDateLabel(selectedDate)}</h3>{selectedDate !== todayStr && <button type="button" onClick={() => selectDate(todayStr)}>Today</button>}</div>
-                        <p className="employee-selected-label">{activeDayData.isLeave ? 'Approved leave' : activeDayData.active ? activeDayData.label || 'Working day' : 'Day off'}</p>
-                        {activeDayData.active && !activeDayData.isLeave && <p className="employee-selected-time">{activeDayData.start?.time} {activeDayData.start?.period} – {activeDayData.end?.time} {activeDayData.end?.period}</p>}
+                        <div className="employee-selected-meta">
+                            <span className={`employee-shift-badge is-${activeDayKind.kind}`}>
+                                {activeDayData.isLeave ? 'Approved leave' : activeDayData.active ? activeDayData.label || 'Working day' : 'Day off'}
+                            </span>
+                            {activeDayData.active && !activeDayData.isLeave && (
+                                <span className="employee-selected-time">{activeDayData.start?.time} {activeDayData.start?.period} – {activeDayData.end?.time} {activeDayData.end?.period}</span>
+                            )}
+                        </div>
                         {activeDayData.request ? <div className="employee-pending-request"><p>Change requested · awaiting approval</p><p>{activeDayData.request.message}</p><button type="button" disabled={cancellingRequestId === activeDayData.request.id} onClick={() => { if (activeDayData.request) void handleCancelRequest(activeDayData.request.id); }}><XCircle size={15} aria-hidden="true" />{cancellingRequestId ? 'Cancelling…' : 'Cancel request'}</button></div>
                         : isDayLocked(activeDayData) ? <p className="employee-shift-locked"><LockKeyhole size={13} aria-hidden="true" />Attendance started · shift changes locked</p>
-                        : activeDayData.fullDate >= todayStr && !activeDayData.isLeave && <button type="button" className="employee-request-change" onClick={() => {
-                            setSourceDay(activeDayData); setTargetDay(null); setSelectedNewShift(null); setInterchangeNote('');
-                            setInterchangeMode(activeDayData.active ? 'shift_type' : 'swap_date'); setIsInterchangeModalOpen(true);
-                        }}><RefreshCcw size={15} aria-hidden="true" />Request a change</button>}
+                        : activeDayData.fullDate >= todayStr && activeDayData.active && !activeDayData.isLeave && (
+                            <button
+                                type="button"
+                                className="employee-request-change"
+                                onClick={() => {
+                                    setSourceDay(activeDayData);
+                                    setSelectedNewShift(null);
+                                    setSelectedColleague(null);
+                                    setInterchangeNote('');
+                                    setInterchangeMode('shift_type');
+                                    setIsInterchangeModalOpen(true);
+                                }}
+                            >
+                                <span className="employee-request-change-main">
+                                    <span className="employee-request-change-icon" aria-hidden="true">
+                                        <RefreshCcw size={15} />
+                                    </span>
+                                    <span className="employee-request-change-text">
+                                        <span>Request a change</span>
+                                        <small>Change shift or swap with a colleague</small>
+                                    </span>
+                                </span>
+                                <ChevronRight size={16} className="employee-request-change-chevron" aria-hidden="true" />
+                            </button>
+                        )}
                     </div>}
                 </section>
             </div>
@@ -569,12 +683,12 @@ export default function EmployeeShiftView({ userId, firstName = 'there' }: { use
                                     </div>
                                 </div>
                                 {sourceDay.active && (
-                                    <div className="flex bg-slate-100 p-1 rounded-xl">
-                                        <button onClick={() => { setInterchangeMode('shift_type'); setTargetDay(null); setSelectedNewShift(null); }} className={`flex-1 py-3 rounded-xl text-xs font-medium  tracking-normal transition-colors flex items-center justify-center gap-2 ${interchangeMode === 'shift_type' ? 'bg-white text-slate-900 ' : 'text-slate-500'}`}>
-                                            <RefreshCcw size={12} /> Change shift
+                                    <div className="flex bg-slate-100 p-1 rounded-xl gap-1">
+                                        <button type="button" onClick={() => { setInterchangeMode('shift_type'); setSelectedNewShift(null); setSelectedColleague(null); }} className={`flex-1 py-3 px-2 rounded-xl text-xs font-medium tracking-normal transition-colors flex items-center justify-center gap-1.5 ${interchangeMode === 'shift_type' ? 'bg-white text-slate-900 ' : 'text-slate-500'}`}>
+                                            <RefreshCcw size={12} /> Shift
                                         </button>
-                                        <button onClick={() => { setInterchangeMode('swap_date'); setSelectedNewShift(null); }} className={`flex-1 py-3 rounded-xl text-xs font-medium  tracking-normal transition-colors flex items-center justify-center gap-2 ${interchangeMode === 'swap_date' ? 'bg-white text-slate-900 ' : 'text-slate-500'}`}>
-                                            <ArrowLeftRight size={12} /> Swap date
+                                        <button type="button" onClick={() => { setInterchangeMode('peer'); setSelectedNewShift(null); }} className={`flex-1 py-3 px-2 rounded-xl text-xs font-medium tracking-normal transition-colors flex items-center justify-center gap-1.5 ${interchangeMode === 'peer' ? 'bg-white text-slate-900 ' : 'text-slate-500'}`}>
+                                            <Users size={12} /> Colleague
                                         </button>
                                     </div>
                                 )}
@@ -597,40 +711,54 @@ export default function EmployeeShiftView({ userId, firstName = 'there' }: { use
                                         )}
                                     </div>
                                 )}
-                                {interchangeMode === 'swap_date' && (
+                                {interchangeMode === 'peer' && sourceDay.active && (
                                     <div className="space-y-4">
                                         <p className="text-xs font-medium text-slate-500 text-center tracking-normal">
-                                            {sourceDay.active ? 'Select a date to swap with (working or off day)' : 'Select a working day to swap with'}
+                                            Select a same-store colleague for {scheduleDateLabel(sourceDay.fullDate)}
                                         </p>
-                                        <div className="grid grid-cols-5 gap-2 max-h-36 overflow-y-auto p-1 custom-scrollbar">
-                                            {schedule.filter(d => {
-                                                if (!d.day || d.fullDate < todayStr || isDayLocked(d)) return false;
-                                                if (d.fullDate === sourceDay.fullDate || d.isLeave || d.request) return false;
-                                                if (!sourceDay.active) return d.active;
-                                                return true;
-                                            }).map(d => {
-                                                const dTheme = getTheme(d);
-                                                return (
-                                                    <button key={d.fullDate} onClick={() => { setTargetDay(d); setSelectedNewShift(null); }} className={`aspect-square rounded-xl text-sm font-medium border transition-colors flex flex-col items-center justify-center gap-0.5 ${targetDay?.fullDate === d.fullDate ? 'bg-slate-900 border-slate-900 text-white ' : `bg-white border-slate-100 hover:border-slate-300 ${dTheme.text}`}`}>
-                                                        <span>{scheduleDateLabel(d.fullDate, { day: 'numeric', month: 'short' })}</span>
-                                                        <span className={`text-xs  ${targetDay?.fullDate === d.fullDate ? 'text-white/60' : ''}`}>{d.active ? 'Work' : 'Off'}</span>
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                        {targetDay && (
+                                        {colleaguesLoading ? (
+                                            <div className="flex items-center justify-center gap-2 py-6 text-xs text-slate-500">
+                                                <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                                                Loading colleagues…
+                                            </div>
+                                        ) : colleaguesError ? (
+                                            <div role="alert" className="rounded-xl border border-rose-100 bg-rose-50 p-3 text-xs text-rose-600 flex items-center justify-between gap-2">
+                                                <span>{colleaguesError}</span>
+                                                <button type="button" onClick={() => void loadColleagues(sourceDay.fullDate)} className="underline font-medium shrink-0">Retry</button>
+                                            </div>
+                                        ) : colleagues.length === 0 ? (
+                                            <p className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-center text-xs text-slate-500">
+                                                No other colleagues are assigned to your store.
+                                            </p>
+                                        ) : (
+                                            <div className="space-y-2 max-h-44 overflow-y-auto p-1 custom-scrollbar">
+                                                {colleagues.map(colleague => {
+                                                    const selected = selectedColleague?.id === colleague.id;
+                                                    return (
+                                                        <button
+                                                            key={colleague.id}
+                                                            type="button"
+                                                            disabled={colleague.locked}
+                                                            onClick={() => setSelectedColleague(colleague)}
+                                                            className={`w-full rounded-xl border px-3.5 py-2.5 text-left transition-colors flex items-center justify-between gap-3 disabled:opacity-50 ${selected ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-100 text-slate-700 hover:border-slate-300'}`}
+                                                        >
+                                                            <span className="text-sm font-medium truncate">{colleague.full_name || 'Colleague'}</span>
+                                                            <span className={`text-xs shrink-0 ${selected ? 'text-white/75' : colleague.locked ? 'text-amber-600' : 'text-slate-500'}`}>
+                                                                {colleague.locked ? 'Locked' : colleague.has_shift ? colleague.shift_label || 'Working' : 'Day off'}
+                                                            </span>
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
+                                        {selectedColleague && (
                                             <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-100">
-                                                <p className="text-xs font-medium text-emerald-600 tracking-normal mb-2">Swap To</p>
-                                                <div className="flex items-center gap-3 mb-2">
-                                                    <span className={`w-2.5 h-2.5 rounded-full ${getTheme(targetDay).dot}`} />
-                                                    <div>
-                                                        <p className="text-sm font-medium text-slate-900">{scheduleDateLabel(targetDay.fullDate)}</p>
-                                                        <p className="text-sm text-slate-500 font-medium">{getTheme(targetDay).label}{targetDay.active && targetDay.start ? ` • ${targetDay.start.time} ${targetDay.start.period}` : ''}</p>
-                                                    </div>
-                                                </div>
-                                                <div className="text-xs font-medium text-slate-600 bg-white p-2 rounded-xl">
-                                                    {sourceDay.active && !targetDay.active ? <>You will have <strong>{sourceDay.fullDate}</strong> off and work on <strong>{targetDay.fullDate}</strong> instead.</> : !sourceDay.active && targetDay.active ? <>You will work on <strong>{sourceDay.fullDate}</strong> and take <strong>{targetDay.fullDate}</strong> off.</> : sourceDay.active && targetDay.active ? <>Swap your shift from <strong>{sourceDay.fullDate}</strong> to <strong>{targetDay.fullDate}</strong>.</> : <>Both days are off – no change possible.</>}
-                                                </div>
+                                                <p className="text-xs font-medium text-emerald-600 tracking-normal mb-1.5">Swap preview</p>
+                                                <p className="text-xs font-medium text-slate-700">
+                                                    {selectedColleague.has_shift
+                                                        ? <>Swap your <strong>{sourceDay.label || 'shift'}</strong> with <strong>{selectedColleague.full_name || 'colleague'}&apos;s {selectedColleague.shift_label || 'shift'}</strong> on {scheduleDateLabel(sourceDay.fullDate)}.</>
+                                                        : <>Transfer your <strong>{sourceDay.label || 'shift'}</strong> on {scheduleDateLabel(sourceDay.fullDate)} to <strong>{selectedColleague.full_name || 'colleague'}</strong> (currently off).</>}
+                                                </p>
                                             </div>
                                         )}
                                     </div>
@@ -639,8 +767,8 @@ export default function EmployeeShiftView({ userId, firstName = 'there' }: { use
                                     <label htmlFor="shift-change-reason" className="text-xs font-medium text-slate-500">Reason for change (optional)</label>
                                     <textarea id="shift-change-reason" value={interchangeNote} onChange={(e) => setInterchangeNote(e.target.value)} placeholder="E.g., Doctor appointment, Family emergency..." className="w-full bg-slate-50 border border-slate-100 rounded-xl p-4 text-xs font-medium text-slate-700 placeholder:text-slate-500 outline-none focus:border-slate-300 focus:bg-white transition-colors resize-none h-20" />
                                 </div>
-                                {(isDayLocked(sourceDay) || (interchangeMode === 'swap_date' && isDayLocked(targetDay))) && <p role="alert" className="text-sm text-rose-600">{SHIFT_LOCK_MESSAGE}</p>}
-                                <button disabled={sendingRequest || isDayLocked(sourceDay) || (interchangeMode === 'shift_type' && !selectedNewShift) || (interchangeMode === 'swap_date' && (!targetDay || isDayLocked(targetDay)))} onClick={handleInterchangeRequest} className="w-full bg-slate-900 text-white py-5 rounded-xl text-sm font-medium tracking-normal disabled:opacity-20 transition-colors">
+                                {isDayLocked(sourceDay) && <p role="alert" className="text-sm text-rose-600">{SHIFT_LOCK_MESSAGE}</p>}
+                                <button disabled={sendingRequest || isDayLocked(sourceDay) || (interchangeMode === 'shift_type' && !selectedNewShift) || (interchangeMode === 'peer' && (!selectedColleague || selectedColleague.locked))} onClick={handleInterchangeRequest} className="w-full bg-slate-900 text-white py-5 rounded-xl text-sm font-medium tracking-normal disabled:opacity-20 transition-colors">
                                     {sendingRequest ? 'Sending request…' : 'Send request'}
                                 </button>
                             </div>

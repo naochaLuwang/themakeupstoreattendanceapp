@@ -6,6 +6,7 @@ import {
     AlertCircle,
     ArrowRight,
     ArrowUpRight,
+    CalendarOff,
     CheckCircle2,
     Clock,
     RefreshCw,
@@ -14,6 +15,7 @@ import {
     Users,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { LEAVE_LABELS, type LeaveType } from '@/lib/leave/allowances';
 import type { Database } from '@/lib/supabase/database.types';
 import type { AdminNavCounts } from '@/lib/admin/navigation';
 import type { AttentionItem, StoreOpsSnapshot, StoreOption } from '@/lib/admin/overview';
@@ -34,7 +36,16 @@ type ShiftRow = {
     profiles: { full_name: string | null; store_id: string | null } | null;
 };
 
-type FloorTab = 'on_floor' | 'expected' | 'completed' | 'all';
+type TodayLeaveRow = {
+    id: string;
+    employee_id: string;
+    leave_type: LeaveType | null;
+    start_date: string;
+    end_date: string;
+    profiles: { full_name: string | null; store_id: string | null } | null;
+};
+
+type FloorTab = 'on_floor' | 'expected' | 'on_leave' | 'completed' | 'all';
 type SortMode = 'status' | 'name' | 'time';
 
 interface UnifiedRow {
@@ -47,7 +58,8 @@ interface UnifiedRow {
     schedEnd: string | null;
     checkIn: string | null;
     checkOut: string | null;
-    kind: 'on_floor' | 'expected' | 'completed';
+    kind: 'on_floor' | 'expected' | 'on_leave' | 'completed';
+    leaveTypeLabel: string | null;
     lateMinutes: number;
     earlyMinutes: number;
     overtimeMinutes: number;
@@ -113,7 +125,8 @@ function statusPriority(row: UnifiedRow): number {
     if (row.kind === 'expected' && row.missedStart) return 3;
     if (row.kind === 'on_floor') return 4;
     if (row.kind === 'expected') return 5;
-    return 6;
+    if (row.kind === 'on_leave') return 6;
+    return 7;
 }
 
 const attentionTone: Record<AttentionItem['kind'], string> = {
@@ -139,6 +152,7 @@ export default function LiveFloorPanel({
     const [openAttendance, setOpenAttendance] = useState<AttendanceRow[]>([]);
     const [todayCompleted, setTodayCompleted] = useState<AttendanceRow[]>([]);
     const [todayShifts, setTodayShifts] = useState<ShiftRow[]>([]);
+    const [todayLeaves, setTodayLeaves] = useState<TodayLeaveRow[]>([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -167,8 +181,9 @@ export default function LiveFloorPanel({
         if (showSpinner) setRefreshing(true);
         const dayStart = new Date(`${todayDate}T00:00:00+05:30`);
         const dayEnd = new Date(dayStart.getTime() + 86400_000);
+        const tomorrowDate = new Date(Date.parse(`${todayDate}T00:00:00Z`) + 86400_000).toISOString().slice(0, 10);
 
-        const [openRes, completedRes, shiftsRes] = await Promise.all([
+        const [openRes, completedRes, shiftsRes, leavesRes] = await Promise.all([
             supabase
                 .from('attendance')
                 .select('*, profiles (full_name, store_id), shifts (shift_label, start_time, end_time)')
@@ -184,9 +199,16 @@ export default function LiveFloorPanel({
             supabase
                 .from('shifts')
                 .select('id, employee_id, start_time, end_time, shift_label, status, profiles (full_name, store_id)')
-                .gte('start_time', dayStart.toISOString())
-                .lt('start_time', dayEnd.toISOString())
+                .gte('start_time', `${todayDate}T00:00:00Z`)
+                .lt('start_time', `${tomorrowDate}T00:00:00Z`)
                 .overrideTypes<ShiftRow[], { merge: false }>(),
+            supabase
+                .from('leave_requests')
+                .select('id, employee_id, leave_type, start_date, end_date, profiles:employee_id (full_name, store_id)')
+                .eq('status', 'approved')
+                .lte('start_date', todayDate)
+                .gte('end_date', todayDate)
+                .overrideTypes<TodayLeaveRow[], { merge: false }>(),
         ]);
 
         if (openRes.error) {
@@ -196,6 +218,7 @@ export default function LiveFloorPanel({
             setOpenAttendance(openRes.data ?? []);
             setTodayCompleted(completedRes.error ? [] : (completedRes.data ?? []));
             setTodayShifts(shiftsRes.error ? [] : (shiftsRes.data ?? []));
+            setTodayLeaves(leavesRes.error ? [] : (leavesRes.data ?? []));
             setLastUpdated(new Date());
         }
         setLoading(false);
@@ -209,6 +232,12 @@ export default function LiveFloorPanel({
             .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance' }, () => {
                 void fetchFloor();
             })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'leave_requests' }, () => {
+                void fetchFloor();
+            })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'shifts' }, () => {
+                void fetchFloor();
+            })
             .subscribe();
         return () => {
             supabase.removeChannel(channel);
@@ -219,6 +248,13 @@ export default function LiveFloorPanel({
         const rows: UnifiedRow[] = [];
         const coveredShiftIds = new Set<string>();
         const coveredEmployeeIds = new Set<string>();
+        const shiftByEmployee = new Map<string, ShiftRow>();
+        for (const shift of todayShifts) {
+            if (shift.employee_id && shift.status !== 'cancelled' && shift.status !== 'off') {
+                shiftByEmployee.set(shift.employee_id, shift);
+            }
+        }
+        const onLeaveEmployeeIds = new Set(todayLeaves.map(l => l.employee_id));
 
         for (const rec of openAttendance) {
             if (rec.shift_id) coveredShiftIds.add(rec.shift_id);
@@ -238,6 +274,7 @@ export default function LiveFloorPanel({
                 checkIn: rec.check_in,
                 checkOut: null,
                 kind: 'on_floor',
+                leaveTypeLabel: null,
                 lateMinutes: diffIn > 0 ? diffIn : 0,
                 earlyMinutes: diffIn < 0 ? Math.abs(diffIn) : 0,
                 overtimeMinutes,
@@ -262,6 +299,7 @@ export default function LiveFloorPanel({
                 checkIn: rec.check_in,
                 checkOut: rec.check_out,
                 kind: 'completed',
+                leaveTypeLabel: null,
                 lateMinutes: diffIn > 0 ? diffIn : 0,
                 earlyMinutes: diffIn < 0 ? Math.abs(diffIn) : 0,
                 overtimeMinutes: 0,
@@ -270,11 +308,34 @@ export default function LiveFloorPanel({
             });
         }
 
+        for (const leave of todayLeaves) {
+            const origShift = shiftByEmployee.get(leave.employee_id);
+            rows.push({
+                key: `leave-${leave.id}`,
+                employeeId: leave.employee_id,
+                name: leave.profiles?.full_name || 'Staff member',
+                storeId: leave.profiles?.store_id ?? null,
+                shiftLabel: origShift?.shift_label || 'Approved leave',
+                schedStart: origShift?.start_time ?? null,
+                schedEnd: origShift?.end_time ?? null,
+                checkIn: null,
+                checkOut: null,
+                kind: 'on_leave',
+                leaveTypeLabel: leave.leave_type ? LEAVE_LABELS[leave.leave_type] : 'Approved leave',
+                lateMinutes: 0,
+                earlyMinutes: 0,
+                overtimeMinutes: 0,
+                hasShift: Boolean(origShift),
+                missedStart: false,
+            });
+        }
+
         for (const shift of todayShifts) {
             if (!shift.employee_id) continue;
             if (shift.status === 'cancelled' || shift.status === 'off') continue;
             if (coveredShiftIds.has(shift.id) || coveredEmployeeIds.has(shift.employee_id)) continue;
-            const schedStartDate = new Date(shift.start_time);
+            if (onLeaveEmployeeIds.has(shift.employee_id)) continue;
+            const schedStartDate = new Date(shift.start_time.slice(0, 19) + '+05:30');
             const missedStart = !Number.isNaN(schedStartDate.getTime()) && now.getTime() > schedStartDate.getTime() + 10 * 60_000;
             rows.push({
                 key: `shift-${shift.id}`,
@@ -287,6 +348,7 @@ export default function LiveFloorPanel({
                 checkIn: null,
                 checkOut: null,
                 kind: 'expected',
+                leaveTypeLabel: null,
                 lateMinutes: 0,
                 earlyMinutes: 0,
                 overtimeMinutes: 0,
@@ -296,7 +358,7 @@ export default function LiveFloorPanel({
         }
 
         return rows;
-    }, [openAttendance, todayCompleted, todayShifts, now]);
+    }, [openAttendance, todayCompleted, todayShifts, todayLeaves, now]);
 
     const branchScopedRows = useMemo(
         () => (selectedStore === 'all' ? allRows : allRows.filter(row => row.storeId === selectedStore)),
@@ -306,6 +368,7 @@ export default function LiveFloorPanel({
     const tabCounts = useMemo(() => {
         let onFloor = 0;
         let expected = 0;
+        let onLeave = 0;
         let completed = 0;
         let lateCount = 0;
         let overdueExpected = 0;
@@ -316,13 +379,40 @@ export default function LiveFloorPanel({
             } else if (row.kind === 'expected') {
                 expected++;
                 if (row.missedStart) overdueExpected++;
+            } else if (row.kind === 'on_leave') {
+                onLeave++;
             } else {
                 completed++;
                 if (row.lateMinutes > 0) lateCount++;
             }
         }
-        return { onFloor, expected, completed, all: branchScopedRows.length, lateCount, overdueExpected };
+        return { onFloor, expected, onLeave, completed, all: branchScopedRows.length, lateCount, overdueExpected };
     }, [branchScopedRows]);
+
+    const onDutyByShift = useMemo(() => {
+        const leaveSet = new Set(todayLeaves.map(l => l.employee_id));
+        const groups = new Map<string, Array<{ id: string; name: string; timeRange: string }>>();
+        for (const shift of todayShifts) {
+            if (!shift.employee_id || shift.status === 'cancelled' || shift.status === 'off') continue;
+            if (leaveSet.has(shift.employee_id)) continue;
+            const storeId = shift.profiles?.store_id ?? null;
+            if (selectedStore !== 'all' && storeId !== selectedStore) continue;
+            const label = shift.shift_label || 'Scheduled';
+            const list = groups.get(label) ?? [];
+            list.push({
+                id: shift.id,
+                name: shift.profiles?.full_name || 'Staff member',
+                timeRange: `${formatTime12H(shift.start_time)} – ${formatTime12H(shift.end_time)}`,
+            });
+            groups.set(label, list);
+        }
+        return Array.from(groups.entries());
+    }, [todayShifts, todayLeaves, selectedStore]);
+
+    const onLeaveRoster = useMemo(
+        () => branchScopedRows.filter(row => row.kind === 'on_leave'),
+        [branchScopedRows]
+    );
 
     const filteredRows = useMemo(() => {
         const needle = search.trim().toLowerCase();
@@ -476,6 +566,7 @@ export default function LiveFloorPanel({
                             {([
                                 { id: 'on_floor', label: 'On floor', count: tabCounts.onFloor },
                                 { id: 'expected', label: 'Expected', count: tabCounts.expected },
+                                { id: 'on_leave', label: 'On leave', count: tabCounts.onLeave },
                                 { id: 'completed', label: 'Completed', count: tabCounts.completed },
                                 { id: 'all', label: 'All today', count: tabCounts.all },
                             ] as const).map(tab => (
@@ -547,9 +638,11 @@ export default function LiveFloorPanel({
                                         ? 'No staff are clocked in right now'
                                         : activeTab === 'expected'
                                             ? 'No pending shifts remaining today'
-                                            : activeTab === 'completed'
-                                                ? 'No completed shifts yet today'
-                                                : 'No attendance or shifts recorded today'}
+                                            : activeTab === 'on_leave'
+                                                ? 'No staff are on leave today'
+                                                : activeTab === 'completed'
+                                                    ? 'No completed shifts yet today'
+                                                    : 'No attendance or shifts recorded today'}
                             </p>
                             <p className="mt-1.5 text-[13px] text-[var(--store-muted)]">
                                 {search.trim()
@@ -584,7 +677,7 @@ export default function LiveFloorPanel({
                                         </div>
 
                                         <div className="hidden sm:block text-[12.5px] text-[var(--store-ink)] whitespace-nowrap">
-                                            {row.kind === 'expected'
+                                            {row.kind === 'expected' || row.kind === 'on_leave'
                                                 ? '—'
                                                 : row.kind === 'completed'
                                                     ? `${formatActualTime(row.checkIn)} – ${formatActualTime(row.checkOut)}`
@@ -621,6 +714,12 @@ export default function LiveFloorPanel({
                                                     {row.missedStart ? `Due ${formatTime12H(row.schedStart)}` : `Starts ${formatTime12H(row.schedStart)}`}
                                                 </span>
                                             )}
+                                            {row.kind === 'on_leave' && (
+                                                <span className="admin-status-chip admin-status-warning">
+                                                    <CalendarOff size={13} aria-hidden="true" />
+                                                    {row.leaveTypeLabel || 'On leave'}
+                                                </span>
+                                            )}
                                             {row.kind === 'completed' && (
                                                 <span className="admin-status-chip admin-status-neutral">
                                                     <CheckCircle2 size={13} aria-hidden="true" />
@@ -637,6 +736,73 @@ export default function LiveFloorPanel({
 
                 {/* Action Rail */}
                 <aside aria-label="Action rail" className="space-y-4">
+                    {/* Today's Duty & Leave Roster */}
+                    <section aria-labelledby="today-roster-heading" className="admin-surface-card">
+                        <div className="admin-surface-head">
+                            <h2 id="today-roster-heading" className="admin-section-title">Today’s roster</h2>
+                            <Link href="/admin/schedule" className="text-[12.5px] font-medium text-[var(--store-accent-ink)] hover:underline">
+                                Planner
+                            </Link>
+                        </div>
+                        <div className="divide-y divide-[var(--store-border)]">
+                            <div className="px-[18px] py-3.5 space-y-2.5">
+                                <p className="text-[11.5px] font-semibold uppercase tracking-wide text-[var(--store-muted)]">
+                                    On duty today ({onDutyByShift.reduce((sum, [, list]) => sum + list.length, 0)})
+                                </p>
+                                {onDutyByShift.length === 0 ? (
+                                    <p className="text-[12.5px] text-[var(--store-muted)]">No shifts scheduled today.</p>
+                                ) : (
+                                    <div className="space-y-2.5">
+                                        {onDutyByShift.map(([label, staff]) => (
+                                            <div key={label} className="space-y-1">
+                                                <div className="flex items-center justify-between gap-2 text-[12px]">
+                                                    <span className="font-semibold text-[var(--store-ink)]">{label}</span>
+                                                    <span className="text-[var(--store-muted)]">{staff[0]?.timeRange}</span>
+                                                </div>
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {staff.map(person => (
+                                                        <span
+                                                            key={person.id}
+                                                            className="rounded-md border border-[var(--store-border)] bg-[var(--store-canvas)] px-2 py-0.5 text-[12px] text-[var(--store-secondary)]"
+                                                        >
+                                                            {person.name}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                            <div className="px-[18px] py-3.5 space-y-2">
+                                <p className="text-[11.5px] font-semibold uppercase tracking-wide text-[var(--store-muted)]">
+                                    On leave today ({onLeaveRoster.length})
+                                </p>
+                                {onLeaveRoster.length === 0 ? (
+                                    <p className="text-[12.5px] text-[var(--store-muted)]">No one is on approved leave today.</p>
+                                ) : (
+                                    <ul className="space-y-1.5">
+                                        {onLeaveRoster.map(person => (
+                                            <li key={person.key} className="flex items-center justify-between gap-2 text-[12.5px]">
+                                                <div className="min-w-0">
+                                                    <span className="font-medium text-[var(--store-ink)] truncate">{person.name}</span>
+                                                    {person.hasShift && (
+                                                        <span className="ml-1.5 text-[11.5px] text-[var(--store-muted)]">
+                                                            ({person.shiftLabel})
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <span className="admin-status-chip admin-status-warning shrink-0">
+                                                    {person.leaveTypeLabel || 'Leave'}
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </div>
+                        </div>
+                    </section>
+
                     {/* Needs Your Attention */}
                     <section aria-labelledby="attention-heading" className="admin-surface-card">
                         <div className="admin-surface-head">

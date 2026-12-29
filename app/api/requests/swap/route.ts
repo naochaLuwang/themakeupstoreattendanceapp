@@ -4,10 +4,23 @@ import { submitShiftRequest } from '@/lib/shifts/service';
 
 export async function POST(request: Request) {
     try {
-        const { userId, shiftId, message, note } = await request.json();
+        const body = await request.json().catch(() => null);
+        const { userId, shiftId, message, note, receiverId } = (body ?? {}) as {
+            userId?: unknown;
+            shiftId?: unknown;
+            message?: unknown;
+            note?: unknown;
+            receiverId?: unknown;
+        };
 
-        if (!userId || !shiftId || !message) {
+        if (typeof userId !== 'string' || !userId.trim() || typeof shiftId !== 'string' || !shiftId.trim() || typeof message !== 'string' || !message.trim()) {
             return NextResponse.json({ error: 'Missing required parameters' }, { status: 400 });
+        }
+        if (note !== undefined && note !== null && typeof note !== 'string') {
+            return NextResponse.json({ error: 'Invalid note parameter' }, { status: 400 });
+        }
+        if (receiverId !== undefined && receiverId !== null && typeof receiverId !== 'string') {
+            return NextResponse.json({ error: 'Invalid receiverId parameter' }, { status: 400 });
         }
 
         const supabase = await createClient();
@@ -18,8 +31,8 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: "Unauthorized: Access denied." }, { status: 401 });
         }
 
-        // 3. Insert swap request
-        const data = await submitShiftRequest(supabase, userId, shiftId, message, note ?? null);
+        // 2. Validate and insert swap request
+        const data = await submitShiftRequest(supabase, userId, shiftId, message, note ?? null, receiverId ?? null);
 
         return NextResponse.json({ success: true, data });
     } catch (error: unknown) {
