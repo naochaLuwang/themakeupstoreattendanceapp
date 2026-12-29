@@ -188,6 +188,37 @@ function extractShiftDiff(req: RequestRow, userId: string): ShiftDiff | null {
         };
     }
 
+    const dates = msg.match(/\d{4}-\d{2}-\d{2}/g);
+    if (dates && dates.length === 2 && dates[0] !== dates[1]) {
+        const formatMini = (iso: string) =>
+            new Date(`${iso}T00:00:00+05:30`).toLocaleDateString('en-IN', {
+                timeZone: IST_TIME_ZONE,
+                day: 'numeric',
+                month: 'short',
+            });
+        const isOffToWork = /work on my off day/i.test(msg);
+        const isWorkToOff = /day off on/i.test(msg);
+        if (isOffToWork) {
+            return {
+                fromLabel: `Off ${formatMini(dates[0])}`,
+                toLabel: `Work ${formatMini(dates[0])}`,
+                caption: `Takes ${formatMini(dates[1])} off`,
+            };
+        }
+        if (isWorkToOff) {
+            return {
+                fromLabel: `Work ${formatMini(dates[0])}`,
+                toLabel: `Off ${formatMini(dates[0])}`,
+                caption: `Works ${formatMini(dates[1])} instead`,
+            };
+        }
+        return {
+            fromLabel: formatMini(dates[0]),
+            toLabel: formatMini(dates[1]),
+            caption: 'Date swap',
+        };
+    }
+
     return null;
 }
 
