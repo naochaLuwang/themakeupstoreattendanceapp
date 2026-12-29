@@ -23,6 +23,7 @@ import { downloadCsv } from '@/lib/store-ops/export';
 import type { Database } from '@/lib/supabase/database.types';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import AdminPageSkeleton from '@/components/admin/AdminPageSkeleton';
+import { LEAVE_LABELS, LEAVE_TYPES, type LeaveType } from '@/lib/leave/allowances';
 
 interface EmployeeOption {
     id: string;
@@ -46,6 +47,7 @@ interface LeaveRequestsWorkspaceProps {
     employees: EmployeeOption[];
     stores: StoreOption[];
     todayDate: string;
+    canManageAllowances: boolean;
 }
 
 function dayCountInclusive(startDate: string, endDate: string): number {
@@ -85,14 +87,17 @@ export default function LeaveRequestsWorkspace({
     employees,
     stores,
     todayDate,
+    canManageAllowances,
 }: LeaveRequestsWorkspaceProps) {
     const supabase = useMemo(() => createClient(), []);
     const [activeTab, setActiveTab] = useState<LeaveTab>('pending');
     const [rows, setRows] = useState<LeaveRow[]>([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
+    const [page, setPage] = useState(1);
     const [error, setError] = useState<string | null>(null);
     const [actingId, setActingId] = useState<string | null>(null);
+    const [legacyTypes, setLegacyTypes] = useState<Record<string, LeaveType>>({});
 
     const [selectedEmployee, setSelectedEmployee] = useState('');
     const [selectedStore, setSelectedStore] = useState('all');
@@ -108,18 +113,23 @@ export default function LeaveRequestsWorkspace({
 
     const fetchLeaves = useCallback(async (showSpinner = false) => {
         if (showSpinner) setRefreshing(true);
-        const { data, error: fetchError } = await supabase
-            .from('leave_requests')
-            .select('*, profiles:employee_id (full_name, store_id)')
-            .order('start_date', { ascending: false })
-            .limit(300)
-            .overrideTypes<LeaveRow[], { merge: false }>();
-
+        const allRows: LeaveRow[] = [];
+        let fetchError: string | null = null;
+        for (let offset = 0; ; offset += 1000) {
+            const result = await supabase.from('leave_requests')
+                .select('*, profiles:employee_id (full_name, store_id)')
+                .order('start_date', { ascending: false }).order('id')
+                .range(offset, offset + 999)
+                .overrideTypes<LeaveRow[], { merge: false }>();
+            if (result.error) { fetchError = result.error.message; break; }
+            allRows.push(...(result.data ?? []));
+            if ((result.data?.length ?? 0) < 1000) break;
+        }
         if (fetchError) {
             setError('Leave requests couldn’t be loaded. Please try again.');
         } else {
             setError(null);
-            setRows(data ?? []);
+            setRows(allRows);
         }
         setLoading(false);
         setRefreshing(false);
@@ -207,6 +217,9 @@ export default function LeaveRequestsWorkspace({
                 : b.start_date.localeCompare(a.start_date)
         );
     }, [scopedRows, activeTab]);
+    const pageCount = Math.max(1, Math.ceil(filteredRows.length / 25));
+    const visiblePage = Math.min(page, pageCount);
+    const pageRows = filteredRows.slice((visiblePage - 1) * 25, visiblePage * 25);
 
     const overlapCounts = useMemo(() => {
         const activeOrPending = rows.filter(row => row.status === 'approved' || row.status === 'pending');
@@ -224,9 +237,14 @@ export default function LeaveRequestsWorkspace({
     }, [rows]);
 
     const handleAction = async (row: LeaveRow, status: 'approved' | 'declined') => {
+        const leaveType = row.leave_type ?? legacyTypes[row.id];
+        if (status === 'approved' && !leaveType) {
+            toast.error('Choose a leave type before approval.');
+            return;
+        }
         setActingId(row.id);
         // Preserve existing production update attribution (approved_by exists on hosted table).
-        const payload = { status, approved_by: adminId } as Database['public']['Tables']['leave_requests']['Update'];
+        const payload = { status, leave_type: leaveType ?? null, approved_by: adminId } as Database['public']['Tables']['leave_requests']['Update'];
         const { error: updateError } = await supabase
             .from('leave_requests')
             .update(payload)
@@ -245,14 +263,29 @@ export default function LeaveRequestsWorkspace({
         void fetchLeaves();
     };
 
+    const classifyLegacy = async (row: LeaveRow) => {
+        const leaveType = legacyTypes[row.id];
+        if (!leaveType) { toast.error('Choose a leave type.'); return; }
+        setActingId(row.id);
+        const { data: updated, error: updateError } = await supabase.from('leave_requests')
+            .update({ leave_type: leaveType }).eq('id', row.id).eq('status', 'approved').is('leave_type', null)
+            .select('id').maybeSingle();
+        setActingId(null);
+        if (updateError) { toast.error(updateError.message); return; }
+        if (!updated) { toast.error('This request changed. Refresh and try again.'); void fetchLeaves(); return; }
+        toast.success('Historical leave classified.');
+        void fetchLeaves();
+    };
+
     const handleExportCsv = () => {
-        const headers = ['Employee', 'Branch', 'Start Date', 'End Date', 'Days', 'Status', 'Reason'];
+        const headers = ['Employee', 'Branch', 'Start Date', 'End Date', 'Days', 'Leave Type', 'Status', 'Reason'];
         const csvRows = filteredRows.map(row => [
             row.profiles?.full_name || 'Staff member',
             row.profiles?.store_id ? (storeNames.get(row.profiles.store_id) ?? '') : '',
             row.start_date.slice(0, 10),
             row.end_date.slice(0, 10),
             dayCountInclusive(row.start_date, row.end_date),
+            row.leave_type ? LEAVE_LABELS[row.leave_type] : 'Legacy untyped',
             row.status,
             row.reason ?? '',
         ]);
@@ -260,6 +293,7 @@ export default function LeaveRequestsWorkspace({
     };
 
     const resetFilters = () => {
+        setPage(1);
         setSelectedEmployee('');
         setSelectedStore('all');
         setSearch('');
@@ -285,6 +319,7 @@ export default function LeaveRequestsWorkspace({
                             <CalendarDays size={15} strokeWidth={1.6} aria-hidden="true" />
                             <span>Roster calendar</span>
                         </Link>
+                        {canManageAllowances && <Link href="/admin/leaves/allowances" className="admin-btn-secondary">Annual allowances</Link>}
                         <button
                             type="button"
                             onClick={handleExportCsv}
@@ -359,7 +394,7 @@ export default function LeaveRequestsWorkspace({
                                     key={tab.id}
                                     type="button"
                                     aria-pressed={activeTab === tab.id}
-                                    onClick={() => setActiveTab(tab.id)}
+                                    onClick={() => { setActiveTab(tab.id); setPage(1); }}
                                     className="admin-filter-tab"
                                 >
                                     <span>{tab.label}</span>
@@ -452,7 +487,7 @@ export default function LeaveRequestsWorkspace({
                     </div>
                 ) : (
                     <ul aria-label="Leave request rows" className="divide-y divide-[var(--store-border)]">
-                        {filteredRows.map(row => {
+                        {pageRows.map(row => {
                             const name = row.profiles?.full_name || 'Staff member';
                             const branchName = row.profiles?.store_id ? storeNames.get(row.profiles.store_id) : null;
                             const days = dayCountInclusive(row.start_date, row.end_date);
@@ -477,6 +512,7 @@ export default function LeaveRequestsWorkspace({
                                                 <span className="admin-status-chip admin-status-neutral">
                                                     {days} day{days === 1 ? '' : 's'}
                                                 </span>
+                                                {row.leave_type && <span className="admin-status-chip admin-status-neutral">{LEAVE_LABELS[row.leave_type]}</span>}
                                                 {stores.length > 1 && branchName && (
                                                     <span className="text-[11.5px] text-[var(--store-muted)]">{branchName}</span>
                                                 )}
@@ -493,9 +529,25 @@ export default function LeaveRequestsWorkspace({
                                         {row.reason?.trim() || 'No reason provided.'}
                                     </p>
 
-                                    <div className="flex items-center gap-2 shrink-0">
+                                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                        {!row.leave_type && row.status === 'approved' && <>
+                                            <select aria-label={`Leave type for ${name}`} value={legacyTypes[row.id] ?? ''}
+                                                onChange={event => setLegacyTypes(previous => ({ ...previous, [row.id]: event.target.value as LeaveType }))}
+                                                className="rounded-lg border border-[var(--store-border)] bg-[var(--store-surface)] p-2 text-sm">
+                                                <option value="">Choose type</option>
+                                                {LEAVE_TYPES.map(type => <option key={type} value={type}>{LEAVE_LABELS[type]}</option>)}
+                                            </select>
+                                            <button type="button" disabled={isBusy || !legacyTypes[row.id]} onClick={() => void classifyLegacy(row)}
+                                                className="admin-btn-secondary disabled:opacity-50">Apply type</button>
+                                        </>}
                                         {row.status === 'pending' ? (
                                             <>
+                                                {!row.leave_type && <select aria-label={`Leave type for ${name}`} value={legacyTypes[row.id] ?? ''}
+                                                    onChange={event => setLegacyTypes(previous => ({ ...previous, [row.id]: event.target.value as LeaveType }))}
+                                                    className="rounded-lg border border-[var(--store-border)] bg-[var(--store-surface)] p-2 text-sm">
+                                                    <option value="">Choose type</option>
+                                                    {LEAVE_TYPES.map(type => <option key={type} value={type}>{LEAVE_LABELS[type]}</option>)}
+                                                </select>}
                                                 <button
                                                     type="button"
                                                     disabled={isBusy}
@@ -536,6 +588,11 @@ export default function LeaveRequestsWorkspace({
                     </ul>
                 )}
             </section>
+            {filteredRows.length > 25 && <nav aria-label="Leave request pages" className="flex items-center justify-end gap-3 text-sm text-[var(--store-secondary)]">
+                <button type="button" className="admin-btn-secondary" disabled={visiblePage === 1} onClick={() => setPage(visiblePage - 1)}>Previous</button>
+                <span>Page {visiblePage} of {pageCount}</span>
+                <button type="button" className="admin-btn-secondary" disabled={visiblePage === pageCount} onClick={() => setPage(visiblePage + 1)}>Next</button>
+            </nav>}
         </div>
     );
 }

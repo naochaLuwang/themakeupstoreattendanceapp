@@ -720,8 +720,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/lib/supabase/database.types.ts": {
-    "mtime": 1798384923.3913865,
-    "ast_hash": "3a47a5c396be94c9b4da073af1e018fa",
+    "mtime": 1798536944.270188,
+    "ast_hash": "2ce90383864da2a90f2631f3438e7f75",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/lib/supabase/client.ts": {
@@ -835,8 +835,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/app/(public-information)/privacy/page.tsx": {
-    "mtime": 1795944575.10232,
-    "ast_hash": "dc3ca4a9b86635c0a342438daadc729c",
+    "mtime": 1798537137.1655884,
+    "ast_hash": "714c8a9e2cafa592bb6774265dd50f0e",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/app/(public-information)/terms/page.tsx": {
@@ -850,8 +850,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/app/(public-information)/support/page.tsx": {
-    "mtime": 1795944575.1209195,
-    "ast_hash": "595180388bb30de65b0793c498b5ca0c",
+    "mtime": 1798537137.1837971,
+    "ast_hash": "d2eaac80eec04d45d5ab76ad743efaac",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/components/AppInformationLinks.tsx": {
@@ -910,8 +910,8 @@
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/lib/admin/navigation.ts": {
-    "mtime": 1798384106.0417318,
-    "ast_hash": "fd87f6a9c83f0565b709bb0451e6fc22",
+    "mtime": 1798536944.332973,
+    "ast_hash": "63bf174d3e805d85c2f08092c908c661",
     "semantic_hash": ""
   },
   "/Users/somojitarambam/Desktop/attendance-app/lib/admin/overview.ts": {
@@ -967,6 +967,16 @@
   "/Users/somojitarambam/Desktop/attendance-app/app/global-error.tsx": {
     "mtime": 1798435303.5811214,
     "ast_hash": "6e8f17146960c409b3dcebdef4168903",
+    "semantic_hash": ""
+  },
+  "/Users/somojitarambam/Desktop/attendance-app/lib/leave/allowances.ts": {
+    "mtime": 1798536922.9237518,
+    "ast_hash": "1c3759a99d0ee28b37e89f3d97dac016",
+    "semantic_hash": ""
+  },
+  "/Users/somojitarambam/Desktop/attendance-app/lib/leave/database.types.ts": {
+    "mtime": 1798536944.2938733,
+    "ast_hash": "f011043c6a892c89b1bb459a484b6a8d",
     "semantic_hash": ""
   }
 }

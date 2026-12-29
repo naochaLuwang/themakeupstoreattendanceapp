@@ -1,14 +1,17 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Clock, Send, Loader2, X, Plus, Trash2, ArrowRight } from 'lucide-react';
 import WorkspaceDialog from '@/components/WorkspaceDialog';
 import { createLeaveRequestAction } from '@/app/actions/requests';
+import { LEAVE_LABELS, LEAVE_TYPES, leaveUsage, type LeaveAllowance, type LeaveType } from '@/lib/leave/allowances';
+import type { Database } from '@/lib/supabase/database.types';
 
-export default function LeaveRequestView({ userId }: { userId: string }) {
-    const supabase = createClient();
+export default function LeaveRequestView({ userId, year }: { userId: string; year: number }) {
+    const supabase = useMemo(() => createClient(), []);
     const [showForm, setShowForm] = useState(false);
-    const [history, setHistory] = useState<any[]>([]);
+    const [history, setHistory] = useState<Database['public']['Tables']['leave_requests']['Row'][]>([]);
+    const [allowances, setAllowances] = useState<LeaveAllowance[]>([]);
     const [stats, setStats] = useState({ approved: 0, pending: 0 });
     const [loading, setLoading] = useState(false);
 
@@ -16,36 +19,44 @@ export default function LeaveRequestView({ userId }: { userId: string }) {
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
     const [reason, setReason] = useState('');
+    const [leaveType, setLeaveType] = useState<LeaveType>('paid');
+    const fetchLeaveData = useCallback(async () => {
+        const rows: Database['public']['Tables']['leave_requests']['Row'][] = [];
+        for (let offset = 0; ; offset += 1000) {
+            const result = await supabase.from('leave_requests').select('*')
+                .eq('employee_id', userId).order('start_date', { ascending: false }).order('id')
+                .range(offset, offset + 999);
+            if (result.error) {
+                console.error('Fetch Error:', result.error.message);
+                return;
+            }
+            rows.push(...(result.data ?? []));
+            if ((result.data?.length ?? 0) < 1000) break;
+        }
+
+        const allowanceResult = await supabase.from('annual_leave_allowances').select('*').eq('employee_id', userId).eq('year', year);
+        if (!allowanceResult.error) setAllowances(allowanceResult.data ?? []);
+        setHistory(rows);
+        const approvedDays = rows.filter(r => r.status === 'approved').length;
+        const pendingCount = rows.filter(r => r.status === 'pending').length;
+        setStats({ approved: approvedDays, pending: pendingCount });
+    }, [supabase, userId, year]);
 
     useEffect(() => {
-        if (userId) fetchLeaveData();
-    }, [userId]);
-
-    const fetchLeaveData = async () => {
-        const { data, error } = await supabase
-            .from('leave_requests')
-            .select('*')
-            .eq('employee_id', userId)
-            .order('start_date', { ascending: false });
-
-        if (error) {
-            console.error("Fetch Error:", error.message);
-            return;
-        }
-
-        if (data) {
-            setHistory(data);
-            const approvedDays = data.filter(r => r.status === 'approved').length; // Simplified for this example
-            const pendingCount = data.filter(r => r.status === 'pending').length;
-            setStats({ approved: approvedDays, pending: pendingCount });
-        }
-    };
+        if (!userId) return;
+        void fetchLeaveData();
+        const channel = supabase.channel(`employee-leave-${userId}`)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'leave_requests', filter: `employee_id=eq.${userId}` }, () => { void fetchLeaveData(); })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'annual_leave_allowances', filter: `employee_id=eq.${userId}` }, () => { void fetchLeaveData(); })
+            .subscribe();
+        return () => { void supabase.removeChannel(channel); };
+    }, [fetchLeaveData, supabase, userId]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
 
-        const result = await createLeaveRequestAction(userId, startDate, endDate, reason);
+        const result = await createLeaveRequestAction(userId, startDate, endDate, reason, leaveType);
 
         if (result.success) {
             setShowForm(false);
@@ -80,6 +91,18 @@ export default function LeaveRequestView({ userId }: { userId: string }) {
                 </div>
             </div>
 
+            <section aria-label={`${year} leave balances`} className="grid gap-3 sm:grid-cols-3">
+                {LEAVE_TYPES.map(type => {
+                    const allowance = allowances.find(row => row.leave_type === type);
+                    const usage = leaveUsage(history, year, type);
+                    return <div key={type} className="rounded-xl border border-[var(--store-border)] bg-[var(--store-surface)] p-4">
+                        <p className="text-sm text-[var(--store-secondary)]">{LEAVE_LABELS[type]}</p>
+                        <p className="mt-1 text-xl font-medium text-[var(--store-ink)]">{allowance ? Math.max(0, allowance.days - usage.approved) : '—'} <span className="text-sm font-normal">remaining</span></p>
+                        <p className="mt-1 text-xs text-[var(--store-secondary)]">{allowance?.days ?? 0} assigned · {usage.approved} approved · {usage.pending} pending</p>
+                    </div>;
+                })}
+            </section>
+
             <div className="employee-leave-history space-y-4">
                 <div className="flex items-center justify-between px-2">
                     <h3 className="text-sm font-medium text-slate-500 tracking-normal flex items-center gap-2"><Clock size={12} /> Recent requests</h3>
@@ -88,7 +111,8 @@ export default function LeaveRequestView({ userId }: { userId: string }) {
                     <div key={req.id} className="employee-leave-record bg-white border border-slate-100 p-5 rounded-xl flex items-start justify-between">
                         <div>
                             <p className="text-xs font-medium text-slate-900 flex items-center gap-2">{req.start_date} <ArrowRight size={10} className="text-slate-500" /> {req.end_date}</p>
-                            <p className="text-sm text-slate-500 font-medium mt-1.5 pr-4 leading-relaxed">"{req.reason}"</p>
+                            <p className="text-sm text-slate-500 font-medium mt-1.5 pr-4 leading-relaxed">&ldquo;{req.reason}&rdquo;</p>
+                            <p className="mt-1 text-xs text-slate-500">{req.leave_type ? LEAVE_LABELS[req.leave_type] : 'Legacy request'}</p>
                             <div className="mt-3">
                                 <span className={`px-2.5 py-1 rounded-[8px] text-xs font-medium  tracking-normal ${req.status === 'approved' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>{req.status}</span>
                             </div>
@@ -113,6 +137,11 @@ export default function LeaveRequestView({ userId }: { userId: string }) {
                                 <p className="text-sm font-medium text-slate-500 tracking-normal mt-1">Submit your dates and reason</p>
                             </div>
                             <div className="space-y-4">
+                                <div className="space-y-1.5"><label htmlFor="leave-type" className="text-sm text-slate-500">Leave type</label>
+                                    <select id="leave-type" value={leaveType} onChange={event => setLeaveType(event.target.value as LeaveType)}
+                                        className="w-full rounded-xl border border-[var(--store-border)] bg-[var(--store-surface)] p-4 text-sm text-[var(--store-ink)]">
+                                        {LEAVE_TYPES.map(type => <option key={type} value={type}>{LEAVE_LABELS[type]}</option>)}
+                                    </select></div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div className="space-y-1.5">
                                         <label htmlFor="leave-start" className="text-sm text-slate-500">Start date</label>

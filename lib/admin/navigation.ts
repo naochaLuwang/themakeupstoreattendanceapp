@@ -58,6 +58,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
             { href: '/admin/schedule', label: 'Shift planner', mobileLabel: 'Planner', group: 'Scheduling', icon: 'planner', keywords: ['schedule', 'bulk', 'assign'] },
             { href: '/admin/roaster', label: 'Roster', group: 'Scheduling', icon: 'roster', keywords: ['calendar', 'roaster', 'shifts'] },
             { href: '/admin/leaves', label: 'Leaves', group: 'Scheduling', icon: 'leaves', badgeKey: 'leaves', keywords: ['leave requests', 'time off', 'approve', 'holiday'] },
+            { href: '/admin/leaves/allowances', label: 'Leave allowances', group: 'Scheduling', icon: 'leaves', adminOnly: true, keywords: ['annual', 'paid', 'casual', 'medical', 'entitlement', 'balance'] },
             { href: '/admin/weekoff-request', label: 'Swaps', group: 'Scheduling', icon: 'swaps', badgeKey: 'swaps', keywords: ['swap requests', 'weekoff', 'shift swap', 'exchange', 'override', 'overrides', 're-entry'] },
         ],
     },

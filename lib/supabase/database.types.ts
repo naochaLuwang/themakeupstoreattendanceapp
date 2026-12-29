@@ -1,11 +1,12 @@
 import type { OperationsTables } from '@/lib/store-ops/schema.types';
 import type { NotificationTables } from '@/lib/notifications/types';
 import type { StationTables } from '@/lib/attendance/stations/types';
+import type { LeaveTables } from '@/lib/leave/database.types';
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
   public: {
-    Tables: OperationsTables & StationTables & NotificationTables & {
+    Tables: OperationsTables & StationTables & NotificationTables & LeaveTables & {
       attendance_policies: {
         Row: {
           id: string
@@ -349,6 +350,7 @@ export type Database = {
         Row: {
           id: string
           employee_id: string
+          leave_type: 'paid' | 'casual' | 'medical' | null
           start_date: string
           end_date: string
           reason: string | null
@@ -358,6 +360,7 @@ export type Database = {
         Insert: {
           id?: string
           employee_id: string
+          leave_type?: 'paid' | 'casual' | 'medical' | null
           start_date: string
           end_date: string
           reason?: string | null
@@ -367,6 +370,7 @@ export type Database = {
         Update: {
           id?: string
           employee_id?: string
+          leave_type?: 'paid' | 'casual' | 'medical' | null
           start_date?: string
           end_date?: string
           reason?: string | null

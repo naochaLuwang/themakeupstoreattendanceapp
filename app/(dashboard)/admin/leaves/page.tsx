@@ -33,6 +33,7 @@ async function AdminLeavesContent() {
             employees={employees}
             stores={storesRes.data ?? []}
             todayDate={getAttendanceDate()}
+            canManageAllowances={access.profile?.role === 'admin'}
         />
     );
 }

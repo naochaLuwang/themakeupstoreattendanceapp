@@ -2,8 +2,9 @@
 'use server'
 import { createClient } from '@/lib/supabase/server';
 import { submitShiftRequest } from '@/lib/shifts/service';
+import { LEAVE_TYPES, type LeaveType } from '@/lib/leave/allowances';
 
-export async function createLeaveRequestAction(userId: string, startDate: string, endDate: string, reason: string) {
+export async function createLeaveRequestAction(userId: string, startDate: string, endDate: string, reason: string, leaveType: LeaveType) {
     const supabase = await createClient();
 
     // 1. Security Check: Verify Session
@@ -12,9 +13,15 @@ export async function createLeaveRequestAction(userId: string, startDate: string
         return { error: "Unauthorized: Access denied." };
     }
 
+    if (!LEAVE_TYPES.includes(leaveType) || !/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)
+        || startDate > endDate || !reason.trim()) {
+        return { error: 'Choose a leave type, valid dates, and a reason.' };
+    }
+
     // 2. Insert leave request
     const { data, error } = await supabase.from('leave_requests').insert([{
         employee_id: userId,
+        leave_type: leaveType,
         start_date: startDate,
         end_date: endDate,
         reason: reason,

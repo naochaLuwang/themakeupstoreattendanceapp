@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import LeaveRequestView from './LeaveRequestView';
+import { getAttendanceDate } from '@/lib/attendance/date';
 
 export default async function LeaveWrapper() {
     const supabase = await createClient();
@@ -12,5 +13,5 @@ export default async function LeaveWrapper() {
         redirect('/login');
     }
 
-    return <LeaveRequestView userId={user.id} />;
+    return <LeaveRequestView userId={user.id} year={Number(getAttendanceDate().slice(0, 4))} />;
 }

@@ -46,7 +46,7 @@ export default function PrivacyPage() {
         <p>You may request access, correction, account deletion or deletion of optional data through our <Link href="/account-deletion">account and data request page</Link>. We verify the request, delete data that no longer needs to be kept and explain any employment, payroll, audit, security or legal records that must be retained. Account deactivation and deletion are different actions. Some records or backups may remain for those necessary purposes until their retention requirements end.</p>
 
         <h2>Your choices and policy updates</h2>
-        <p>You can manage app permissions in your phone's system settings and notification preferences in the app. This is a staff service, not a public consumer registration service. Accounts are provisioned by the store administrator. If our practices change, we will update this page and its effective date.</p>
+        <p>You can manage app permissions in your phone&apos;s system settings and notification preferences in the app. This is a staff service, not a public consumer registration service. Accounts are provisioned by the store administrator. If our practices change, we will update this page and its effective date.</p>
         <p>Contact <a href={supportEmailHref('HRM privacy enquiry')}>{APP_SUPPORT_EMAIL}</a> for questions about this policy.</p>
     </article>;
 }
