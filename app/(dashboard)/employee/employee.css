@@ -2,7 +2,7 @@
    Design pass using Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
    https://github.com/heydamir/unslop */
 .employee-shell { display: block; }
-.employee-content { max-width: 1120px; margin: 0 auto; padding: 24px 16px calc(104px + env(safe-area-inset-bottom)); }
+.employee-content { max-width: 1120px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom)); }
 .employee-content-inner { min-width: 0; }
 .employee-brand-mobile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--store-border); }
 .employee-theme-desktop { display: none; }
@@ -60,7 +60,7 @@
   .employee-calendar-day { min-height: 36px; }
 }
 @media (min-width: 640px) {
-  .employee-content { padding: 32px 24px calc(112px + env(safe-area-inset-bottom)); }
+  .employee-content { padding: calc(32px + env(safe-area-inset-top)) 24px calc(112px + env(safe-area-inset-bottom)); }
   .workspace-dialog[open] { align-items: center; padding: 24px; }
   .workspace-dialog-panel { max-width: 560px; border-radius: 16px; padding: 24px; }
   .employee-schedule-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
@@ -151,7 +151,7 @@
 .employee-pending-request p { margin: 0 0 6px; overflow-wrap: anywhere; }
 .employee-pending-request p + p { color: var(--store-muted); }
 @media (max-width: 639px) {
-  .employee-content { padding-top: 16px; }
+  .employee-content { padding-top: calc(20px + env(safe-area-inset-top)); }
   .employee-brand-mobile { margin-bottom: 16px; padding-bottom: 12px; gap: 8px; }
 }
 @media (min-width: 900px) {
