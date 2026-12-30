@@ -21,7 +21,11 @@ export async function reviewShiftRequestAction(requestId: string, decision: 'app
         const client = await schedulingClient();
         await reviewShiftRequest(client, requestId, decision);
         revalidatePath('/admin/weekoff-request');
+        revalidatePath('/admin/roaster');
+        revalidatePath('/admin/schedule');
+        revalidatePath('/admin');
         revalidatePath('/employee');
+        revalidatePath('/employee/inbox');
         return { success: true };
     } catch (error: unknown) {
         return { success: false, error: error instanceof Error ? error.message : 'Could not review the shift request.' };
