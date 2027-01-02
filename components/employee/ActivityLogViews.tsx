@@ -1,7 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import { motion, type PanInfo } from 'framer-motion';
+import { useState, useEffect, useMemo, useCallback, useRef, type TouchEvent } from 'react';
 import {
     Activity,
     AlertCircle,
@@ -135,9 +134,24 @@ export default function ActivityLogView({ userId }: { userId: string }) {
         void fetchLogs();
     }, [fetchLogs]);
 
-    const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-        if (info.offset.x > 55) setSearchDate(current => addIstDays(current, -1));
-        else if (info.offset.x < -55) setSearchDate(current => addIstDays(current, 1));
+    const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+    const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+        const touch = event.touches[0];
+        if (touch) touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    };
+
+    const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+        const start = touchStartRef.current;
+        touchStartRef.current = null;
+        const touch = event.changedTouches[0];
+        if (!start || !touch) return;
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
+        // Ignore vertical scrolling gestures.
+        if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        if (dx > 0) setSearchDate(current => addIstDays(current, -1));
+        else setSearchDate(current => addIstDays(current, 1));
     };
 
     const dayStats = useMemo(() => {
@@ -173,11 +187,9 @@ export default function ActivityLogView({ userId }: { userId: string }) {
     const isToday = searchDate === todayIst;
 
     return (
-        <motion.div
-            drag="x"
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.08}
-            onDragEnd={handleDragEnd}
+        <div
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
             className="employee-screen employee-logs-screen space-y-3.5"
         >
             {/* Compact Header */}
@@ -458,6 +470,6 @@ export default function ActivityLogView({ userId }: { userId: string }) {
                     })
                 )}
             </section>
-        </motion.div>
+        </div>
     );
 }

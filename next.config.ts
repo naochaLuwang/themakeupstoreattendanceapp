@@ -17,7 +17,12 @@ const nextConfig: NextConfig = {
     return [{ source: '/sw.js', destination: '/MUS-SW.js' }];
   },
 
+  images: {
+    formats: ['image/avif', 'image/webp'],
+  },
+
   experimental: {
+    optimizePackageImports: ['lucide-react', 'recharts', 'framer-motion'],
     serverActions: {
       bodySizeLimit: '10mb', // Set this to 10mb or higher
     },

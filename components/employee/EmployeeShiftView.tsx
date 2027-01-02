@@ -226,8 +226,8 @@ export default function EmployeeShiftView({ userId, firstName = 'there' }: { use
 
     // REAL-TIME LISTENER
     useEffect(() => {
-        const channel = supabase.channel('roster_sync_v2')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'shifts' }, () => { void fetchEverything(); void fetchToday(); })
+        const channel = supabase.channel(`roster_sync_${userId}`)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'shifts', filter: `employee_id=eq.${userId}` }, () => { void fetchEverything(); void fetchToday(); })
             .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance', filter: `employee_id=eq.${userId}` }, () => { void init(); })
             .on('postgres_changes', { event: '*', schema: 'public', table: 'swap_requests', filter: `requestor_id=eq.${userId}` }, async (payload) => {
                 await Promise.all([fetchEverything(), fetchToday()]);

@@ -1,7 +1,5 @@
 'use client';
 
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import { formatMonthLabel } from '@/lib/admin/consolidated-report';
 import {
     PAYMENT_METHOD_LABELS,
@@ -17,9 +15,14 @@ function typeLabel(type: SharedPayrollRecord['type']): string {
 
 /**
  * Generates and downloads a plum-styled PDF payslip matching both admin and employee views.
- * Uses exact YYYY-MM period matching so prior-year payouts never distort the balance.
+ * Dynamically imports jspdf / jspdf-autotable on click to keep initial bundles light.
  */
-export function downloadPayslipPdf(rec: SharedPayrollRecord, history: readonly SharedPayrollRecord[]) {
+export async function downloadPayslipPdf(rec: SharedPayrollRecord, history: readonly SharedPayrollRecord[]) {
+    const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+        import('jspdf'),
+        import('jspdf-autotable'),
+    ]);
+
     const generate = (imgElement: HTMLImageElement | null) => {
         const doc = new jsPDF();
         const periodKey = recordMonthKey(rec);
