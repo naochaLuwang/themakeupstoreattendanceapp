@@ -19,6 +19,7 @@ export default async function EmployeeTasksPage() {
       task_attachments(*)
     `, { count: 'exact' })
     .eq('assigned_to', user.id)
+    .order('due_date', { ascending: true, nullsFirst: false })
     .order('created_at', { ascending: false })
     .range(0, 19)
 

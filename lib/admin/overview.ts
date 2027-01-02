@@ -130,7 +130,7 @@ export async function getAdminOverviewData(
         client.from('incidents').select('id', { count: 'exact', head: true }).in('status', ['open', 'in_progress']),
         client.from('restock_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
         client.from('testers').select('id', { count: 'exact', head: true }).gte('expiry_date', today).lte('expiry_date', inSevenDays),
-        client.from('daily_checklists').select('id', { count: 'exact', head: true }).eq('date', today).eq('status', 'completed').is('superseded_at', null),
+        client.from('daily_checklists').select('id, daily_checklist_items(is_completed)').eq('date', today).eq('status', 'completed').is('superseded_at', null),
         client.from('tasks').select('id', { count: 'exact', head: true }).in('status', ['pending', 'in_progress']).gte('due_date', todayStart.toISOString()).lt('due_date', tomorrow.toISOString()),
         client.from('audits').select('final_score, max_score').eq('status', 'completed').order('created_at', { ascending: false }).limit(10),
     ]);
@@ -187,6 +187,10 @@ export async function getAdminOverviewData(
     const pendingDamage = damageRes.count ?? 0;
     const openIncidents = incidentRes.count ?? 0;
     const pendingRestocks = restockRes.count ?? 0;
+    const checklistsToday = ((checklistRes.data ?? []) as Array<{ id: string; daily_checklist_items?: Array<{ is_completed: boolean }> }>).filter(row => {
+        const items = row.daily_checklist_items ?? [];
+        return items.length > 0 && items.every(i => i.is_completed);
+    }).length;
 
     return {
         adminName: profileRes.data?.full_name?.trim().split(/\s+/)[0] || '',
@@ -205,7 +209,7 @@ export async function getAdminOverviewData(
             openIncidents,
             pendingRestocks,
             expiringTesters: testerRes.count ?? 0,
-            checklistsToday: checklistRes.count ?? 0,
+            checklistsToday,
             tasksToday: tasksRes.count ?? 0,
         },
         todayDate: today,

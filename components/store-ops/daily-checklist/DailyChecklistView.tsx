@@ -23,9 +23,11 @@ import {
     completeDailyChecklist,
     getTemplates,
     getTodayChecklist,
+    reopenDailyChecklist,
     startDailyChecklist,
     uploadChecklistPhoto,
 } from '@/app/actions/store-ops/daily-checklist';
+import { getAttendanceDate } from '@/lib/attendance/date';
 import ImageUpload from '@/components/store-ops/ImageUpload';
 import StorePicker from '@/components/store-ops/StorePicker';
 
@@ -98,10 +100,20 @@ export default function DailyChecklistView({
     const [startingId, setStartingId] = useState<string | null>(null);
     const [togglingIds, setTogglingIds] = useState<Set<string>>(new Set());
     const [completing, setCompleting] = useState<boolean>(false);
+    const [reopening, setReopening] = useState<boolean>(false);
     const [showRestartOptions, setShowRestartOptions] = useState<boolean>(false);
+    const [itemFilter, setItemFilter] = useState<'all' | 'remaining'>('all');
+    const [confirmUncheckId, setConfirmUncheckId] = useState<string | null>(null);
+    const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
     const [notes, setNotes] = useState<string>('');
     const [photos, setPhotos] = useState<string[]>([]);
+
+    useEffect(() => {
+        void supabase.auth.getUser().then(({ data }) => {
+            if (data.user) setCurrentUserId(data.user.id);
+        });
+    }, [supabase]);
 
     const activeChecklistId = checklist?.id ?? null;
     const reqCounterRef = useRef(0);
@@ -188,8 +200,20 @@ export default function DailyChecklistView({
         await loadState();
     };
 
-    const handleToggleItem = async (item: ChecklistItem) => {
+    const handleToggleItem = async (item: ChecklistItem, confirmed = false) => {
         if (togglingIds.has(item.id)) return;
+        // Warn before accidentally unchecking a teammate's completed item.
+        if (
+            !confirmed &&
+            item.is_completed &&
+            item.completed_by &&
+            currentUserId &&
+            item.completed_by !== currentUserId
+        ) {
+            setConfirmUncheckId(item.id);
+            return;
+        }
+        setConfirmUncheckId(null);
         const nextCompleted = !item.is_completed;
         const prevCompleted = item.is_completed;
         const prevAt = item.completed_at;
@@ -258,7 +282,24 @@ export default function DailyChecklistView({
             toast.error(result.error);
             return;
         }
-        toast.success(`${type === 'opening' ? 'Opening' : 'Closing'} checklist done!`);
+        toast.success(
+            allDone
+                ? `${type === 'opening' ? 'Opening' : 'Closing'} checklist done!`
+                : `Submitted ${doneCount} of ${totalCount} steps.`,
+        );
+        await loadState();
+    };
+
+    const handleReopen = async () => {
+        if (!checklist || reopening) return;
+        setReopening(true);
+        const result = await runOperation(() => reopenDailyChecklist(checklist.id));
+        setReopening(false);
+        if (result.error) {
+            toast.error(result.error);
+            return;
+        }
+        toast.success('Checklist reopened for today.');
         await loadState();
     };
 
@@ -272,8 +313,24 @@ export default function DailyChecklistView({
     const allDone = totalCount > 0 && remainingCount === 0;
     const progressPct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
     const requiresPhoto = Boolean(checklist?.checklist_templates?.requires_photo);
-    const photoMissing = requiresPhoto && photos.length === 0;
-    const canFinish = allDone && !photoMissing && !completing;
+    const hasSavedPhoto = Boolean(photos.length > 0 || checklist?.photo_url);
+    // Require photo proof only on final completion (all items checked).
+    const photoMissing = requiresPhoto && allDone && !hasSavedPhoto;
+    const canFinish = doneCount > 0 && !photoMissing && !completing;
+    const canReopenToday = Boolean(checklist && checklist.status === 'completed' && checklist.date === getAttendanceDate());
+    const contributors = useMemo(() => {
+        const counts = new Map<string, number>();
+        for (const item of sortedItems) {
+            if (!item.is_completed) continue;
+            const name = item.profiles?.full_name?.trim().split(/\s+/)[0] || 'Staff';
+            counts.set(name, (counts.get(name) ?? 0) + 1);
+        }
+        return Array.from(counts.entries());
+    }, [sortedItems]);
+    const visibleItems = useMemo(
+        () => (itemFilter === 'remaining' ? sortedItems.filter((i) => !i.is_completed) : sortedItems),
+        [itemFilter, sortedItems],
+    );
     const otherType: ChecklistType = type === 'opening' ? 'closing' : 'opening';
     const typeTitle = type === 'opening' ? 'Opening' : 'Closing';
 
@@ -363,23 +420,49 @@ export default function DailyChecklistView({
                     <div
                         className="rounded-2xl border p-6 text-center"
                         style={{
-                            borderColor: 'color-mix(in srgb, var(--store-positive) 35%, var(--store-border))',
-                            background: 'var(--store-positive-soft)',
+                            borderColor: allDone
+                                ? 'color-mix(in srgb, var(--store-positive) 35%, var(--store-border))'
+                                : 'color-mix(in srgb, var(--store-warning) 35%, var(--store-border))',
+                            background: allDone ? 'var(--store-positive-soft)' : 'var(--store-warning-soft)',
                         }}
                     >
                         <div
                             className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full"
-                            style={{ background: 'var(--store-positive)', color: 'var(--store-on-solid)' }}
+                            style={{
+                                background: allDone ? 'var(--store-positive)' : 'var(--store-warning)',
+                                color: 'var(--store-on-solid)',
+                            }}
                         >
                             <Check size={24} strokeWidth={2.2} aria-hidden />
                         </div>
-                        <h2 className="text-lg font-semibold" style={{ color: 'var(--store-positive)' }}>
-                            {typeTitle} checklist done
+                        <h2
+                            className="text-lg font-semibold"
+                            style={{ color: allDone ? 'var(--store-positive)' : 'var(--store-warning)' }}
+                        >
+                            {allDone ? `${typeTitle} checklist done` : `${typeTitle} progress submitted`}
                         </h2>
                         <p className="mt-1 text-sm" style={{ color: 'var(--store-secondary)' }}>
                             {doneCount} of {totalCount} steps finished
                             {checklist.completed_at ? ` at ${formatIstTime(checklist.completed_at)}` : ''}
                         </p>
+                        {!allDone && (
+                            <p className="mt-1 text-xs" style={{ color: 'var(--store-muted)' }}>
+                                {remainingCount} remaining — reopen below to continue today.
+                            </p>
+                        )}
+                        {contributors.length > 0 && (
+                            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+                                {contributors.map(([name, count]) => (
+                                    <span
+                                        key={name}
+                                        className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                                        style={{ background: 'var(--store-surface)', color: 'var(--store-secondary)' }}
+                                    >
+                                        {name} ({count})
+                                    </span>
+                                ))}
+                            </div>
+                        )}
                         {checklist.notes && (
                             <p
                                 className="mx-auto mt-3 max-w-sm rounded-lg px-3 py-2 text-xs"
@@ -391,6 +474,22 @@ export default function DailyChecklistView({
                     </div>
 
                     <div className="flex flex-col gap-2 sm:flex-row">
+                        {canReopenToday && (
+                            <button
+                                type="button"
+                                disabled={reopening}
+                                onClick={() => void handleReopen()}
+                                className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-medium disabled:opacity-60"
+                                style={{
+                                    borderColor: 'var(--store-border)',
+                                    background: 'var(--store-surface)',
+                                    color: 'var(--store-ink)',
+                                }}
+                            >
+                                {reopening ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <RotateCcw size={15} aria-hidden />}
+                                <span>{reopening ? 'Reopening…' : 'Reopen checklist'}</span>
+                            </button>
+                        )}
                         <button
                             type="button"
                             onClick={() => setType(otherType)}
@@ -400,21 +499,6 @@ export default function DailyChecklistView({
                             <span>Open {otherType} checklist</span>
                             <ArrowRight size={16} aria-hidden />
                         </button>
-                        {templates.length > 0 && (
-                            <button
-                                type="button"
-                                onClick={() => setShowRestartOptions(true)}
-                                className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border px-4 text-sm font-medium"
-                                style={{
-                                    borderColor: 'var(--store-border)',
-                                    background: 'var(--store-surface)',
-                                    color: 'var(--store-secondary)',
-                                }}
-                            >
-                                <RotateCcw size={15} aria-hidden />
-                                Start another
-                            </button>
-                        )}
                     </div>
                 </section>
             ) : !checklist || checklist.status !== 'in_progress' || showRestartOptions ? (
@@ -513,8 +597,8 @@ export default function DailyChecklistView({
             ) : (
                 /* Active In-Progress Checklist */
                 <div className="space-y-4">
-                    {/* Compact Progress Bar */}
-                    <section className="rounded-xl border border-[var(--store-border)] bg-[var(--store-surface)] p-4">
+                    {/* Compact Progress Bar + Contributors + Filter */}
+                    <section className="space-y-2.5 rounded-xl border border-[var(--store-border)] bg-[var(--store-surface)] p-4">
                         <div className="flex items-center justify-between gap-2">
                             <p className="text-sm font-semibold text-[var(--store-ink)]">
                                 {allDone ? 'All steps done!' : `${doneCount} of ${totalCount} done`}
@@ -527,7 +611,7 @@ export default function DailyChecklistView({
                             </span>
                         </div>
                         <div
-                            className="mt-2.5 h-2 w-full overflow-hidden rounded-full"
+                            className="h-2 w-full overflow-hidden rounded-full"
                             style={{ background: 'var(--store-raised)' }}
                             role="progressbar"
                             aria-valuenow={progressPct}
@@ -543,15 +627,49 @@ export default function DailyChecklistView({
                                 }}
                             />
                         </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                                {contributors.map(([name, count]) => (
+                                    <span
+                                        key={name}
+                                        className="rounded-full px-2 py-0.5 text-[11px] font-medium"
+                                        style={{ background: 'var(--store-raised)', color: 'var(--store-secondary)' }}
+                                    >
+                                        {name} ({count})
+                                    </span>
+                                ))}
+                            </div>
+                            <div className="inline-flex rounded-lg border border-[var(--store-border)] p-0.5 text-[11px] font-medium">
+                                <button
+                                    type="button"
+                                    aria-pressed={itemFilter === 'all'}
+                                    onClick={() => setItemFilter('all')}
+                                    className="rounded-md px-2.5 py-1 transition-colors"
+                                    style={itemFilter === 'all' ? { background: 'var(--store-ink)', color: 'var(--store-surface)' } : { color: 'var(--store-muted)' }}
+                                >
+                                    All
+                                </button>
+                                <button
+                                    type="button"
+                                    aria-pressed={itemFilter === 'remaining'}
+                                    onClick={() => setItemFilter('remaining')}
+                                    className="rounded-md px-2.5 py-1 transition-colors"
+                                    style={itemFilter === 'remaining' ? { background: 'var(--store-ink)', color: 'var(--store-surface)' } : { color: 'var(--store-muted)' }}
+                                >
+                                    Remaining ({remainingCount})
+                                </button>
+                            </div>
+                        </div>
                     </section>
 
                     {/* Big Thumb-Friendly Task List */}
                     <ul className="space-y-2" aria-label={`${typeTitle} checklist tasks`}>
-                        {sortedItems.map((item) => {
+                        {visibleItems.map((item) => {
                             const busy = togglingIds.has(item.id);
                             const doneBy = item.profiles?.full_name?.trim();
+                            const confirmingUncheck = confirmUncheckId === item.id;
                             return (
-                                <li key={item.id}>
+                                <li key={item.id} className="space-y-1.5">
                                     <button
                                         type="button"
                                         onClick={() => void handleToggleItem(item)}
@@ -603,9 +721,44 @@ export default function DailyChecklistView({
                                             )}
                                         </div>
                                     </button>
+                                    {confirmingUncheck && (
+                                        <div
+                                            className="flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs"
+                                            style={{
+                                                borderColor: 'color-mix(in srgb, var(--store-warning) 35%, var(--store-border))',
+                                                background: 'var(--store-warning-soft)',
+                                                color: 'var(--store-warning)',
+                                            }}
+                                        >
+                                            <span>Uncheck {doneBy || 'teammate'}’s step?</span>
+                                            <div className="flex items-center gap-1.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => void handleToggleItem(item, true)}
+                                                    className="rounded-lg px-2.5 py-1 font-semibold"
+                                                    style={{ background: 'var(--store-warning)', color: 'var(--store-on-solid)' }}
+                                                >
+                                                    Uncheck
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setConfirmUncheckId(null)}
+                                                    className="rounded-lg px-2 py-1 font-medium"
+                                                    style={{ color: 'var(--store-ink)' }}
+                                                >
+                                                    Keep
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
                                 </li>
                             );
                         })}
+                        {itemFilter === 'remaining' && visibleItems.length === 0 && (
+                            <li className="rounded-xl border border-dashed border-[var(--store-border)] py-6 text-center text-xs text-[var(--store-muted)]">
+                                All steps are checked!
+                            </li>
+                        )}
                     </ul>
 
                     {/* Finish Step (always visible at bottom — clear photo + notes + CTA) */}
@@ -619,17 +772,30 @@ export default function DailyChecklistView({
                                 <span
                                     className="rounded-md px-2 py-0.5 text-xs font-medium"
                                     style={{
-                                        background: requiresPhoto
+                                        background: requiresPhoto && allDone
                                             ? 'var(--store-warning-soft)'
                                             : 'var(--store-raised)',
-                                        color: requiresPhoto
+                                        color: requiresPhoto && allDone
                                             ? 'var(--store-warning)'
                                             : 'var(--store-muted)',
                                     }}
                                 >
-                                    {requiresPhoto ? 'Required' : 'Optional'}
+                                    {requiresPhoto ? (allDone ? 'Required' : 'On final finish') : 'Optional'}
                                 </span>
                             </div>
+                            {checklist?.photo_url && photos.length === 0 && (
+                                <div className="flex items-center gap-3 rounded-xl border border-[var(--store-border)] bg-[var(--store-canvas)] p-2.5 text-xs">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                        src={checklist.photo_url}
+                                        alt="Previously uploaded checklist photo"
+                                        className="h-12 w-12 rounded-lg object-cover"
+                                    />
+                                    <p className="text-[var(--store-secondary)]">
+                                        Saved photo kept from earlier. Upload a new one only to replace it.
+                                    </p>
+                                </div>
+                            )}
                             <ImageUpload
                                 images={photos}
                                 onChange={setPhotos}
@@ -658,7 +824,9 @@ export default function DailyChecklistView({
                             onClick={() => void handleComplete()}
                             className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-opacity disabled:opacity-50"
                             style={{
-                                background: canFinish ? 'var(--store-positive)' : 'var(--store-raised)',
+                                background: canFinish
+                                    ? allDone ? 'var(--store-positive)' : 'var(--store-accent)'
+                                    : 'var(--store-raised)',
                                 color: canFinish ? 'var(--store-on-solid)' : 'var(--store-muted)',
                             }}
                         >
@@ -670,13 +838,20 @@ export default function DailyChecklistView({
                             <span>
                                 {completing
                                     ? 'Saving…'
-                                    : !allDone
-                                      ? `Finish remaining ${remainingCount} step${remainingCount === 1 ? '' : 's'}`
+                                    : doneCount === 0
+                                      ? 'Check at least 1 step to submit'
                                       : photoMissing
-                                        ? 'Add photo proof to finish'
-                                        : `Finish ${type} checklist`}
+                                        ? 'Add photo proof to submit'
+                                        : allDone
+                                          ? `Finish ${type} checklist`
+                                          : `Submit progress (${doneCount}/${totalCount})`}
                             </span>
                         </button>
+                        {doneCount > 0 && !allDone && (
+                            <p className="text-center text-xs text-[var(--store-muted)]">
+                                Teammates can reopen today’s checklist to finish the remaining {remainingCount} step{remainingCount === 1 ? '' : 's'}.
+                            </p>
+                        )}
                     </section>
                 </div>
             )}

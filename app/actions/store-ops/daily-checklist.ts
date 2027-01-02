@@ -56,9 +56,42 @@ export async function completeChecklistItem(itemId:string) {
 }
 export async function uploadChecklistPhoto(form:FormData){return uploadOperationsImage(form,'checklists');}
 export async function completeDailyChecklist(id:string,photoUrl?:string,notes?:string) {
-    try {const {supabase,user}=await operationsContext();
-        const {data,error}=await supabase.from('daily_checklists').update({status:'completed',completed_by:user.id,completed_at:new Date().toISOString(),photo_url:photoUrl||null,notes:notes?.trim().slice(0,5000)||null}).eq('id',uuid.parse(id)).eq('status','in_progress').select('id').single();
-        if(error||!data) throw new Error(error?.message||'Checklist was not completed.'); return {success:true,error:undefined};
+    try {
+        const {supabase,user}=await operationsContext();
+        const checklistId = uuid.parse(id);
+        const patch: {
+            status: 'completed';
+            completed_by: string;
+            completed_at: string;
+            notes: string | null;
+            photo_url?: string;
+        } = {
+            status: 'completed',
+            completed_by: user.id,
+            completed_at: new Date().toISOString(),
+            notes: notes?.trim().slice(0,5000)||null,
+        };
+        if (photoUrl) patch.photo_url = photoUrl;
+        const {data,error}=await supabase.from('daily_checklists').update(patch).eq('id',checklistId).eq('status','in_progress').select('id').single();
+        if(error||!data) throw new Error(error?.message||'Checklist was not submitted.');
+        return {success:true,error:undefined};
+    }catch(error){return operationError(error);}
+}
+export async function reopenDailyChecklist(id:string) {
+    try {
+        const {supabase}=await operationsContext();
+        const today=getAttendanceDate();
+        const {data,error}=await supabase
+            .from('daily_checklists')
+            .update({status:'in_progress',completed_by:null,completed_at:null})
+            .eq('id',uuid.parse(id))
+            .eq('status','completed')
+            .eq('date',today)
+            .is('superseded_at',null)
+            .select('id')
+            .single();
+        if(error||!data) throw new Error(error?.message||'Only today’s checklist can be reopened.');
+        return {success:true,error:undefined};
     }catch(error){return operationError(error);}
 }
 export async function getTodayChecklist(type:'opening'|'closing',storeId?:string) {
@@ -79,6 +112,14 @@ export async function getTemplateWithItems(id:string) {
     if(itemError) throw new Error('Template items could not be loaded.'); return {...data,items:items||[]};
 }
 export async function getChecklistHistory(type?:'opening'|'closing',limit=30) {
-    const {supabase}=await operationsContext();let query=supabase.from('daily_checklists').select('*,profiles:profiles!completed_by(full_name),checklist_templates!inner(name),daily_checklist_items(*)').order('date',{ascending:false}).limit(Math.min(100,Math.max(1,limit)));
-    if(type)query=query.eq('type',type); const {data,error}=await query;if(error)throw new Error('Checklist history could not be loaded.');return data||[];
+    const {supabase}=await operationsContext();
+    let query=supabase
+        .from('daily_checklists')
+        .select('*,profiles:profiles!completed_by(full_name),checklist_templates!inner(name),daily_checklist_items(*,profiles:profiles!completed_by(full_name))')
+        .order('date',{ascending:false})
+        .limit(Math.min(100,Math.max(1,limit)));
+    if(type)query=query.eq('type',type);
+    const {data,error}=await query;
+    if(error)throw new Error('Checklist history could not be loaded.');
+    return data||[];
 }

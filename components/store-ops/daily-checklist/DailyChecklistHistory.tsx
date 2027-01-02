@@ -15,7 +15,12 @@ interface HistoryItem {
   notes: string | null
   profiles: { full_name: string | null } | null
   checklist_templates: { name: string }
-  daily_checklist_items: { id: string; label: string; is_completed: boolean }[]
+  daily_checklist_items: {
+    id: string
+    label: string
+    is_completed: boolean
+    profiles?: { full_name: string | null } | null
+  }[]
 }
 
 export default function DailyChecklistHistory() {
@@ -77,6 +82,16 @@ export default function DailyChecklistHistory() {
             const isOpen = expanded === item.id
             const done = item.daily_checklist_items?.filter(i => i.is_completed).length ?? 0
             const total = item.daily_checklist_items?.length ?? 0
+            const isFull = item.status === 'completed' && total > 0 && done === total
+            const isPartial = item.status === 'completed' && done > 0 && done < total
+            const contributors = Array.from(
+              (item.daily_checklist_items ?? []).reduce((map, row) => {
+                if (!row.is_completed) return map
+                const name = row.profiles?.full_name?.trim().split(/\s+/)[0] || 'Staff'
+                map.set(name, (map.get(name) ?? 0) + 1)
+                return map
+              }, new Map<string, number>()).entries()
+            )
             return (
               <div key={item.id} className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
                 <button
@@ -85,9 +100,9 @@ export default function DailyChecklistHistory() {
                 >
                   <div className="flex items-center gap-4">
                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                      item.status === 'completed' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-500'
+                      isFull ? 'bg-emerald-50 text-emerald-600' : isPartial ? 'bg-amber-50 text-amber-600' : 'bg-slate-100 text-slate-400'
                     }`}>
-                      {item.status === 'completed' ? <Check size={18} /> : <X size={18} />}
+                      {isFull ? <Check size={18} /> : isPartial ? <Clock size={18} /> : <X size={18} />}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
@@ -101,11 +116,18 @@ export default function DailyChecklistHistory() {
                       <p className="text-[10px] font-bold text-slate-400 mt-0.5">
                         {new Date(item.date).toLocaleDateString()}
                         {item.profiles && <span> · {item.profiles.full_name}</span>}
+                        {contributors.length > 0 && (
+                          <span> · {contributors.map(([n, c]) => `${n} (${c})`).join(', ')}</span>
+                        )}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-[9px] font-bold text-slate-400">{done}/{total}</span>
+                  <div className="flex items-center gap-2.5">
+                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${
+                      isFull ? 'bg-emerald-50 text-emerald-700' : isPartial ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500'
+                    }`}>
+                      {isFull ? `Complete ${done}/${total}` : isPartial ? `Partial ${done}/${total}` : `Open ${done}/${total}`}
+                    </span>
                     {isOpen ? <ChevronUp size={16} className="text-slate-300" /> : <ChevronDown size={16} className="text-slate-300" />}
                   </div>
                 </button>
