@@ -31,16 +31,29 @@ export async function GET(request: Request) {
             return NextResponse.json({ colleagues: [] satisfies ColleaguePayload[] });
         }
 
-        const { data: profiles, error: listError } = await supabase
+        let profilesQuery = await supabase
             .from('profiles')
-            .select('id, full_name')
+            .select('id, full_name, is_active')
             .eq('store_id', me.store_id)
             .neq('id', user.id)
             .order('full_name', { ascending: true });
 
-        if (listError) {
+        if (profilesQuery.error && (profilesQuery.error.code === '42703' || profilesQuery.error.message.includes('does not exist'))) {
+            profilesQuery = await supabase
+                .from('profiles')
+                .select('id, full_name')
+                .eq('store_id', me.store_id)
+                .neq('id', user.id)
+                .order('full_name', { ascending: true }) as unknown as typeof profilesQuery;
+        }
+
+        if (profilesQuery.error) {
             return NextResponse.json({ error: 'Could not load colleagues.' }, { status: 500 });
         }
+
+        const profiles = ((profilesQuery.data ?? []) as unknown as Array<{ id: string; full_name: string | null; is_active?: boolean | null }>).filter(
+            (p) => p.is_active !== false,
+        );
 
         const url = new URL(request.url);
         const dateParam = url.searchParams.get('date');

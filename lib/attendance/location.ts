@@ -4,8 +4,21 @@ type StoreLocation = { lat: number; lng: number; radius_meters: number | null };
 
 function locationError(error: unknown): Error {
     const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
-    if (code === 1) return new Error('Allow location access for this app in your browser settings, then swipe again.');
-    if (code === 3) return new Error('Location timed out. Turn on precise location, move near the store entrance, and swipe again.');
+    const isIos = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (code === 1) {
+        return new Error(
+            isIos
+                ? 'Location is blocked. Open iPhone Settings → Privacy & Security → Location Services, allow this app / Safari with Precise Location, then swipe again.'
+                : 'Allow location access for this app in your device or browser settings, then swipe again.'
+        );
+    }
+    if (code === 3) {
+        return new Error(
+            isIos
+                ? 'Location timed out on iPhone. Turn on Precise Location, step near the store entrance, and swipe again.'
+                : 'Location timed out. Turn on precise location, move near the store entrance, and swipe again.'
+        );
+    }
     return new Error('Location is unavailable. Check that location services are on, move near the store entrance, and swipe again.');
 }
 

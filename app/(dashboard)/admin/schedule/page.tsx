@@ -9,10 +9,10 @@ async function ScheduleContent() {
     const access = await getStaffAccess();
     if (!access) redirect('/login');
 
-    const [employeesRes, storesRes, presetsRes] = await Promise.all([
+    const [initialEmployeesRes, storesRes, presetsRes] = await Promise.all([
         access.client
             .from('profiles')
-            .select('id, full_name, store_id')
+            .select('id, full_name, store_id, is_active')
             .eq('role', 'employee')
             .order('full_name'),
         access.client
@@ -25,11 +25,24 @@ async function ScheduleContent() {
             .order('created_at', { ascending: true }),
     ]);
 
-    const employees = (employeesRes.data ?? []).map(emp => ({
-        id: emp.id,
-        full_name: emp.full_name || 'Staff member',
-        store_id: emp.store_id,
-    }));
+    let employeesData: Array<{ id: string; full_name: string | null; store_id: string | null; is_active?: boolean | null }> =
+        (initialEmployeesRes.data ?? []) as unknown as Array<{ id: string; full_name: string | null; store_id: string | null; is_active?: boolean | null }>;
+    if (initialEmployeesRes.error) {
+        const fallback = await access.client
+            .from('profiles')
+            .select('id, full_name, store_id')
+            .eq('role', 'employee')
+            .order('full_name');
+        employeesData = fallback.data ?? [];
+    }
+
+    const employees = employeesData
+        .filter(emp => emp.is_active !== false)
+        .map(emp => ({
+            id: emp.id,
+            full_name: emp.full_name || 'Staff member',
+            store_id: emp.store_id,
+        }));
 
     return (
         <ShiftPlannerWorkspace

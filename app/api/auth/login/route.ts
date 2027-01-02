@@ -25,11 +25,11 @@ export async function POST(request: Request) {
 
         const supabase = await createClient();
 
-        // 1. Resolve Email from Username
+        // 1. Resolve Email from Username (case-insensitive)
         const { data: profile, error: profileError } = await supabase
             .from('profiles')
             .select('email')
-            .eq('username', username)
+            .ilike('username', username)
             .single();
 
         // Return the exact same status and message for missing user vs wrong password to prevent enumeration.

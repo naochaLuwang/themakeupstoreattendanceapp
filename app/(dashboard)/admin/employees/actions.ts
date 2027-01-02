@@ -186,3 +186,166 @@ export async function updateEmployee(input: unknown) {
     revalidatePath('/admin/logs');
     return { success: true, emailChanged, passwordChanged, roleChanged };
 }
+
+const employeeIdSchema = z.object({
+    id: z.uuid('Invalid employee ID.'),
+});
+
+const toggleActiveSchema = z.object({
+    id: z.uuid('Invalid employee ID.'),
+    active: z.boolean(),
+});
+
+export async function setEmployeeActive(input: unknown) {
+    const access = await getStaffAccess();
+    if (access?.profile?.role !== 'admin') return { error: 'Administrator access required.' };
+
+    const parsed = toggleActiveSchema.safeParse(input);
+    if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+    const { id, active } = parsed.data;
+    if (!active && id === access.userId) {
+        return { error: 'You cannot deactivate your own account.' };
+    }
+
+    const admin = createServiceClient();
+    const { data: target, error: targetError } = await admin
+        .from('profiles')
+        .select('id, store_id, full_name')
+        .eq('id', id)
+        .maybeSingle();
+
+    if (targetError || !target) return { error: 'Employee account not found.' };
+    if (access.profile.store_id && target.store_id !== access.profile.store_id) {
+        return { error: 'You can only manage staff assigned to your store.' };
+    }
+
+    // Ban / unban in Supabase Auth so inactive staff immediately lose login access.
+    const { error: authError } = await admin.auth.admin.updateUserById(id, {
+        ban_duration: active ? 'none' : '876000h',
+    });
+    if (authError) {
+        return { error: authError.message || 'Could not update sign-in access.' };
+    }
+
+    const nowIso = new Date().toISOString();
+    const { error: profileError } = await admin
+        .from('profiles')
+        .update({
+            is_active: active,
+            deactivated_at: active ? null : nowIso,
+        } as Record<string, unknown>)
+        .eq('id', id);
+
+    if (profileError) {
+        const missingCol =
+            (profileError.code && ['42703', 'PGRST204'].includes(profileError.code)) ||
+            (profileError.message ?? '').toLowerCase().includes('does not exist');
+        if (missingCol) {
+            return {
+                error: 'Sign-in access was updated, but apply migration 20270102203500_employee_active_status.sql in Supabase to show the Inactive badge.',
+            };
+        }
+        return { error: 'Could not update employee status. Try again.' };
+    }
+
+    // Revoke push notification devices and check for open work when deactivating.
+    const warnings: string[] = [];
+    if (!active) {
+        await admin
+            .from('attendance_notification_devices')
+            .update({ enabled: false, revoked_at: nowIso })
+            .eq('user_id', id)
+            .eq('enabled', true);
+
+        const todayIst = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Kolkata',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+        }).format(new Date());
+
+        const [openAtt, futureShifts, pendingLeaves, pendingSwaps, openTasks] = await Promise.all([
+            admin.from('attendance').select('id', { count: 'exact', head: true }).eq('employee_id', id).is('check_out', null),
+            admin.from('shifts').select('id', { count: 'exact', head: true }).eq('employee_id', id).gte('start_time', `${todayIst}T00:00:00Z`),
+            admin.from('leave_requests').select('id', { count: 'exact', head: true }).eq('employee_id', id).eq('status', 'pending'),
+            admin.from('swap_requests').select('id', { count: 'exact', head: true }).or(`requestor_id.eq.${id},receiver_id.eq.${id}`).eq('status', 'pending'),
+            admin.from('tasks').select('id', { count: 'exact', head: true }).eq('assigned_to', id).in('status', ['pending', 'in_progress']),
+        ]);
+
+        if ((openAtt.count ?? 0) > 0) warnings.push('still clocked in');
+        if ((futureShifts.count ?? 0) > 0) warnings.push(`${futureShifts.count} upcoming shift${futureShifts.count === 1 ? '' : 's'}`);
+        if ((pendingLeaves.count ?? 0) > 0) warnings.push(`${pendingLeaves.count} pending leave${pendingLeaves.count === 1 ? '' : 's'}`);
+        if ((pendingSwaps.count ?? 0) > 0) warnings.push(`${pendingSwaps.count} pending swap${pendingSwaps.count === 1 ? '' : 's'}`);
+        if ((openTasks.count ?? 0) > 0) warnings.push(`${openTasks.count} open task${openTasks.count === 1 ? '' : 's'}`);
+    }
+
+    revalidatePath('/admin/employees');
+    revalidatePath('/admin/payroll');
+    revalidatePath('/admin/schedule');
+    revalidatePath('/admin/roaster');
+    revalidatePath('/admin');
+    return { success: true, warnings };
+}
+
+export async function deleteEmployee(input: unknown) {
+    const access = await getStaffAccess();
+    if (access?.profile?.role !== 'admin') return { error: 'Administrator access required.' };
+
+    const parsed = employeeIdSchema.safeParse(input);
+    if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+    const { id } = parsed.data;
+    if (id === access.userId) {
+        return { error: 'You cannot delete your own account.' };
+    }
+
+    const admin = createServiceClient();
+    const { data: target, error: targetError } = await admin
+        .from('profiles')
+        .select('id, store_id, full_name')
+        .eq('id', id)
+        .maybeSingle();
+
+    if (targetError || !target) return { error: 'Employee account not found.' };
+    if (access.profile.store_id && target.store_id !== access.profile.store_id) {
+        return { error: 'You can only delete staff assigned to your store.' };
+    }
+
+    // Check historical records so we never corrupt attendance, shifts, or payroll.
+    const [attendanceRes, payrollRes, shiftsRes, leavesRes] = await Promise.all([
+        admin.from('attendance').select('id', { count: 'exact', head: true }).eq('employee_id', id),
+        admin.from('payroll_records').select('id', { count: 'exact', head: true }).eq('employee_id', id),
+        admin.from('shifts').select('id', { count: 'exact', head: true }).eq('employee_id', id),
+        admin.from('leave_requests').select('id', { count: 'exact', head: true }).eq('employee_id', id),
+    ]);
+
+    const historyCount =
+        (attendanceRes.count ?? 0) +
+        (payrollRes.count ?? 0) +
+        (shiftsRes.count ?? 0) +
+        (leavesRes.count ?? 0);
+
+    if (historyCount > 0) {
+        return {
+            error: 'This employee has historical attendance, shift, leave, or payroll records. Make them Inactive instead to block login while keeping all history intact.',
+        };
+    }
+
+    const { error: deleteProfileError } = await admin.from('profiles').delete().eq('id', id);
+    if (deleteProfileError) {
+        return { error: 'Could not delete employee profile because other records still reference it. Make them Inactive instead.' };
+    }
+
+    const { error: deleteAuthError } = await admin.auth.admin.deleteUser(id);
+    if (deleteAuthError) {
+        return { error: deleteAuthError.message || 'Profile removed, but Auth account could not be deleted.' };
+    }
+
+    revalidatePath('/admin/employees');
+    revalidatePath('/admin/payroll');
+    revalidatePath('/admin/schedule');
+    revalidatePath('/admin/roaster');
+    revalidatePath('/admin');
+    return { success: true };
+}

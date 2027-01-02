@@ -8,11 +8,20 @@ export default async function LeaveAllowancesPage() {
     if (!access) redirect('/login');
     if (access.profile?.role !== 'admin') redirect('/admin/leaves');
 
-    const { data: employees } = await access.client.from('profiles')
-        .select('id, full_name, store_id').eq('role', 'employee')
+    const initialEmployees = await access.client.from('profiles')
+        .select('id, full_name, store_id, is_active').eq('role', 'employee')
         .order('full_name');
-    const visibleEmployees = (employees ?? []).filter(employee =>
-        access.profile?.store_id === null || employee.store_id === access.profile?.store_id
+    let employees: Array<{ id: string; full_name: string | null; store_id: string | null; is_active?: boolean | null }> =
+        (initialEmployees.data ?? []) as unknown as Array<{ id: string; full_name: string | null; store_id: string | null; is_active?: boolean | null }>;
+    if (initialEmployees.error) {
+        const fallback = await access.client.from('profiles')
+            .select('id, full_name, store_id').eq('role', 'employee')
+            .order('full_name');
+        employees = fallback.data ?? [];
+    }
+    const visibleEmployees = employees.filter(employee =>
+        employee.is_active !== false &&
+        (access.profile?.store_id === null || employee.store_id === access.profile?.store_id)
     );
 
     return <LeaveAllowancesWorkspace adminId={access.userId} employees={visibleEmployees}

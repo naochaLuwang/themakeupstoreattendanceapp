@@ -132,3 +132,8 @@ test('a stricter branch accuracy policy refines an otherwise acceptable nearby f
     assert.equal(result.coords.accuracy, 12);
     assert.deepEqual(service.cleared, [7]);
 });
+
+test('iOS declares a foreground location purpose for store attendance', () => {
+    const plist = readFileSync('ios/App/App/Info.plist', 'utf8');
+    assert.match(plist, /<key>NSLocationWhenInUseUsageDescription<\/key>\s*<string>[^<]*store[^<]*<\/string>/i);
+});

@@ -12,7 +12,7 @@ async function EmployeesContent() {
 
     let profilesQuery = access.client
         .from('profiles')
-        .select('id, full_name, username, email, role, store_id, hourly_rate, pay_type, monthly_salary')
+        .select('id, full_name, username, email, role, store_id, hourly_rate, pay_type, monthly_salary, is_active, deactivated_at')
         .order('full_name')
         .order('id')
         .limit(500);
@@ -30,7 +30,7 @@ async function EmployeesContent() {
     if (profilesRes.error && isMissingSchemaError(profilesRes.error)) {
         let fallbackQuery = access.client
             .from('profiles')
-            .select('id, full_name, username, email, role, store_id, hourly_rate')
+            .select('id, full_name, username, email, role, store_id, hourly_rate, pay_type, monthly_salary')
             .order('full_name')
             .order('id')
             .limit(500);
@@ -38,6 +38,18 @@ async function EmployeesContent() {
             fallbackQuery = fallbackQuery.eq('store_id', access.profile.store_id);
         }
         profilesRes = await fallbackQuery as unknown as typeof initialProfilesRes;
+    }
+    if (profilesRes.error && isMissingSchemaError(profilesRes.error)) {
+        let baseFallbackQuery = access.client
+            .from('profiles')
+            .select('id, full_name, username, email, role, store_id, hourly_rate')
+            .order('full_name')
+            .order('id')
+            .limit(500);
+        if (access.profile.store_id) {
+            baseFallbackQuery = baseFallbackQuery.eq('store_id', access.profile.store_id);
+        }
+        profilesRes = await baseFallbackQuery as unknown as typeof initialProfilesRes;
     }
 
     if (profilesRes.error || storesRes.error) {

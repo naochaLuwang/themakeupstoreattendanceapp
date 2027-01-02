@@ -14,12 +14,15 @@ import {
     Search,
     ShieldCheck,
     Store,
+    Trash2,
+    UserCheck,
+    UserX,
     Users,
     X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { downloadCsv } from '@/lib/store-ops/export';
-import { updateEmployee } from '@/app/(dashboard)/admin/employees/actions';
+import { deleteEmployee, setEmployeeActive, updateEmployee } from '@/app/(dashboard)/admin/employees/actions';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
 
 export type StaffRole = 'admin' | 'manager' | 'employee';
@@ -34,6 +37,8 @@ export interface EmployeeDirectoryRow {
     hourly_rate: number | null;
     pay_type?: 'hourly' | 'monthly_fixed' | null;
     monthly_salary?: number | null;
+    is_active?: boolean | null;
+    deactivated_at?: string | null;
 }
 
 interface StoreOption {
@@ -48,7 +53,7 @@ interface EmployeesWorkspaceProps {
     scopedStoreId: string | null;
 }
 
-type RoleFilter = 'all' | StaffRole;
+type RoleFilter = 'active' | 'all' | 'inactive' | StaffRole;
 
 const roleLabel: Record<StaffRole, string> = {
     admin: 'Admin',
@@ -78,7 +83,7 @@ export default function EmployeesWorkspace({
 }: EmployeesWorkspaceProps) {
     const router = useRouter();
     const [search, setSearch] = useState('');
-    const [roleFilter, setRoleFilter] = useState<RoleFilter>('all');
+    const [roleFilter, setRoleFilter] = useState<RoleFilter>('active');
     const [storeFilter, setStoreFilter] = useState('all');
 
     // Edit modal state
@@ -95,6 +100,8 @@ export default function EmployeesWorkspace({
     const [newPassword, setNewPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [actionBusy, setActionBusy] = useState<'toggle' | 'delete' | null>(null);
+    const [confirmAction, setConfirmAction] = useState<'deactivate' | 'delete' | null>(null);
     const [formError, setFormError] = useState('');
 
     const storeNames = useMemo(() => {
@@ -116,18 +123,26 @@ export default function EmployeesWorkspace({
         let empCount = 0;
         let leadership = 0;
         let incomplete = 0;
+        let inactiveCount = 0;
         for (const person of employees) {
+            if (person.is_active === false) inactiveCount++;
             if (person.role === 'employee') empCount++;
             else leadership++;
             if (!person.store_id || person.hourly_rate === null) incomplete++;
         }
-        return { total: employees.length, empCount, leadership, incomplete };
+        return { total: employees.length, empCount, leadership, incomplete, inactiveCount };
     }, [employees]);
 
     const filtered = useMemo(() => {
         const needle = search.trim().toLowerCase();
         return employees.filter(person => {
-            if (roleFilter !== 'all' && person.role !== roleFilter) return false;
+            if (roleFilter === 'active') {
+                if (person.is_active === false) return false;
+            } else if (roleFilter === 'inactive') {
+                if (person.is_active !== false) return false;
+            } else if (roleFilter !== 'all' && person.role !== roleFilter) {
+                return false;
+            }
             if (storeFilter !== 'all' && person.store_id !== storeFilter) return false;
             if (needle) {
                 const name = (person.full_name ?? '').toLowerCase();
@@ -151,13 +166,65 @@ export default function EmployeesWorkspace({
         setRole(person.role);
         setNewPassword('');
         setShowPassword(false);
+        setConfirmAction(null);
+        setActionBusy(null);
         setFormError('');
     };
 
     const closeEdit = () => {
-        if (saving) return;
+        if (saving || actionBusy) return;
         setEditing(null);
+        setConfirmAction(null);
         setFormError('');
+    };
+
+    const handleToggleActive = async (nextActive: boolean) => {
+        if (!editing || saving || actionBusy) return;
+        setFormError('');
+        setActionBusy('toggle');
+        try {
+            const result = await setEmployeeActive({ id: editing.id, active: nextActive });
+            if (result.error) {
+                setFormError(result.error);
+                return;
+            }
+            if (nextActive) {
+                toast.success(`Reactivated ${editing.full_name || 'employee'}.`);
+            } else if (result.warnings?.length) {
+                toast.warning(`${editing.full_name || 'Employee'} marked inactive & push revoked. Review: ${result.warnings.join(', ')}.`);
+            } else {
+                toast.success(`${editing.full_name || 'Employee'} marked inactive & push revoked.`);
+            }
+            setEditing(null);
+            setConfirmAction(null);
+            router.refresh();
+        } catch {
+            setFormError('Could not update employee status. Please try again.');
+        } finally {
+            setActionBusy(null);
+        }
+    };
+
+    const handleDeleteEmployee = async () => {
+        if (!editing || saving || actionBusy) return;
+        setFormError('');
+        setActionBusy('delete');
+        try {
+            const result = await deleteEmployee({ id: editing.id });
+            if (result.error) {
+                setFormError(result.error);
+                setConfirmAction(null);
+                return;
+            }
+            toast.success(`Deleted ${editing.full_name || 'employee'}.`);
+            setEditing(null);
+            setConfirmAction(null);
+            router.refresh();
+        } catch {
+            setFormError('Could not delete employee account. Please try again.');
+        } finally {
+            setActionBusy(null);
+        }
     };
 
     const handleSave = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -300,10 +367,12 @@ export default function EmployeesWorkspace({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filter by role">
                             {([
+                                { id: 'active', label: 'Active', count: employees.length - stats.inactiveCount },
                                 { id: 'all', label: 'All', count: employees.length },
                                 { id: 'employee', label: 'Employees', count: employees.filter(e => e.role === 'employee').length },
                                 { id: 'manager', label: 'Managers', count: employees.filter(e => e.role === 'manager').length },
                                 { id: 'admin', label: 'Admins', count: employees.filter(e => e.role === 'admin').length },
+                                ...(stats.inactiveCount > 0 ? [{ id: 'inactive' as const, label: 'Inactive', count: stats.inactiveCount }] : []),
                             ] as const).map(chip => (
                                 <button
                                     key={chip.id}
@@ -402,9 +471,16 @@ export default function EmployeesWorkspace({
                                                 </td>
                                                 <td className="text-[13px] text-[var(--store-secondary)]">{person.email}</td>
                                                 <td>
-                                                    <span className={`admin-status-chip ${roleTone[person.role]}`}>
-                                                        {roleLabel[person.role]}
-                                                    </span>
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                        <span className={`admin-status-chip ${roleTone[person.role]}`}>
+                                                            {roleLabel[person.role]}
+                                                        </span>
+                                                        {person.is_active === false && (
+                                                            <span className="admin-status-chip admin-status-negative">
+                                                                Inactive
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                 </td>
                                                 <td className="text-[13px] text-[var(--store-secondary)]">{branchName}</td>
                                                 <td className="text-[13px] font-medium text-[var(--store-ink)] whitespace-nowrap">
@@ -450,9 +526,16 @@ export default function EmployeesWorkspace({
                                                     <p className="text-[12px] text-[var(--store-muted)] truncate">{person.email}</p>
                                                 </div>
                                             </div>
-                                            <span className={`admin-status-chip shrink-0 ${roleTone[person.role]}`}>
-                                                {roleLabel[person.role]}
-                                            </span>
+                                            <div className="flex flex-col items-end gap-1 shrink-0">
+                                                <span className={`admin-status-chip ${roleTone[person.role]}`}>
+                                                    {roleLabel[person.role]}
+                                                </span>
+                                                {person.is_active === false && (
+                                                    <span className="admin-status-chip admin-status-negative">
+                                                        Inactive
+                                                    </span>
+                                                )}
+                                            </div>
                                         </div>
 
                                         <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[var(--store-secondary)]">
@@ -682,6 +765,92 @@ export default function EmployeesWorkspace({
                             </div>
                             <p className="text-[11.5px] text-[var(--store-muted)] mt-1">Minimum 8 characters. Share privately with the staff member.</p>
                         </div>
+
+                        {!isOwnAccount && editing && (
+                            <div className="pt-3 border-t border-[var(--store-border)] space-y-2.5">
+                                <p className="text-[12.5px] font-medium text-[var(--store-secondary)]">
+                                    Account status &amp; access
+                                </p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    {editing.is_active === false ? (
+                                        <button
+                                            type="button"
+                                            disabled={saving || Boolean(actionBusy)}
+                                            onClick={() => void handleToggleActive(true)}
+                                            className="admin-btn-secondary"
+                                        >
+                                            {actionBusy === 'toggle' ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <UserCheck size={14} aria-hidden="true" />}
+                                            <span>Reactivate employee</span>
+                                        </button>
+                                    ) : confirmAction === 'deactivate' ? (
+                                        <div className="flex flex-wrap items-center gap-2 w-full rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] text-amber-800">
+                                            <span className="flex-1">Block login and keep all history?</span>
+                                            <button
+                                                type="button"
+                                                disabled={Boolean(actionBusy)}
+                                                onClick={() => void handleToggleActive(false)}
+                                                className="rounded-md bg-amber-600 px-2.5 py-1 text-xs font-medium text-white disabled:opacity-60"
+                                            >
+                                                {actionBusy === 'toggle' ? 'Updating…' : 'Confirm'}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={Boolean(actionBusy)}
+                                                onClick={() => setConfirmAction(null)}
+                                                className="rounded-md px-2 py-1 text-xs font-medium text-amber-900"
+                                            >
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            disabled={saving || Boolean(actionBusy)}
+                                            onClick={() => setConfirmAction('deactivate')}
+                                            className="admin-btn-secondary text-[var(--store-warning)]"
+                                        >
+                                            <UserX size={14} aria-hidden="true" />
+                                            <span>Make inactive</span>
+                                        </button>
+                                    )}
+
+                                    {confirmAction === 'delete' ? (
+                                        <div className="flex flex-wrap items-center gap-2 w-full rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[12.5px] text-rose-800">
+                                            <span className="flex-1">Permanently delete this account?</span>
+                                            <button
+                                                type="button"
+                                                disabled={Boolean(actionBusy)}
+                                                onClick={() => void handleDeleteEmployee()}
+                                                className="rounded-md bg-rose-600 px-2.5 py-1 text-xs font-medium text-white disabled:opacity-60"
+                                            >
+                                                {actionBusy === 'delete' ? 'Deleting…' : 'Delete'}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={Boolean(actionBusy)}
+                                                onClick={() => setConfirmAction(null)}
+                                                className="rounded-md px-2 py-1 text-xs font-medium text-rose-900"
+                                            >
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            disabled={saving || Boolean(actionBusy)}
+                                            onClick={() => setConfirmAction('delete')}
+                                            className="admin-btn-secondary text-[var(--store-negative)]"
+                                        >
+                                            <Trash2 size={14} aria-hidden="true" />
+                                            <span>Delete account</span>
+                                        </button>
+                                    )}
+                                </div>
+                                <p className="text-[11.5px] text-[var(--store-muted)]">
+                                    Make inactive preserves attendance, shifts, and payroll while blocking login. Delete works only for accounts with no historical records.
+                                </p>
+                            </div>
+                        )}
 
                         {formError && (
                             <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-700">
